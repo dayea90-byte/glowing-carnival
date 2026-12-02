@@ -316,6 +316,12 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .quicks button{font-size:12px;font-weight:700;color:#6F6C61;background:#EFEDE3;border-radius:9px;
   padding:7px 10px;letter-spacing:-.03em}
 .quicks button:active{background:#E6E2D5}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 7px}
+.chips button{font-size:12.5px;font-weight:700;color:#6F6C61;background:#EFEDE3;border-radius:99px;
+  padding:7px 13px;letter-spacing:-.03em;border:1px solid transparent}
+.chips button.on{background:var(--green-soft);color:#2A6249;border-color:#B9D2C0}
+.chips button:active{background:#E6E2D5}
+.field .comp-custom{margin-top:1px;font-size:13px;padding:9px 11px}
 .sheet-foot{display:flex;gap:8px;margin:16px -18px -8px;padding:12px 18px 8px;position:sticky;bottom:0;background:linear-gradient(#FBFAF500,#FBFAF5 22%);border-radius:0 0 24px 24px}
 .sheet-foot .cancel{flex:none;padding:0 18px;height:50px;border-radius:14px;background:#EFEDE3;
   font-size:14.5px;font-weight:700;color:#7C7A6F}
@@ -447,6 +453,16 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
       <div class="field"><label for="f-vdate">방문 날짜 (선택)</label><input id="f-vdate" type="date"></div>
       <div class="field"><label for="f-vtime">방문 시간 (선택)</label><input id="f-vtime" type="time"></div>
     </div>
+    <div class="field">
+      <label>누구랑 <span style="font-weight:600;color:#A9A79B">(여러 명 선택 가능)</span></label>
+      <div class="chips" id="f-comp">
+        <button type="button" data-comp="엄마">엄마</button>
+        <button type="button" data-comp="아빠">아빠</button>
+        <button type="button" data-comp="다나">다나</button>
+        <button type="button" data-comp="호진">호진</button>
+      </div>
+      <input id="f-comp-custom" class="comp-custom" placeholder="직접 입력 (예: 친구 지은)">
+    </div>
     <div class="field"><label for="f-region">지역 / 거리</label><input id="f-region" placeholder="예) 대전 유성구 관평동 · 차 30분"></div>
     <div class="field"><label for="f-addr">주소 (지도·내비 정확도 ↑)</label><input id="f-addr" placeholder="예) 대전 유성구 테크노4로 98-10"></div>
     <div class="addhint" id="mapPrev">매장명·주소를 넣으면 네이버 지도 링크가 자동으로 만들어져요</div>
@@ -479,6 +495,16 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
         <button data-q="tomorrow">내일</button>
         <button data-q="day2">모레</button>
         <button data-q="notime">시간 비우기</button>
+      </div>
+      <div class="field" style="margin-top:6px">
+        <label>누구랑 <span style="font-weight:600;color:#A9A79B">(여러 명 선택 가능)</span></label>
+        <div class="chips" id="v-comp">
+          <button type="button" data-comp="엄마">엄마</button>
+          <button type="button" data-comp="아빠">아빠</button>
+          <button type="button" data-comp="다나">다나</button>
+          <button type="button" data-comp="호진">호진</button>
+        </div>
+        <input id="v-comp-custom" class="comp-custom" placeholder="직접 입력 (예: 친구 지은)">
       </div>
     </div>
     <div class="sheet-foot">
@@ -986,10 +1012,44 @@ function visible(){
 }
 
 /* ── card ── */
+/* ── 누구랑(동행자) ── */
+const COMP_PRESET = ['엄마','아빠','다나','호진'];
+function compOf(it){
+  const v = (it && it.companion) || [];
+  const arr = Array.isArray(v) ? v : String(v).split(',');
+  return arr.map(s=>String(s).trim()).filter(Boolean);
+}
+function compText(it){ return compOf(it).join(' · '); }
+function renderCompChips(box, custom, list){
+  if(!box) return;
+  const arr = (list || []).map(s=>String(s).trim()).filter(Boolean);
+  box.querySelectorAll('button[data-comp]').forEach(b=>{
+    b.classList.toggle('on', arr.indexOf(b.dataset.comp) >= 0);
+  });
+  if(custom) custom.value = arr.filter(v=>COMP_PRESET.indexOf(v) < 0).join(', ');
+}
+function readComp(box, custom){
+  const out = [];
+  if(box) box.querySelectorAll('button[data-comp].on').forEach(b=>out.push(b.dataset.comp));
+  if(custom){
+    custom.value.split(/[,·\/]/).map(s=>s.trim()).filter(Boolean).forEach(v=>{
+      if(out.indexOf(v) < 0) out.push(v);
+    });
+  }
+  return out;
+}
+document.querySelectorAll('#v-comp, #f-comp').forEach(box=>{
+  box.addEventListener('click', e=>{
+    const b = e.target.closest('button[data-comp]'); if(!b) return;
+    b.classList.toggle('on');
+  });
+});
+
 function visitText(it){
   if(!it.visitDate) return '';
   const done = it.status === '완료';
-  return `${fmtMD(it.visitDate)}${it.visitTime ? ' ' + it.visitTime : ''} 방문 ${done ? '완료' : '예정'}`;
+  const who = compText(it);
+  return `${fmtMD(it.visitDate)}${it.visitTime ? ' ' + it.visitTime : ''} 방문 ${done ? '완료' : '예정'}${who ? ' · ' + who : ''}`;
 }
 
 function card(it){
@@ -1051,6 +1111,7 @@ function card(it){
       <div class="drow"><div class="k">지역</div><div class="v">${esc(it.region)}${it.distance?` · <b>${esc(it.distance)}</b>`:''}</div></div>
       ${it.address?`<div class="drow"><div class="k">주소</div><div class="v">${esc(it.address)} · <a class="lnk" href="${mapUrl}" target="_blank" rel="noopener">지도</a> · <a class="lnk" href="${naviWebUrl(it)}" target="_blank" rel="noopener">길찾기</a></div></div>`:''}
       <div class="drow"><div class="k">예약일</div><div class="v">${vt || '미설정'} · <a class="lnk" href="#" data-visit="${it.id}">${vt?'변경':'설정'}</a></div></div>
+      <div class="drow"><div class="k">누구랑</div><div class="v">${esc(compText(it)) || '미정'} · <a class="lnk" href="#" data-visit="${it.id}">${compText(it)?'변경':'설정'}</a></div></div>
       <div class="drow"><div class="k">방문</div><div class="v">${esc(it.visit||'-')}</div></div>
       <div class="drow"><div class="k">예약</div><div class="v">${esc(it.reserve||'-')}</div></div>
       <div class="drow"><div class="k">미션</div><div class="v">${esc(it.mission||'-')}</div></div>
@@ -1105,8 +1166,9 @@ function calChip(e){
     return `<span class="cev dl"><em>마감</em><i>${esc(shortName(it))}</i></span>`;
   }
   const done = e.type === 'visited';
+  const who = compText(it);
   const meta = done ? '완료' : (it.visitTime || '방문');
-  return `<span class="cev ${done?'dn':'v'}"><em>${meta}</em><i>${esc(shortName(it))}</i></span>`;
+  return `<span class="cev ${done?'dn':'v'}" title="${esc(it.name)}${who?' · '+esc(who):''}"><em>${meta}</em><i>${esc(shortName(it))}${who?' · '+esc(who):''}</i></span>`;
 }
 
 function renderCalendar(){
@@ -1124,7 +1186,7 @@ function renderCalendar(){
       const ev = eventsFor(iso);
       const chips = ev.slice(0,2).map(calChip).join('');
       const more = ev.length > 2 ? `<span class="more">+${ev.length-2}</span>` : '';
-      const tip = ev.length ? ev.map(e=>`${e.type==='deadline'?'마감':'방문'} ${e.it.name}`).join(' · ') : '';
+      const tip = ev.length ? ev.map(e=>`${e.type==='deadline'?'마감':'방문'} ${e.it.name}${compText(e.it)?'('+compText(e.it)+')':''}`).join(' · ') : '';
       h += `<button class="cday${c===0?' sun':''}${iso===todayIso?' today':''}${iso===calSel?' sel':''}"
               data-day="${iso}" title="${esc(tip)}"
               aria-label="${calM+1}월 ${n}일${ev.length?' 일정 '+ev.length+'건':''}">
@@ -1299,6 +1361,7 @@ function openVisitSheet(id, hint){
   $('#vHint').textContent = hint || `${it.name} · ${it.status}`;
   $('#v-date').value = it.visitDate || '';
   $('#v-time').value = it.visitTime || '';
+  renderCompChips($('#v-comp'), $('#v-comp-custom'), compOf(it));
   $('#vClear').style.display = it.visitDate ? '' : 'none';
   vscrim.classList.add('show');
 }
@@ -1312,6 +1375,7 @@ $('#vClear').addEventListener('click', ()=>{
   const it = items.find(i=>i.id===visitTargetId); if(!it) return;
   it.visitDate = ''; it.visitTime = '';
   delete it.visitDate; delete it.visitTime;
+  delete it.companion;
   if(it.status === '예약완료') it.status = '미예약';
   save(); enqueueSave(it); syncNow(); closeVisitSheet(); render();
   toast('방문 예약 일시를 지웠어요');
@@ -1331,6 +1395,8 @@ $('#vSave').addEventListener('click', ()=>{
   if(!d){ toast('방문 날짜를 골라 주세요'); $('#v-date').focus(); return; }
   it.visitDate = d;
   it.visitTime = t || '';
+  const who = readComp($('#v-comp'), $('#v-comp-custom'));
+  if(who.length) it.companion = who; else delete it.companion;
   if(it.status !== '완료') it.status = '예약완료';
   save(); enqueueSave(it); syncNow(); closeVisitSheet();
   if(view === 'calendar'){
@@ -1338,7 +1404,7 @@ $('#vSave').addEventListener('click', ()=>{
     calY = dd.getFullYear(); calM = dd.getMonth(); calSel = d;
   }
   render();
-  toast(`${it.name} · ${fmtMD(d)}${t?' '+t:''} 방문 예약 저장`);
+  toast(`${it.name} · ${fmtMD(d)}${t?' '+t:''} 방문 예약 저장${who.length?' · '+who.join('·'):''}`);
 });
 
 /* ── 추가 시트 ── */
@@ -1362,6 +1428,7 @@ function openSheet(){
   $('#f-vdate').value = '';
   $('#f-vtime').value = '';
   ['f-name','f-region','f-addr','f-offer','f-visit','f-reserve','f-mission','f-kw','f-note'].forEach(id=>$('#'+id).value='');
+  renderCompChips($('#f-comp'), $('#f-comp-custom'), []);
   $('#f-platform').value = '레뷰';
   updateMapPrev();
   scrim.classList.add('show');
@@ -1399,6 +1466,8 @@ $('#saveAdd').addEventListener('click', ()=>{
     keywords:kws, note:$('#f-note').value.trim() || ''
   };
   if(vd){ item.visitDate = vd; item.visitTime = vt || ''; }
+  const who = readComp($('#f-comp'), $('#f-comp-custom'));
+  if(who.length) item.companion = who;
   items.push(item);
   save(); enqueueSave(item); syncNow(); closeSheet();
   filter='all'; $('#q').value=''; query=''; sortMode='deadline'; $('#sort').value='deadline';
