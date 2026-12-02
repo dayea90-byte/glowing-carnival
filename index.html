@@ -414,6 +414,9 @@ function load(){
       const data = JSON.parse(raw);
       if(data && Array.isArray(data.items) && data.items.length){
         items = data.items;
+        /* 새로 추가된 기본 항목(예: 새 당첨 건)은 저장된 목록에도 반영하고, 기존 항목의 상태는 그대로 둔다 */
+        const have = new Set(items.map(i=>i.id));
+        DEFAULT_ITEMS.forEach(d=>{ if(!have.has(d.id)) items.push(JSON.parse(JSON.stringify(d))); });
         return;
       }
     }
