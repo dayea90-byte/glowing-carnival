@@ -27,6 +27,7 @@
   --radius:22px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{margin:0;padding:0}
 body{
   overflow-x:hidden;
@@ -42,6 +43,7 @@ body{
 }
 button{font-family:inherit;letter-spacing:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,select,textarea{font-family:inherit;letter-spacing:inherit;color:var(--ink)}
+a{color:inherit;text-decoration:none}
 .app{max-width:470px;margin:0 auto;padding:26px 18px 44px}
 
 /* ── header ───────────────────────────── */
@@ -88,15 +90,23 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 
 /* ── tabs ─────────────────────────────── */
 .tabsrow{display:flex;gap:8px;margin:13px 0 0;align-items:center}
-.seg{flex:1;display:flex;gap:3px;background:var(--seg);border-radius:15px;padding:4px;height:47px}
-.seg button{flex:1;border-radius:12px;font-size:14.5px;font-weight:600;color:#6F6C61;
-  letter-spacing:-.03em;transition:background .18s ease,color .18s,box-shadow .18s}
+.seg{flex:1 1 0;min-width:0;display:flex;gap:3px;background:var(--seg);border-radius:15px;padding:4px;height:47px}
+.seg button{flex:1 1 0;min-width:0;border-radius:12px;font-size:13.5px;font-weight:600;color:#6F6C61;
+  letter-spacing:-.04em;transition:background .18s ease,color .18s,box-shadow .18s;white-space:nowrap}
 .seg button.on{background:#fff;color:var(--green);font-weight:700;box-shadow:0 1px 3px rgba(40,38,28,.08)}
 .sortsel{position:relative;flex:none;height:47px;background:var(--paper);border:1px solid var(--line);
   border-radius:14px;display:flex;align-items:center;box-shadow:var(--shadow-s)}
 .sortsel select{appearance:none;-webkit-appearance:none;border:0;background:none;outline:0;
-  padding:0 30px 0 14px;height:100%;font-size:14px;font-weight:600;letter-spacing:-.03em;color:var(--ink-2)}
-.sortsel .caret{position:absolute;right:10px;pointer-events:none;color:#94918A;display:flex}
+  padding:0 25px 0 11px;height:100%;font-size:13.5px;font-weight:600;letter-spacing:-.04em;color:var(--ink-2)}
+.sortsel .caret{position:absolute;right:8px;pointer-events:none;color:#94918A;display:flex}
+.viewbtn{flex:none;height:47px;padding:0 11px;border-radius:14px;background:var(--paper);
+  border:1px solid var(--line);box-shadow:var(--shadow-s);display:flex;align-items:center;gap:5px;
+  font-size:12.5px;font-weight:700;color:var(--ink-2);letter-spacing:-.04em;white-space:nowrap}
+.viewbtn:active{background:#F4F2E9}
+.viewbtn svg{flex:none;color:var(--green)}
+.calbar{display:flex;align-items:center;gap:8px;margin:13px 0 0}
+.calbar .lbl{flex:1 1 0;min-width:0;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:-.03em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ── list ─────────────────────────────── */
 .list{margin:16px 0 0;display:flex;flex-direction:column;gap:11px}
@@ -124,6 +134,8 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .c-status.done{color:var(--green);font-weight:700}
 .c-status.done i{background:var(--green)}
 .card h3{margin:9px 0 0;font-size:19.5px;font-weight:800;letter-spacing:-.045em;line-height:1.25}
+.card h3 a{display:inline-flex;align-items:baseline;gap:5px}
+.card h3 a svg{flex:none;position:relative;top:1px;color:#B6B3A6}
 .card.done h3{color:#5E615A}
 .meta{margin:5px 0 0;font-size:13px;font-weight:600;color:var(--ink-2);display:flex;flex-wrap:wrap;
   align-items:center;gap:5px;letter-spacing:-.025em;word-break:keep-all}
@@ -131,7 +143,29 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .card.done .meta .dl{color:#8D8B80}
 .meta .dim{color:var(--muted);font-weight:500}
 .meta .sep{color:#D3CFC1}
-.offer{margin:10px 0 0;display:grid;grid-template-columns:15px 1fr;gap:7px;align-items:start;
+
+/* ── place / schedule block ───────────── */
+.place{margin:10px 0 0;background:#F6F8F1;border:1px solid #E7EEE2;border-radius:14px;padding:9px 10px}
+.pline{display:flex;align-items:center;gap:6px;min-width:0}
+.pline + .pline{margin-top:8px;padding-top:8px;border-top:1px dashed #E4EBDD}
+.vtag{display:flex;align-items:center;gap:5px;min-width:0;font-size:12.5px;font-weight:700;color:#2A6249;
+  letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vtag.past{color:#8A887D}
+.vtag .tm{font-variant-numeric:tabular-nums;font-weight:800}
+.setv{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:#5E7D68;
+  letter-spacing:-.03em;padding:1px 0}
+.setv .plus{font-weight:600}
+.mini{margin-left:auto;flex:none;font-size:11.5px;font-weight:700;color:#7C7A6F;background:#fff;
+  border:1px solid #E7E2D4;border-radius:9px;padding:4px 8px;-webkit-appearance:none}
+.mini.green{color:var(--green);border-color:#D5E2D2}
+.plegal{flex:none;display:flex;gap:6px;margin-left:auto;justify-content:flex-end}
+.plink{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;letter-spacing:-.03em;
+  padding:6px 9px;border-radius:9px;background:#fff;border:1px solid #DCE7D9;color:#2A6249;white-space:nowrap}
+.plink:active{background:#F0F6ED}
+.plink.navi{color:#B4552F;border-color:#F1DED3}
+.plink.navi:active{background:#FDF3EE}
+
+.offer{margin:11px 0 0;display:grid;grid-template-columns:15px 1fr;gap:7px;align-items:start;
   font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.45;letter-spacing:-.028em;word-break:keep-all}
 .offer svg{margin-top:2px;color:var(--green)}
 .offer .sub{color:var(--muted);font-weight:500}
@@ -163,11 +197,65 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .drow{display:flex;gap:9px;padding:6px 0;font-size:12.5px;line-height:1.5;letter-spacing:-.03em}
 .drow+.drow{border-top:1px dashed #EAE5D6}
 .drow .k{flex:none;width:38px;color:var(--muted);font-weight:600;padding-top:1px}
-.drow .v{flex:1;color:var(--ink-2);font-weight:500;word-break:keep-all}
+.drow .v{flex:1;min-width:0;color:var(--ink-2);font-weight:500;word-break:keep-all}
 .drow .v b{font-weight:700;color:var(--ink)}
 .drow .v .warn{color:var(--peach-ink);font-weight:700}
+.drow .v .lnk{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .drow .kwrow{margin:0;gap:4px}
 .del{margin-top:8px;font-size:11.5px;font-weight:600;color:#B0ACA0;text-decoration:underline;text-underline-offset:2px}
+
+/* ── calendar ─────────────────────────── */
+.calcard{margin:16px 0 0;background:var(--paper);border-radius:var(--radius);padding:13px 11px 12px;
+  box-shadow:var(--shadow-m);border:1px solid rgba(255,255,255,.85);animation:rise .32s cubic-bezier(.22,.7,.3,1) both}
+.calhead{display:flex;align-items:center;gap:6px;margin:0 1px 9px}
+.calnav{width:32px;height:32px;flex:none;border-radius:10px;background:#F4F2E9;color:#6F6C61;
+  display:flex;align-items:center;justify-content:center}
+.calnav:active{background:#EBE8DB}
+.calmonth{flex:1 1 0;min-width:0;text-align:center;font-size:15.5px;font-weight:800;letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.caltoday{flex:none;font-size:11.5px;font-weight:700;color:var(--green);background:var(--green-soft);
+  padding:6px 9px;border-radius:9px;letter-spacing:-.03em}
+.caltoday:active{background:#DDE9DD}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:0 0 4px}
+.wk span{text-align:center;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:-.02em;padding:2px 0}
+.wk span.sun{color:#C4703F}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cday{min-width:0;min-height:58px;border-radius:9px;background:#FBFAF5;border:1px solid #F1EDE0;
+  padding:3px 2px 3px;display:flex;flex-direction:column;gap:2px;align-items:stretch;
+  text-align:left;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.cday.out{background:transparent;border-color:transparent}
+.cday .dnum{font-size:11px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;
+  padding:0 1px 0 2px;line-height:1.3}
+.cday.sun .dnum{color:#C4703F}
+.cday.today{background:#F5F9F2;border-color:#CFE0D2}
+.cday.today .dnum{color:#fff;background:var(--green);border-radius:5px;padding:0 3px;align-self:flex-start}
+.cday.sel{border-color:var(--green);box-shadow:0 0 0 2px rgba(39,91,67,.16) inset}
+.cev{display:flex;flex-direction:column;gap:0;min-width:0;padding:1.5px 3px;border-radius:5px;line-height:1.2}
+.cev em{font-style:normal;font-size:8px;font-weight:700;letter-spacing:-.02em;opacity:.85;
+  font-variant-numeric:tabular-nums;line-height:1.25}
+.cev i{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:-.04em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:1.3}
+.cev.v{background:var(--green-soft);color:#2A6249}
+.cev.v em{color:#4C7A5E}
+.cev.dl{background:var(--peach);color:#B9532E}
+.cev.dl em{color:#C4703F}
+.cev.dn{background:#F0EFE6;color:#8A887D}
+.cev.dn em{color:#A9A79B}
+.cday .more{font-size:8.5px;font-weight:700;color:var(--muted-2);padding-left:3px;letter-spacing:-.02em}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin:11px 2px 0;padding-top:10px;border-top:1px solid #F2EFE4}
+.legend span{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--muted);
+  letter-spacing:-.03em}
+.legend i{width:9px;height:9px;border-radius:3px;display:block;flex:none}
+.legend i.v{background:#CFE0D2}
+.legend i.dl{background:#F4D3C6}
+.legend i.dn{background:#E4E2D7}
+.dayhead{display:flex;align-items:center;gap:7px;margin:20px 2px 0;min-width:0}
+.dayhead b{font-size:15px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dayhead .todaytag{flex:none;font-size:10.5px;font-weight:800;color:#fff;background:var(--green);
+  padding:2px 6px;border-radius:6px;letter-spacing:-.02em}
+.dayhead .dcnt{margin-left:auto;flex:none;font-size:11.5px;font-weight:600;color:var(--muted);
+  letter-spacing:-.03em;white-space:nowrap}
+.dayhead + .list{margin-top:11px}
 
 /* ── empty ────────────────────────────── */
 .empty{padding:34px 20px 30px;text-align:center;background:var(--paper);border-radius:var(--radius);
@@ -178,6 +266,9 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .empty p{margin:6px 0 0;font-size:13px;color:var(--muted);font-weight:500;line-height:1.55;letter-spacing:-.03em}
 .empty button{margin-top:13px;font-size:13px;font-weight:700;color:var(--green);
   background:var(--green-soft);padding:9px 16px;border-radius:11px}
+.empty.slim{padding:22px 16px 20px}
+.empty.slim .ic{width:36px;height:36px;margin-bottom:9px}
+.empty.slim h4{font-size:14px}
 
 /* ── footer note ──────────────────────── */
 .foot{margin:18px 0 0;padding:13px 15px;background:rgba(255,255,255,.55);border:1px solid var(--line);
@@ -204,6 +295,13 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .field textarea{resize:vertical;min-height:62px;line-height:1.5}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:#C9D8C9;box-shadow:0 0 0 3px rgba(39,91,67,.07)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.addhint{margin:-4px 0 11px;font-size:11.5px;font-weight:600;color:#A9A79B;letter-spacing:-.03em;line-height:1.5}
+.addhint.on{color:#5E7D68}
+.addhint a{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.quicks{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 4px}
+.quicks button{font-size:12px;font-weight:700;color:#6F6C61;background:#EFEDE3;border-radius:9px;
+  padding:7px 10px;letter-spacing:-.03em}
+.quicks button:active{background:#E6E2D5}
 .sheet-foot{display:flex;gap:8px;margin:16px -18px -8px;padding:12px 18px 8px;position:sticky;bottom:0;background:linear-gradient(#FBFAF500,#FBFAF5 22%);border-radius:0 0 24px 24px}
 .sheet-foot .cancel{flex:none;padding:0 18px;height:50px;border-radius:14px;background:#EFEDE3;
   font-size:14.5px;font-weight:700;color:#7C7A6F}
@@ -217,7 +315,10 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
   h1{font-size:26px}
   .stat .n{font-size:23px}
   .btn-add{padding:0 14px;font-size:15px}
-  .seg button{font-size:13px}
+  .seg button{font-size:12.5px}
+  .viewbtn{padding:0 8px;font-size:11.5px}
+  .sortsel select{padding:0 22px 0 9px;font-size:12.5px}
+  .cday{min-height:52px}
 }
 </style>
 </head>
@@ -226,7 +327,7 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
   <header>
     <div class="head-top">
       <span class="dot" aria-hidden="true"></span>
-      <h1>체험단 당첨 관리</h1>
+      <h1>체험단 선정 관리</h1>
     </div>
     <div class="head-sub">
       <span class="head-date" id="todayLabel">2026년 12월 2일 수요일</span>
@@ -249,7 +350,7 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
     <button class="btn-add" id="openAdd"><span class="plus">+</span> 추가</button>
   </div>
 
-  <div class="tabsrow">
+  <div class="tabsrow" id="tabsRow">
     <div class="seg" id="seg" role="tablist">
       <button data-tab="all" class="on" role="tab">전체</button>
       <button data-tab="ing" role="tab">진행중</button>
@@ -262,9 +363,45 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
       </select>
       <span class="caret"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"></path></svg></span>
     </div>
+    <button class="viewbtn" id="viewToggle" aria-label="캘린더 보기">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg>
+      캘린더
+    </button>
+  </div>
+
+  <div class="calbar" id="calBar" hidden>
+    <span class="lbl">월간 방문·마감 일정</span>
+    <button class="viewbtn" id="viewToggle2" aria-label="목록 보기">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      목록
+    </button>
   </div>
 
   <main class="list" id="list" aria-live="polite"></main>
+
+  <section id="calWrap" hidden>
+    <div class="calcard">
+      <div class="calhead">
+        <button class="calnav" id="calPrev" aria-label="이전 달">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"></path></svg>
+        </button>
+        <div class="calmonth" id="calMonth">2026년 12월</div>
+        <button class="caltoday" id="calToday">오늘</button>
+        <button class="calnav" id="calNext" aria-label="다음 달">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"></path></svg>
+        </button>
+      </div>
+      <div class="wk"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div class="cgrid" id="calGrid"></div>
+      <div class="legend">
+        <span><i class="v"></i>방문 예약</span>
+        <span><i class="dl"></i>리뷰 마감</span>
+        <span><i class="dn"></i>방문 완료</span>
+      </div>
+    </div>
+    <div class="dayhead" id="dayHead"></div>
+    <main class="list" id="calList" aria-live="polite"></main>
+  </section>
 
   <div class="foot">
     <b>공통 안내</b> · 방문 <b>1일 전</b> 체험권 안 연락처로 전화 예약 → 방문 시 체험권 먼저 제시 · 노쇼 시 페널티, 콘텐츠는 결과 발표일부터 6개월 유지
@@ -276,9 +413,9 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
   <div class="sheet">
     <div class="grab"></div>
     <h2>체험단 추가</h2>
-    <p class="hint">당첨된 캠페인을 적어두면 마감 임박 순으로 정리해 드려요.</p>
+    <p class="hint">선정된 캠페인을 적어두면 마감 임박 순으로 정리해 드려요.</p>
     <div class="sheet-body">
-<div class="field"><label for="f-name">매장명 *</label><input id="f-name" placeholder="예) 황금복집"></div>
+    <div class="field"><label for="f-name">매장명 *</label><input id="f-name" placeholder="예) 황금복집"></div>
     <div class="two">
       <div class="field"><label for="f-platform">플랫폼</label>
         <select id="f-platform">
@@ -288,17 +425,47 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
       </div>
       <div class="field"><label for="f-deadline">마감일 *</label><input id="f-deadline" type="date"></div>
     </div>
+    <div class="two">
+      <div class="field"><label for="f-vdate">방문 날짜 (선택)</label><input id="f-vdate" type="date"></div>
+      <div class="field"><label for="f-vtime">방문 시간 (선택)</label><input id="f-vtime" type="time"></div>
+    </div>
     <div class="field"><label for="f-region">지역 / 거리</label><input id="f-region" placeholder="예) 대전 유성구 관평동 · 차 30분"></div>
+    <div class="field"><label for="f-addr">주소 (지도·내비 정확도 ↑)</label><input id="f-addr" placeholder="예) 대전 유성구 테크노4로 98-10"></div>
+    <div class="addhint" id="mapPrev">매장명·주소를 넣으면 네이버 지도 링크가 자동으로 만들어져요</div>
     <div class="field"><label for="f-offer">제공 내역</label><input id="f-offer" placeholder="예) 복코스요리 2인 (11만 원 상당)"></div>
     <div class="field"><label for="f-visit">방문 가능 시간</label><input id="f-visit" placeholder="예) 월~금 17시 이후만 · 주말 불가"></div>
     <div class="field"><label for="f-reserve">예약 방법</label><input id="f-reserve" placeholder="예) 1일 전 전화 042-000-0000"></div>
     <div class="field"><label for="f-mission">미션</label><input id="f-mission" placeholder="예) 블로그 1,000자 · 15장 · 영상 · 지도"></div>
     <div class="field"><label for="f-kw">키워드 (쉼표로 구분)</label><input id="f-kw" placeholder="예) 대전 복집, 관평동 복집"></div>
     <div class="field"><label for="f-note">메모</label><textarea id="f-note" placeholder="예) 연장 불가 · 아동 동반 불가"></textarea></div>
-        </div>
+    </div>
     <div class="sheet-foot">
       <button class="cancel" id="closeAdd">취소</button>
       <button class="ok" id="saveAdd">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="vscrim" role="dialog" aria-modal="true" aria-label="방문 예약 일시">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2>방문 예약 일시</h2>
+    <p class="hint" id="vHint">매장</p>
+    <div class="sheet-body">
+      <div class="two">
+        <div class="field"><label for="v-date">방문 날짜</label><input id="v-date" type="date"></div>
+        <div class="field"><label for="v-time">방문 시간</label><input id="v-time" type="time"></div>
+      </div>
+      <div class="quicks">
+        <button data-q="today">오늘</button>
+        <button data-q="tomorrow">내일</button>
+        <button data-q="day2">모레</button>
+        <button data-q="notime">시간 비우기</button>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="cancel" id="vClear">지우기</button>
+      <button class="ok" id="vSave">저장하기</button>
     </div>
   </div>
 </div>
@@ -307,8 +474,8 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 
 <script>
 /* ──────────────────────────────────────────────────────────
-   체험단 당첨 관리 — 단일 파일 오프라인 대시보드
-   상태·추가 항목은 localStorage 에 저장됩니다.
+   체험단 선정 관리 — 단일 파일 오프라인 대시보드
+   상태·방문 예약 일시·추가 항목은 localStorage 에 저장됩니다.
    ────────────────────────────────────────────────────────── */
 const KEY = 'daye-campaign-dashboard-v1';
 const WD = ['일','월','화','수','목','금','토'];
@@ -317,6 +484,8 @@ const DEFAULT_ITEMS = [
   {
     id:'c1', name:'황금복집', platform:'레뷰', deadline:'2026-12-10', status:'미예약',
     region:'대전 유성구 관평동', distance:'차 30분',
+    address:'대전 유성구 테크노4로 98-10',
+    lat:36.4265951, lng:127.3889255,
     offer:'복코스요리 2인', offerSub:'11만 원 상당 · 성인만, 아동 동반 불가',
     visit:'월~금 17시 이후만 · 주말·공휴일 불가',
     reserve:'1일 전 전화 042-933-3323 (예약 시 레뷰·메뉴명 언급)',
@@ -327,6 +496,8 @@ const DEFAULT_ITEMS = [
   {
     id:'c2', name:'어부네', platform:'레뷰', deadline:'2026-12-14', status:'미예약',
     region:'대전 유성구 장대동', distance:'차 23분',
+    address:'대전 유성구 유성대로 737',
+    lat:36.3590754, lng:127.3330417,
     offer:'누룽지삼계탕 1 + 뚝배기해물탕 1', offerSub:'2인 기준 · 1인 불가',
     visit:'일~금 10:00~22:00 · 토요일 불가',
     reserve:'1일 전 전화 042-824-2303 (체험권 내 연락처)',
@@ -337,6 +508,8 @@ const DEFAULT_ITEMS = [
   {
     id:'c3', name:'홀인원가든', platform:'레뷰', deadline:'2026-12-14', effective:'2026-12-13', status:'미예약',
     region:'세종 전의면', distance:'차 55분',
+    address:'세종특별자치시 전의면 거제길 16',
+    lat:36.6871994, lng:127.1708531,
     offer:'안창살 2인분 300g', offerSub:'2인 제한 · 추가 주문은 현장 결제',
     visit:'매일 11:00~19:00 · 12/14 정기휴무',
     reserve:'1일 전 전화 044-863-3244 (체험권 내 연락처)',
@@ -346,7 +519,10 @@ const DEFAULT_ITEMS = [
   },
   {
     id:'c4', name:'가락식당', platform:'레뷰', deadline:'2026-12-15', status:'예약완료',
+    visitDate:'2026-12-02', visitTime:'',
     region:'대전 유성구 궁동', distance:'차 19분',
+    address:'대전 유성구 문화원로 45',
+    lat:36.3602519, lng:127.3410654,
     offer:'4만 원 이용권', offerSub:'2인 이상 · 1인 방문 불가 · 차액 환불 불가',
     visit:'11:00~23:00 · 브레이크 14~16시 · 일요일 휴무',
     reserve:'예약 완료 (12/1~2 방문 예정) · 연락처는 체험권 안에',
@@ -357,6 +533,8 @@ const DEFAULT_ITEMS = [
   {
     id:'c5', name:'교동면옥 대전중리점', platform:'리뷰노트', deadline:'2026-12-17', status:'미예약',
     region:'대전 대덕구 중리동', distance:'차 38분',
+    address:'대전 대덕구 한밭대로 1100',
+    lat:36.3582401, lng:127.4207148,
     offer:'육전물냉면 + 교동특냉면 + 석갈비 2인', offerSub:'10,000P 별도 · 단품 5.8만 / 매장 세트 4.1만 원대',
     visit:'매일 11:30~19:00 · 당일 예약·방문 불가',
     reserve:'담당자 010-3555-7578 / 매장 042-637-7700',
@@ -366,18 +544,24 @@ const DEFAULT_ITEMS = [
   },
   {
     id:'c6', name:'토리키치 대전노은반석점', platform:'강남맛집', deadline:'2026-12-21', status:'완료',
+    visitDate:'2026-12-01', visitTime:'',
     region:'대전 유성구 지족동', distance:'차 15분',
+    address:'대전 유성구 은구비서로3번길 35',
+    lat:36.3734757, lng:127.3196827,
+    naver:'https://naver.me/5HkkOYzx',
     offer:'4만 원 체험권', offerSub:'이용 43,000원 · 추가 결제 3,000원',
     visit:'일·화~목 17:00~19:30만 (월·금·토 불가)',
     reserve:'문자 010-6620-9070 → 네이버 예약 확정',
     mission:'블로그 1,000자·사진 15장+영상·지도·스폰서 배너 최상단 필수 · 네이버 플레이스 저장 인증',
     keywords:['노은역술집','대전이자카야','대전야키토리','노은동맛집'],
-    note:'12/1 리뷰 등록 · 12/2 제목·태그 수정 완료 · 결과 발표 12/22',
+    note:'12/1 방문·리뷰 등록 · 12/2 제목·태그 수정 완료 · 결과 발표 12/22',
     savings:40000, used:43000, extra:3000
   },
   {
     id:'c7', name:'상백', platform:'디너의여왕', deadline:'2026-12-17', status:'미예약',
     region:'대전 유성구 봉명동', distance:'유성 홈플러스 옆',
+    address:'대전 유성구 한밭대로492번길 20',
+    lat:36.3586325, lng:127.3526779,
     offer:'5만 원 식사권(소고기 주문) + 돼지고기 1인분(랜덤)', offerSub:'2인 기준 · 추가금 본인 부담',
     visit:'매일 16:30~21:00 · 라스트오더 21:00 · 연중무휴',
     reserve:'사전 예약 필수 · 매장 전화 0507-1424-0230 (초대권 http://diq.kr/i/V0aBMcb1)',
@@ -391,22 +575,76 @@ let items = [];
 let filter = 'all';
 let query = '';
 let sortMode = 'deadline';
+let view = 'list';
 const openDetail = new Set();
+let calY = 0, calM = 0, calSel = null;
 
 /* ── helpers ── */
 const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2,'0');
 const toDate = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const startOfToday = () => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); };
 const fmtMD = iso => { const d = toDate(iso); return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`; };
 const daysLeft = it => Math.round((toDate(it.effective || it.deadline) - startOfToday()) / 86400000);
 const money = n => n.toLocaleString('ko-KR');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function todayLabel(){
   const t = startOfToday();
   return `${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일 ${WD[t.getDay()]}요일`;
 }
 
+/* ── 지도 · 내비 링크 ── */
+function placeQuery(it){
+  return [it.name, it.region, it.address].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+}
+function naverMapUrl(it){
+  if(it.naver) return it.naver;
+  return 'https://map.naver.com/p/search/' + encodeURIComponent(placeQuery(it));
+}
+function naviAppUrl(it){
+  const name = (it.name || '').replace(/\s+/g,' ').trim();
+  if(it.lat && it.lng){
+    return `nmap://navigation?dlat=${it.lat}&dlng=${it.lng}&dname=${encodeURIComponent(name)}&appname=experience-manager`;
+  }
+  return `nmap://search?query=${encodeURIComponent(placeQuery(it))}&appname=experience-manager`;
+}
+function naviWebUrl(it){
+  const name = encodeURIComponent(it.name || '');
+  if(it.lat && it.lng){
+    return `https://map.naver.com/p/directions/-/${it.lng},${it.lat},${name}/-/car`;
+  }
+  return 'https://map.naver.com/p/search/' + encodeURIComponent(placeQuery(it));
+}
+function isMobileUA(){ return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || ''); }
+
+function openNavi(it){
+  const web = naviWebUrl(it);
+  if(!isMobileUA()){ window.open(web, '_blank', 'noopener'); return; }
+  let gone = false;
+  const mark = () => { gone = true; };
+  document.addEventListener('visibilitychange', mark, {once:true});
+  window.addEventListener('pagehide', mark, {once:true});
+  const android = /Android/i.test(navigator.userAgent || '');
+  if(android){
+    try { window.location.href = naviAppUrl(it); } catch(e){}
+  }else{
+    /* iOS: 숨은 iframe 으로 앱 스킴 시도 (오류 대화상자 없이) */
+    const f = document.createElement('iframe');
+    f.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;border:0';
+    f.src = naviAppUrl(it);
+    document.body.appendChild(f);
+    setTimeout(()=>{ try{ f.remove(); }catch(e){} }, 1500);
+  }
+  setTimeout(()=>{
+    if(gone || document.hidden) return;
+    window.location.href = web;
+  }, 700);
+}
+
+/* ── 저장 ── */
+const MERGE_FIELDS = ['address','lat','lng','naver','visitDate','visitTime'];
 function load(){
   try{
     const raw = localStorage.getItem(KEY);
@@ -414,9 +652,15 @@ function load(){
       const data = JSON.parse(raw);
       if(data && Array.isArray(data.items) && data.items.length){
         items = data.items;
-        /* 새로 추가된 기본 항목(예: 새 당첨 건)은 저장된 목록에도 반영하고, 기존 항목의 상태는 그대로 둔다 */
-        const have = new Set(items.map(i=>i.id));
-        DEFAULT_ITEMS.forEach(d=>{ if(!have.has(d.id)) items.push(JSON.parse(JSON.stringify(d))); });
+        /* 새 기본 항목은 추가하고, 기존 항목에는 비어 있는 새 필드(주소·좌표·방문일시)만 채운다 */
+        const have = new Map(items.map((i,n)=>[i.id,n]));
+        DEFAULT_ITEMS.forEach(d=>{
+          if(!have.has(d.id)){ items.push(JSON.parse(JSON.stringify(d))); return; }
+          const cur = items[have.get(d.id)];
+          MERGE_FIELDS.forEach(f=>{
+            if(cur[f] === undefined && d[f] !== undefined) cur[f] = d[f];
+          });
+        });
         return;
       }
     }
@@ -461,7 +705,7 @@ function visible(){
   if(query.trim()){
     const q = query.trim().toLowerCase().replace(/\s+/g,'');
     out = out.filter(i=>{
-      const hay = [i.name,i.platform,i.region,i.offer,i.offerSub,i.mission,i.visit,i.reserve,i.note,
+      const hay = [i.name,i.platform,i.region,i.address,i.offer,i.offerSub,i.mission,i.visit,i.reserve,i.note,
         ...(i.keywords||[])].join(' ').toLowerCase().replace(/\s+/g,'');
       return hay.includes(q);
     });
@@ -486,6 +730,12 @@ function visible(){
 }
 
 /* ── card ── */
+function visitText(it){
+  if(!it.visitDate) return '';
+  const done = it.status === '완료';
+  return `${fmtMD(it.visitDate)}${it.visitTime ? ' ' + it.visitTime : ''} 방문 ${done ? '완료' : '예정'}`;
+}
+
 function card(it){
   const d = daysLeft(it);
   const isDone = it.status === '완료';
@@ -493,27 +743,41 @@ function card(it){
   const ddayTxt = isDone ? '완료'
     : d > 0 ? `D-${d}` : d === 0 ? 'D-DAY' : `마감 ${-d}일 지남`;
   const stCls = isDone ? 'done' : it.status === '예약완료' ? 'booked' : 'ing';
-  const kws = (it.keywords||[]).slice(0,3).map(k=>`<span class="kw">#${k}</span>`).join('')
+  const kws = (it.keywords||[]).slice(0,3).map(k=>`<span class="kw">#${esc(k)}</span>`).join('')
     + ((it.keywords||[]).length > 3 ? `<span class="kw more">+${it.keywords.length-3}</span>` : '');
   const eff = it.effective
     ? `<span class="sep">·</span><span class="dim">실질 ${fmtMD(it.effective)}까지</span>` : '';
   const detailOpen = openDetail.has(it.id);
+  const vt = visitText(it);
+  const mapUrl = naverMapUrl(it);
 
   return `
   <article class="card ${isDone?'done':''}" data-id="${it.id}">
     <div class="c-top">
-      <span class="pchip p-${it.platform}">${it.platform}</span>
+      <span class="pchip p-${esc(it.platform)}">${esc(it.platform)}</span>
       ${isDone?'':`<span class="dday ${soon?'soon':''}">${ddayTxt}</span>`}
-      <span class="c-status ${stCls}"><i></i>${it.status}</span>
+      <span class="c-status ${stCls}"><i></i>${esc(it.status)}</span>
     </div>
-    <h3>${it.name}</h3>
+    <h3><a href="${mapUrl}" target="_blank" rel="noopener" title="네이버 지도에서 보기">${esc(it.name)}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a></h3>
     <p class="meta">
       <span class="dl">${fmtMD(it.deadline)} 마감</span>${eff}
-      <span class="sep">·</span><span class="dim">${it.region}${it.distance?` · ${it.distance}`:''}</span>
+      <span class="sep">·</span><span class="dim">${esc(it.region)}${it.distance?` · ${esc(it.distance)}`:''}</span>
     </p>
+    <div class="place">
+      <div class="pline">
+        ${it.visitDate
+          ? `<span class="vtag${isDone?' past':''}">📅 ${vt}</span>
+             <button class="mini green" data-visit="${it.id}">변경</button>`
+          : `<button class="setv" data-visit="${it.id}"><span class="plus">＋</span> 방문일 설정</button>`}
+      </div>
+      <div class="pline">
+        <a class="plink" href="${mapUrl}" target="_blank" rel="noopener">📍 네이버 지도</a>
+        <button class="plink navi" data-navi="${it.id}">🚗 네비 연결</button>
+      </div>
+    </div>
     <div class="offer">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 12v8H4v-8"></path><path d="M2 7h20v5H2z"></path><path d="M12 22V7"></path><path d="M12 7S9.5 3 7.5 4.5 8.7 7 12 7zM12 7s2.5-4 4.5-2.5S15.3 7 12 7z"></path></svg>
-      <span>${it.offer}${it.offerSub?`<span class="sub"> · ${it.offerSub}</span>`:''}</span>
+      <span>${esc(it.offer)}${it.offerSub?`<span class="sub"> · ${esc(it.offerSub)}</span>`:''}</span>
     </div>
     ${isDone && it.savings ? `<div class="savebadge">순수 절약 <b>${money(it.savings)}원</b>${it.extra?` <span style="font-weight:600;opacity:.8">(이용 ${money(it.used)} · 추가 ${money(it.extra)})</span>`:''}</div>` : ''}
     <div class="kwrow">${kws}</div>
@@ -527,12 +791,14 @@ function card(it){
       </button>
     </div>
     <div class="detail ${detailOpen?'show':''}" id="d-${it.id}">
-      <div class="drow"><div class="k">지역</div><div class="v">${it.region}${it.distance?` · <b>${it.distance}</b>`:''}</div></div>
-      <div class="drow"><div class="k">방문</div><div class="v">${it.visit||'-'}</div></div>
-      <div class="drow"><div class="k">예약</div><div class="v">${it.reserve||'-'}</div></div>
-      <div class="drow"><div class="k">미션</div><div class="v">${it.mission||'-'}</div></div>
-      <div class="drow"><div class="k">키워드</div><div class="v"><div class="kwrow">${(it.keywords||[]).map(k=>`<span class="kw">#${k}</span>`).join('')||'-'}</div></div></div>
-      <div class="drow"><div class="k">메모</div><div class="v">${it.note||'-'}</div></div>
+      <div class="drow"><div class="k">지역</div><div class="v">${esc(it.region)}${it.distance?` · <b>${esc(it.distance)}</b>`:''}</div></div>
+      ${it.address?`<div class="drow"><div class="k">주소</div><div class="v">${esc(it.address)} · <a class="lnk" href="${mapUrl}" target="_blank" rel="noopener">지도</a> · <a class="lnk" href="${naviWebUrl(it)}" target="_blank" rel="noopener">길찾기</a></div></div>`:''}
+      <div class="drow"><div class="k">예약일</div><div class="v">${vt || '미설정'} · <a class="lnk" href="#" data-visit="${it.id}">${vt?'변경':'설정'}</a></div></div>
+      <div class="drow"><div class="k">방문</div><div class="v">${esc(it.visit||'-')}</div></div>
+      <div class="drow"><div class="k">예약</div><div class="v">${esc(it.reserve||'-')}</div></div>
+      <div class="drow"><div class="k">미션</div><div class="v">${esc(it.mission||'-')}</div></div>
+      <div class="drow"><div class="k">키워드</div><div class="v"><div class="kwrow">${(it.keywords||[]).map(k=>`<span class="kw">#${esc(k)}</span>`).join('')||'-'}</div></div></div>
+      <div class="drow"><div class="k">메모</div><div class="v">${esc(it.note||'-')}</div></div>
       ${it.custom?`<div class="del" data-del="${it.id}">이 항목 삭제</div>`:''}
     </div>
   </article>`;
@@ -541,7 +807,7 @@ function card(it){
 function emptyBlock(){
   const msgs = {
     soon:['7일 안에 마감되는 체험단이 없어요','가장 급한 건 황금복집 D-8이에요. 이번 주 평일 저녁에 다녀오면 여유가 생겨요.'],
-    ing:['진행중인 체험단이 없어요','모두 완료했어요. 새로 당첨되면 추가해 주세요.'],
+    ing:['진행중인 체험단이 없어요','모두 완료했어요. 새로 선정되면 추가해 주세요.'],
     done:['아직 완료한 체험단이 없어요','방문 후 리뷰를 등록하면 여기에 절약액과 함께 쌓여요.']
   };
   const [t,s] = query.trim() ? ['검색 결과가 없어요', `‘${query.trim()}’와 맞는 체험단을 찾지 못했어요. 매장명이나 키워드로 다시 검색해 보세요.`]
@@ -553,31 +819,120 @@ function emptyBlock(){
   </div>`;
 }
 
-function render(){
-  renderStats();
-  const list = visible();
-  $('#list').innerHTML = list.length ? list.map(card).join('') : emptyBlock();
+/* ── calendar ── */
+function eventsFor(iso){
+  const out = [];
+  items.forEach(it=>{
+    if(it.visitDate === iso){
+      out.push({type: it.status==='완료' ? 'visited' : 'visit', it});
+    }
+    const dl = it.effective || it.deadline;
+    if(it.status !== '완료' && dl === iso) out.push({type:'deadline', it});
+  });
+  const rank = x => x.type === 'visit' ? 0 : x.type === 'visited' ? 1 : 2;
+  out.sort((a,b)=>{
+    if(rank(a) !== rank(b)) return rank(a) - rank(b);
+    return (a.it.visitTime||'').localeCompare(b.it.visitTime||'');
+  });
+  return out;
 }
 
-/* ── events ── */
-$('#stats').addEventListener('click', e=>{
-  const b = e.target.closest('.stat'); if(!b) return;
-  filter = b.dataset.filter; render();
-  window.scrollTo({top:0, behavior:'smooth'});
-});
-$('#seg').addEventListener('click', e=>{
-  const b = e.target.closest('button'); if(!b) return;
-  filter = b.dataset.tab; render();
-});
-$('#list').addEventListener('click', e=>{
+function calChip(e){
+  const it = e.it;
+  if(e.type === 'deadline'){
+    return `<span class="cev dl"><em>마감</em><i>${esc(it.name)}</i></span>`;
+  }
+  const done = e.type === 'visited';
+  const meta = done ? '완료' : (it.visitTime || '방문');
+  return `<span class="cev ${done?'dn':'v'}"><em>${meta}</em><i>${esc(it.name)}</i></span>`;
+}
+
+function renderCalendar(){
+  const first = new Date(calY, calM, 1);
+  const startPad = first.getDay();
+  const days = new Date(calY, calM+1, 0).getDate();
+  const rows = Math.ceil((startPad + days) / 7);
+  const todayIso = isoOf(startOfToday());
+  let h = '';
+  for(let r=0; r<rows; r++){
+    for(let c=0; c<7; c++){
+      const n = r*7 + c - startPad + 1;
+      if(n < 1 || n > days){ h += `<div class="cday out" aria-hidden="true"></div>`; continue; }
+      const iso = isoOf(new Date(calY, calM, n));
+      const ev = eventsFor(iso);
+      const chips = ev.slice(0,2).map(calChip).join('');
+      const more = ev.length > 2 ? `<span class="more">+${ev.length-2}</span>` : '';
+      const tip = ev.length ? ev.map(e=>`${e.type==='deadline'?'마감':'방문'} ${e.it.name}`).join(' · ') : '';
+      h += `<button class="cday${c===0?' sun':''}${iso===todayIso?' today':''}${iso===calSel?' sel':''}"
+              data-day="${iso}" title="${esc(tip)}"
+              aria-label="${calM+1}월 ${n}일${ev.length?' 일정 '+ev.length+'건':''}">
+              <span class="dnum">${n}</span>${chips}${more}</button>`;
+    }
+  }
+  $('#calGrid').innerHTML = h;
+  $('#calMonth').textContent = `${calY}년 ${calM+1}월`;
+}
+
+function renderDay(){
+  if(!calSel) return;
+  const ev = eventsFor(calSel);
+  const seen = new Set(), list = [];
+  ev.forEach(e=>{ if(!seen.has(e.it.id)){ seen.add(e.it.id); list.push(e.it); } });
+  const vc = ev.filter(e=>e.type!=='deadline').length;
+  const dc = ev.filter(e=>e.type==='deadline').length;
+  const todayIso = isoOf(startOfToday());
+  $('#dayHead').innerHTML = `<b>${fmtMD(calSel)}</b>${calSel===todayIso?'<span class="todaytag">오늘</span>':''}
+    <span class="dcnt">${list.length ? `방문 ${vc} · 마감 ${dc}` : '일정 없음'}</span>`;
+  $('#calList').innerHTML = list.length ? list.map(card).join('') : `<div class="empty slim">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg></div>
+      <h4>이 날은 일정이 없어요</h4>
+      <p>다른 날짜를 눌러 방문 예약과 리뷰 마감을 확인해 보세요.</p>
+    </div>`;
+}
+
+/* ── render ── */
+function render(){
+  renderStats();
+  const isCal = view === 'calendar';
+  $('#tabsRow').hidden = isCal;
+  $('#calBar').hidden = !isCal;
+  $('#list').hidden = isCal;
+  $('#calWrap').hidden = !isCal;
+  if(isCal){
+    renderCalendar();
+    renderDay();
+  }else{
+    const list = visible();
+    $('#list').innerHTML = list.length ? list.map(card).join('') : emptyBlock();
+  }
+}
+
+function setView(v){
+  view = v;
+  if(view === 'calendar' && !calSel){
+    const t = startOfToday();
+    calY = t.getFullYear(); calM = t.getMonth(); calSel = isoOf(t);
+  }
+  render();
+  if(view === 'calendar') window.scrollTo({top: 0, behavior:'smooth'});
+}
+
+/* ── events (카드 공통) ── */
+function onCardClick(e){
   const st = e.target.closest('.stgroup button');
   if(st){
     const id = st.closest('.stgroup').dataset.id;
     const it = items.find(i=>i.id===id);
     if(it){
+      const prev = it.status;
       it.status = st.dataset.set;
-      if(it.status==='완료' && !it.savings) it.savings = it.savings || 0;
-      save(); render();
+      save();
+      if(it.status === '예약완료' && !it.visitDate && prev !== it.status){
+        render();
+        openVisitSheet(it.id, '예약완료로 바꿨어요. 방문 날짜와 시간을 넣어 주세요.');
+        return;
+      }
+      render();
       toast(`${it.name} · ${it.status}(으)로 바꿨어요`);
     }
     return;
@@ -587,6 +942,18 @@ $('#list').addEventListener('click', e=>{
     const id = more.dataset.more;
     if(openDetail.has(id)) openDetail.delete(id); else openDetail.add(id);
     render();
+    return;
+  }
+  const vis = e.target.closest('[data-visit]');
+  if(vis){
+    e.preventDefault();
+    openVisitSheet(vis.dataset.visit);
+    return;
+  }
+  const nav = e.target.closest('[data-navi]');
+  if(nav){
+    const it = items.find(i=>i.id === nav.dataset.navi);
+    if(it) openNavi(it);
     return;
   }
   const del = e.target.closest('[data-del]');
@@ -599,18 +966,130 @@ $('#list').addEventListener('click', e=>{
     return;
   }
   if(e.target.closest('[data-reset]')){
-    filter='all'; query=''; $('#q').value=''; render();
+    filter='all'; query=''; $('#q').value=''; if(view!=='list'){ view='list'; } render();
   }
+}
+
+$('.app').addEventListener('click', e=>{
+  const day = e.target.closest('[data-day]');
+  if(day){
+    calSel = day.dataset.day;
+    renderCalendar(); renderDay();
+    requestAnimationFrame(()=>{
+      const head = $('#dayHead');
+      const r = head.getBoundingClientRect();
+      if(r.top > window.innerHeight - 90 || r.bottom < 60){
+        head.scrollIntoView({behavior:'smooth', block:'center'});
+      }
+    });
+    return;
+  }
+  onCardClick(e);
+});
+
+$('#stats').addEventListener('click', e=>{
+  const b = e.target.closest('.stat'); if(!b) return;
+  filter = b.dataset.filter;
+  if(view !== 'list'){ view = 'list'; }
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+$('#seg').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  filter = b.dataset.tab; render();
 });
 $('#q').addEventListener('input', e=>{ query = e.target.value; render(); });
 $('#sort').addEventListener('change', e=>{ sortMode = e.target.value; render(); });
+$('#viewToggle').addEventListener('click', ()=>setView('calendar'));
+$('#viewToggle2').addEventListener('click', ()=>setView('list'));
 
-/* add modal */
+/* calendar nav */
+$('#calPrev').addEventListener('click', ()=>{
+  calM--; if(calM < 0){ calM = 11; calY--; }
+  renderCalendar(); renderDay();
+});
+$('#calNext').addEventListener('click', ()=>{
+  calM++; if(calM > 11){ calM = 0; calY++; }
+  renderCalendar(); renderDay();
+});
+$('#calToday').addEventListener('click', ()=>{
+  const t = startOfToday();
+  calY = t.getFullYear(); calM = t.getMonth(); calSel = isoOf(t);
+  renderCalendar(); renderDay();
+});
+
+/* ── 방문 예약 일시 시트 ── */
+const vscrim = $('#vscrim');
+let visitTargetId = null;
+
+function openVisitSheet(id, hint){
+  const it = items.find(i=>i.id===id); if(!it) return;
+  visitTargetId = id;
+  $('#vHint').textContent = hint || `${it.name} · ${it.status}`;
+  $('#v-date').value = it.visitDate || '';
+  $('#v-time').value = it.visitTime || '';
+  $('#vClear').style.display = it.visitDate ? '' : 'none';
+  vscrim.classList.add('show');
+}
+function closeVisitSheet(){ vscrim.classList.remove('show'); visitTargetId = null; }
+
+vscrim.addEventListener('click', e=>{ if(e.target === vscrim) closeVisitSheet(); });
+$('#vClear').addEventListener('click', ()=>{
+  const it = items.find(i=>i.id===visitTargetId); if(!it) return;
+  it.visitDate = ''; it.visitTime = '';
+  delete it.visitDate; delete it.visitTime;
+  if(it.status === '예약완료') it.status = '미예약';
+  save(); closeVisitSheet(); render();
+  toast('방문 예약 일시를 지웠어요');
+});
+document.querySelector('.quicks').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const q = b.dataset.q;
+  const t = startOfToday();
+  if(q === 'notime'){ $('#v-time').value = ''; return; }
+  const plus = q === 'today' ? 0 : q === 'tomorrow' ? 1 : 2;
+  const d = new Date(t.getFullYear(), t.getMonth(), t.getDate()+plus);
+  $('#v-date').value = isoOf(d);
+});
+$('#vSave').addEventListener('click', ()=>{
+  const it = items.find(i=>i.id===visitTargetId); if(!it) return;
+  const d = $('#v-date').value, t = $('#v-time').value;
+  if(!d){ toast('방문 날짜를 골라 주세요'); $('#v-date').focus(); return; }
+  it.visitDate = d;
+  it.visitTime = t || '';
+  if(it.status !== '완료') it.status = '예약완료';
+  save(); closeVisitSheet();
+  if(view === 'calendar'){
+    const dd = toDate(d);
+    calY = dd.getFullYear(); calM = dd.getMonth(); calSel = d;
+  }
+  render();
+  toast(`${it.name} · ${fmtMD(d)}${t?' '+t:''} 방문 예약 저장`);
+});
+
+/* ── 추가 시트 ── */
 const scrim = $('#scrim');
+function updateMapPrev(){
+  const name = $('#f-name').value.trim();
+  const region = $('#f-region').value.trim();
+  const addr = $('#f-addr').value.trim();
+  const box = $('#mapPrev');
+  if(!name && !addr){
+    box.classList.remove('on');
+    box.innerHTML = '매장명·주소를 넣으면 네이버 지도 링크가 자동으로 만들어져요';
+    return;
+  }
+  const q = [name, region, addr].filter(Boolean).join(' ').replace(/\s+/g,' ');
+  box.classList.add('on');
+  box.innerHTML = `📍 <a href="https://map.naver.com/p/search/${encodeURIComponent(q)}" target="_blank" rel="noopener">네이버 지도 미리보기</a> · 내비는 매장명으로 연결돼요`;
+}
 function openSheet(){
   $('#f-deadline').value = '';
-  ['f-name','f-region','f-offer','f-visit','f-reserve','f-mission','f-kw','f-note'].forEach(id=>$('#'+id).value='');
+  $('#f-vdate').value = '';
+  $('#f-vtime').value = '';
+  ['f-name','f-region','f-addr','f-offer','f-visit','f-reserve','f-mission','f-kw','f-note'].forEach(id=>$('#'+id).value='');
   $('#f-platform').value = '레뷰';
+  updateMapPrev();
   scrim.classList.add('show');
   setTimeout(()=>$('#f-name').focus(), 220);
 }
@@ -618,7 +1097,10 @@ function closeSheet(){ scrim.classList.remove('show'); }
 $('#openAdd').addEventListener('click', openSheet);
 $('#closeAdd').addEventListener('click', closeSheet);
 scrim.addEventListener('click', e=>{ if(e.target === scrim) closeSheet(); });
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeSheet(); });
+['f-name','f-region','f-addr'].forEach(id=>$('#'+id).addEventListener('input', updateMapPrev));
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape'){ closeSheet(); closeVisitSheet(); }
+});
 
 $('#saveAdd').addEventListener('click', ()=>{
   const name = $('#f-name').value.trim();
@@ -626,24 +1108,35 @@ $('#saveAdd').addEventListener('click', ()=>{
   if(!name){ toast('매장명을 적어 주세요'); $('#f-name').focus(); return; }
   if(!deadline){ toast('마감일을 골라 주세요'); $('#f-deadline').focus(); return; }
   const kws = $('#f-kw').value.split(',').map(s=>s.trim()).filter(Boolean);
-  items.push({
+  const vd = $('#f-vdate').value, vt = $('#f-vtime').value;
+  const item = {
     id:'u'+Date.now(), custom:true, name, platform:$('#f-platform').value,
-    deadline, status:'미예약',
+    deadline, status: vd ? '예약완료' : '미예약',
     region:$('#f-region').value.trim() || '지역 미입력',
     distance:'',
+    address:$('#f-addr').value.trim(),
     offer:$('#f-offer').value.trim() || '제공 내역 미입력', offerSub:'',
     visit:$('#f-visit').value.trim() || '-',
     reserve:$('#f-reserve').value.trim() || '-',
     mission:$('#f-mission').value.trim() || '-',
     keywords:kws, note:$('#f-note').value.trim() || ''
-  });
+  };
+  if(vd){ item.visitDate = vd; item.visitTime = vt || ''; }
+  items.push(item);
   save(); closeSheet();
   filter='all'; $('#q').value=''; query=''; sortMode='deadline'; $('#sort').value='deadline';
+  if(view === 'calendar' && vd){
+    const dd = toDate(vd); calY = dd.getFullYear(); calM = dd.getMonth(); calSel = vd;
+  }
   render(); toast(`${name} 추가했어요`);
 });
 
 /* init */
 $('#todayLabel').textContent = todayLabel();
+{
+  const t = startOfToday();
+  calY = t.getFullYear(); calM = t.getMonth(); calSel = isoOf(t);
+}
 load(); render();
 </script>
 </body>
