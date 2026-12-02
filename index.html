@@ -548,7 +548,7 @@ const DEFAULT_ITEMS = [
   },
   {
     id:'c6', name:'토리키치 대전노은반석점', platform:'강남맛집', deadline:'2026-12-21', status:'완료',
-    visitDate:'2026-12-01', visitTime:'',
+    visitDate:'2026-12-01', visitTime:'19:20',
     region:'대전 유성구 지족동', distance:'차 15분',
     address:'대전 유성구 은구비서로3번길 35',
     lat:36.3734757, lng:127.3196827,
@@ -650,6 +650,22 @@ function openNavi(it){
 
 /* ── 저장 ── */
 const MERGE_FIELDS = ['address','lat','lng','naver','visitDate','visitTime'];
+/* 방문 일시를 실수로 지웠을 때 한 번만 되돌린다. 이후 사용자가 고친 값은 건드리지 않는다. */
+const RESTORE_KEY = 'daye-campaign-restored_c6_1920';
+function restoreC6Once(){
+  try{
+    if(localStorage.getItem(RESTORE_KEY)) return;
+    const def = DEFAULT_ITEMS.find(i=>i.id === 'c6');
+    const cur = items.find(i=>i.id === 'c6');
+    if(def && cur){
+      let changed = false;
+      if(!cur.visitDate){ cur.visitDate = def.visitDate; changed = true; }
+      if(!cur.visitTime){ cur.visitTime = def.visitTime; changed = true; }
+      if(changed) save();
+    }
+    localStorage.setItem(RESTORE_KEY, '1');
+  }catch(e){}
+}
 function load(){
   try{
     const raw = localStorage.getItem(KEY);
@@ -666,11 +682,13 @@ function load(){
             if(cur[f] === undefined && d[f] !== undefined) cur[f] = d[f];
           });
         });
+        restoreC6Once();
         return;
       }
     }
   }catch(e){}
   items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+  restoreC6Once();
 }
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify({v:1, items})); }catch(e){}
