@@ -155,6 +155,8 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .setv{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:#5E7D68;
   letter-spacing:-.03em;padding:1px 0}
 .setv .plus{font-weight:600}
+.vhint{margin-left:auto;flex:none;font-size:11px;font-weight:600;color:#AAB6A9;letter-spacing:-.03em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini{margin-left:auto;flex:none;font-size:11.5px;font-weight:700;color:#7C7A6F;background:#fff;
   border:1px solid #E7E2D4;border-radius:9px;padding:4px 8px;-webkit-appearance:none}
 .mini.green{color:var(--green);border-color:#D5E2D2}
@@ -597,7 +599,8 @@ function todayLabel(){
 
 /* ── 지도 · 내비 링크 ── */
 function placeQuery(it){
-  return [it.name, it.region, it.address].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+  const q = it.address ? `${it.name} ${it.address}` : [it.name, it.region].filter(Boolean).join(' ');
+  return q.replace(/\s+/g,' ').trim();
 }
 function naverMapUrl(it){
   if(it.naver) return it.naver;
@@ -621,7 +624,7 @@ function isMobileUA(){ return /iPhone|iPad|iPod|Android/i.test(navigator.userAge
 
 function openNavi(it){
   const web = naviWebUrl(it);
-  if(!isMobileUA()){ window.open(web, '_blank', 'noopener'); return; }
+  if(!isMobileUA()){ window.location.href = web; return; }
   let gone = false;
   const mark = () => { gone = true; };
   document.addEventListener('visibilitychange', mark, {once:true});
@@ -768,7 +771,8 @@ function card(it){
         ${it.visitDate
           ? `<span class="vtag${isDone?' past':''}">📅 ${vt}</span>
              <button class="mini green" data-visit="${it.id}">변경</button>`
-          : `<button class="setv" data-visit="${it.id}"><span class="plus">＋</span> 방문일 설정</button>`}
+          : `<button class="setv" data-visit="${it.id}"><span class="plus">＋</span> 방문일 설정</button>
+             <span class="vhint">예약하면 캘린더에 표시</span>`}
       </div>
       <div class="pline">
         <a class="plink" href="${mapUrl}" target="_blank" rel="noopener">📍 네이버 지도</a>
