@@ -99,9 +99,9 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .sortsel select{appearance:none;-webkit-appearance:none;border:0;background:none;outline:0;
   padding:0 25px 0 11px;height:100%;font-size:13.5px;font-weight:600;letter-spacing:-.04em;color:var(--ink-2)}
 .sortsel .caret{position:absolute;right:8px;pointer-events:none;color:#94918A;display:flex}
-.viewbtn{flex:none;height:47px;padding:0 11px;border-radius:14px;background:var(--paper);
+.viewbtn{flex:none;height:47px;padding:0 12px;border-radius:14px;background:var(--paper);
   border:1px solid var(--line);box-shadow:var(--shadow-s);display:flex;align-items:center;gap:5px;
-  font-size:12.5px;font-weight:700;color:var(--ink-2);letter-spacing:-.04em;white-space:nowrap}
+  font-size:12.5px;font-weight:700;color:var(--ink-2);letter-spacing:-.02em;white-space:nowrap}
 .viewbtn:active{background:#F4F2E9}
 .viewbtn svg{flex:none;color:var(--green)}
 .calbar{display:flex;align-items:center;gap:8px;margin:13px 0 0}
@@ -232,6 +232,8 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .cday.today{background:#F5F9F2;border-color:#CFE0D2}
 .cday.today .dnum{color:#fff;background:var(--green);border-radius:5px;padding:0 3px;align-self:flex-start}
 .cday.sel{border-color:var(--green);box-shadow:0 0 0 2px rgba(39,91,67,.16) inset}
+.cday:focus{outline:none}
+.cday:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .cev{display:flex;flex-direction:column;gap:0;min-width:0;padding:1.5px 3px;border-radius:5px;line-height:1.2}
 .cev em{font-style:normal;font-size:8px;font-weight:700;letter-spacing:-.02em;opacity:.85;
   font-variant-numeric:tabular-nums;line-height:1.25}
@@ -824,8 +826,7 @@ function emptyBlock(){
 }
 
 /* ── calendar ── */
-function eventsFor(iso){
-  const out = [];
+function eventsFor(iso){  const out = [];
   items.forEach(it=>{
     if(it.visitDate === iso){
       out.push({type: it.status==='완료' ? 'visited' : 'visit', it});
@@ -841,14 +842,20 @@ function eventsFor(iso){
   return out;
 }
 
+/* 달력 칸은 좁아서 지점명을 생략한 짧은 이름을 쓴다 */
+function shortName(it){
+  const full = String(it.name||'').trim();
+  const head = full.split(/\s+/)[0];
+  return (full.length > 7 && head.length >= 2) ? head : full;
+}
 function calChip(e){
   const it = e.it;
   if(e.type === 'deadline'){
-    return `<span class="cev dl"><em>마감</em><i>${esc(it.name)}</i></span>`;
+    return `<span class="cev dl"><em>마감</em><i>${esc(shortName(it))}</i></span>`;
   }
   const done = e.type === 'visited';
   const meta = done ? '완료' : (it.visitTime || '방문');
-  return `<span class="cev ${done?'dn':'v'}"><em>${meta}</em><i>${esc(it.name)}</i></span>`;
+  return `<span class="cev ${done?'dn':'v'}"><em>${meta}</em><i>${esc(shortName(it))}</i></span>`;
 }
 
 function renderCalendar(){
