@@ -195,6 +195,19 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .stgroup button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(40,38,28,.09)}
 .stgroup button.on[data-set="예약완료"]{color:var(--green)}
 .stgroup button.on[data-set="완료"]{color:#fff;background:var(--green)}
+.cxbtn{flex:none;font-size:11.5px;font-weight:700;color:#9A968A;background:#F4F2E9;border-radius:9px;
+  padding:6px 9px;letter-spacing:-.03em;white-space:nowrap;transition:background .15s}
+.cxbtn:active{background:#EBE8DB}
+.cxbtn.restore{color:var(--green);background:var(--green-soft)}
+.cxbtn.restore:active{background:#DDE9DD}
+.c-status.cancel{color:#A8786C;font-weight:700}
+.c-status.cancel i{background:#C9A79C}
+.card.cancelled{background:#FAF9F4;box-shadow:var(--shadow-s);border-color:#F0ECE0}
+.card.cancelled h3{color:#7E8079}
+.card.cancelled .meta .dl{color:#A9A79B}
+.card.cancelled .offer{color:#6F7269}
+.card.cancelled .place{background:#F5F3EC;border-color:#EBE7DA}
+.tabn{font-variant-numeric:tabular-nums;font-weight:700;opacity:.8}
 .more-btn{margin-left:auto;display:flex;align-items:center;gap:3px;font-size:12.5px;font-weight:600;
   color:var(--muted);padding:6px 2px}
 .more-btn svg{transition:transform .2s ease}
@@ -331,6 +344,13 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
   font-size:13px;font-weight:600;padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;
   transition:opacity .2s,transform .2s;z-index:60;letter-spacing:-.03em;max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+/* 폭이 좁으면 탭이 한 줄을 다 쓰게 — 탭 4개가 잘리지 않도록 */
+@media (max-width:440px){
+  .tabsrow{flex-wrap:wrap}
+  .seg{order:1;flex:1 1 100%}
+  .sortsel{order:2}
+  .viewbtn{order:3;margin-left:auto}
+}
 @media (max-width:359px){
   h1{font-size:26px}
   .stat .n{font-size:23px}
@@ -379,6 +399,7 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
       <button data-tab="all" class="on" role="tab">전체</button>
       <button data-tab="ing" role="tab">진행중</button>
       <button data-tab="done" role="tab">완료</button>
+      <button data-tab="cancel" role="tab">취소<span class="tabn" id="tabCancelN"></span></button>
     </div>
     <div class="sortsel">
       <select id="sort" aria-label="정렬">
@@ -673,6 +694,9 @@ const startOfToday = () => { const t = new Date(); return new Date(t.getFullYear
 const fmtMD = iso => { const d = toDate(iso); return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`; };
 const daysLeft = it => Math.round((toDate(it.effective || it.deadline) - startOfToday()) / 86400000);
 const money = n => n.toLocaleString('ko-KR');
+/* 취소는 '취소'로 저장하고, 예전 값 'cancelled'도 같이 취소로 읽는다 */
+const isCancelled = it => !!it && (it.status === '취소' || it.status === 'cancelled');
+const statusLabel = it => isCancelled(it) ? '취소' : (it.status || '미예약');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function todayLabel(){
@@ -960,16 +984,21 @@ function toast(msg){
 
 /* ── stats ── */
 function renderStats(){
-  const ing = items.filter(i=>i.status!=='완료').length;
-  const done = items.filter(i=>i.status==='완료').length;
-  const soon = items.filter(i=>i.status!=='완료' && daysLeft(i)>=0 && daysLeft(i)<=7).length;
-  const saving = items.reduce((a,i)=>a + (i.status==='완료' ? (i.savings||0) : 0), 0);
-  $('#sAll').textContent = items.length;
+  /* 취소 건은 요약·캘린더·절약액 계산에서 뺀다 */
+  const live = items.filter(i=>!isCancelled(i));
+  const ing = live.filter(i=>i.status!=='완료').length;
+  const done = live.filter(i=>i.status==='완료').length;
+  const cancel = items.length - live.length;
+  const soon = live.filter(i=>i.status!=='완료' && daysLeft(i)>=0 && daysLeft(i)<=7).length;
+  const saving = live.reduce((a,i)=>a + (i.status==='완료' ? (i.savings||0) : 0), 0);
+  $('#sAll').textContent = ing + done;
   $('#sIng').textContent = ing;
   $('#sDone').textContent = done;
   $('#sSoon').textContent = soon;
+  const cn = $('#tabCancelN');
+  if(cn) cn.textContent = cancel ? ` (${cancel})` : '';
   $('#savingVal').textContent = money(saving) + '원';
-  $('#footCnt').textContent = `전체 ${items.length}건 · 진행중 ${ing}건 · 완료 ${done}건 · 누적 절약 ${money(saving)}원`;
+  $('#footCnt').textContent = `전체 ${ing+done}건 · 진행중 ${ing}건 · 완료 ${done}건${cancel?` · 취소 ${cancel}건`:''} · 누적 절약 ${money(saving)}원`;
   document.querySelectorAll('.stat').forEach(b=>{
     b.classList.toggle('on', b.dataset.filter === filter && filter !== 'all');
   });
@@ -981,6 +1010,9 @@ function renderStats(){
 /* ── filtering / sorting ── */
 function visible(){
   let out = items.slice();
+  /* 취소 건은 '취소' 탭에서만 — 전체·진행중·완료·7일 내 마감에서는 뺀다 */
+  if(filter === 'cancel') out = out.filter(isCancelled);
+  else out = out.filter(i=>!isCancelled(i));
   if(filter === 'ing') out = out.filter(i=>i.status!=='완료');
   else if(filter === 'done') out = out.filter(i=>i.status==='완료');
   else if(filter === 'soon') out = out.filter(i=>i.status!=='완료' && daysLeft(i)>=0 && daysLeft(i)<=7);
@@ -1053,12 +1085,13 @@ function visitText(it){
 }
 
 function card(it){
+  const cx = isCancelled(it);
   const d = daysLeft(it);
   const isDone = it.status === '완료';
-  const soon = !isDone && d <= 10 && d >= 0;
+  const soon = !cx && !isDone && d <= 10 && d >= 0;
   const ddayTxt = isDone ? '완료'
     : d > 0 ? `D-${d}` : d === 0 ? 'D-DAY' : `마감 ${-d}일 지남`;
-  const stCls = isDone ? 'done' : it.status === '예약완료' ? 'booked' : 'ing';
+  const stCls = cx ? 'cancel' : isDone ? 'done' : it.status === '예약완료' ? 'booked' : 'ing';
   const kws = (it.keywords||[]).slice(0,3).map(k=>`<span class="kw">#${esc(k)}</span>`).join('')
     + ((it.keywords||[]).length > 3 ? `<span class="kw more">+${it.keywords.length-3}</span>` : '');
   const eff = it.effective
@@ -1068,11 +1101,11 @@ function card(it){
   const mapUrl = naverMapUrl(it);
 
   return `
-  <article class="card ${isDone?'done':''}" data-id="${it.id}">
+  <article class="card ${isDone&&!cx?'done':''}${cx?' cancelled':''}" data-id="${it.id}">
     <div class="c-top">
       <span class="pchip p-${esc(it.platform)}">${esc(it.platform)}</span>
-      ${isDone?'':`<span class="dday ${soon?'soon':''}">${ddayTxt}</span>`}
-      <span class="c-status ${stCls}"><i></i>${esc(it.status)}</span>
+      ${isDone||cx?'':`<span class="dday ${soon?'soon':''}">${ddayTxt}</span>`}
+      <span class="c-status ${stCls}"><i></i>${esc(statusLabel(it))}</span>
     </div>
     <h3><a href="${mapUrl}" target="_blank" rel="noopener" title="네이버 지도에서 보기">${esc(it.name)}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a></h3>
     <p class="meta">
@@ -1081,7 +1114,9 @@ function card(it){
     </p>
     <div class="place">
       <div class="pline">
-        ${it.visitDate
+        ${cx
+          ? `<span class="vtag past">${it.visitDate ? '📅 ' + vt : '취소 처리'}${it.cancelledAt ? ' · ' + fmtMD(it.cancelledAt) + ' 취소' : ''}</span>`
+          : it.visitDate
           ? `<span class="vtag${isDone?' past':''}">📅 ${vt}</span>
              <button class="mini green" data-visit="${it.id}">변경</button>`
           : `<button class="setv" data-visit="${it.id}"><span class="plus">＋</span> 방문일 설정</button>
@@ -1099,19 +1134,23 @@ function card(it){
     ${isDone && it.savings ? `<div class="savebadge">순수 절약 <b>${money(it.savings)}원</b>${it.extra?` <span style="font-weight:600;opacity:.8">(이용 ${money(it.used)} · 추가 ${money(it.extra)})</span>`:''}</div>` : ''}
     <div class="kwrow">${kws}</div>
     <div class="c-foot">
-      <div class="stgroup" data-id="${it.id}">
+      ${cx
+        ? `<button class="cxbtn restore" data-restore="${it.id}">↩ 진행중으로 복구</button>`
+        : `<div class="stgroup" data-id="${it.id}">
         ${['미예약','예약완료','완료'].map(s=>`<button data-set="${s}" class="${it.status===s?'on':''}">${s}</button>`).join('')}
       </div>
+      <button class="cxbtn" data-cancel="${it.id}">취소</button>`}
       <button class="more-btn ${detailOpen?'open':''}" data-more="${it.id}">
         ${detailOpen?'접기':'상세'}
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"></path></svg>
       </button>
     </div>
     <div class="detail ${detailOpen?'show':''}" id="d-${it.id}">
+      ${cx?`<div class="drow"><div class="k">취소</div><div class="v">${it.cancelledAt?fmtMD(it.cancelledAt)+' 취소 처리':'취소 처리'}${it.prevStatus?` · 이전 상태 <b>${esc(it.prevStatus)}</b>`:''}</div></div>`:''}
       <div class="drow"><div class="k">지역</div><div class="v">${esc(it.region)}${it.distance?` · <b>${esc(it.distance)}</b>`:''}</div></div>
       ${it.address?`<div class="drow"><div class="k">주소</div><div class="v">${esc(it.address)} · <a class="lnk" href="${mapUrl}" target="_blank" rel="noopener">지도</a> · <a class="lnk" href="${naviWebUrl(it)}" target="_blank" rel="noopener">길찾기</a></div></div>`:''}
-      <div class="drow"><div class="k">예약일</div><div class="v">${vt || '미설정'} · <a class="lnk" href="#" data-visit="${it.id}">${vt?'변경':'설정'}</a></div></div>
-      <div class="drow"><div class="k">누구랑</div><div class="v">${esc(compText(it)) || '미정'} · <a class="lnk" href="#" data-visit="${it.id}">${compText(it)?'변경':'설정'}</a></div></div>
+      <div class="drow"><div class="k">예약일</div><div class="v">${vt || '미설정'}${cx?'':` · <a class="lnk" href="#" data-visit="${it.id}">${vt?'변경':'설정'}</a>`}</div></div>
+      <div class="drow"><div class="k">누구랑</div><div class="v">${esc(compText(it)) || '미정'}${cx?'':` · <a class="lnk" href="#" data-visit="${it.id}">${compText(it)?'변경':'설정'}</a>`}</div></div>
       <div class="drow"><div class="k">방문</div><div class="v">${esc(it.visit||'-')}</div></div>
       <div class="drow"><div class="k">예약</div><div class="v">${esc(it.reserve||'-')}</div></div>
       <div class="drow"><div class="k">미션</div><div class="v">${esc(it.mission||'-')}</div></div>
@@ -1126,7 +1165,8 @@ function emptyBlock(){
   const msgs = {
     soon:['7일 안에 마감되는 체험단이 없어요','가장 급한 건 황금복집 D-8이에요. 이번 주 평일 저녁에 다녀오면 여유가 생겨요.'],
     ing:['진행중인 체험단이 없어요','모두 완료했어요. 새로 선정되면 추가해 주세요.'],
-    done:['아직 완료한 체험단이 없어요','방문 후 리뷰를 등록하면 여기에 절약액과 함께 쌓여요.']
+    done:['아직 완료한 체험단이 없어요','방문 후 리뷰를 등록하면 여기에 절약액과 함께 쌓여요.'],
+    cancel:['취소한 체험단이 없어요','카드의 취소 버튼을 누르면 여기로 모여요. 다시 진행할 땐 복구를 누르면 돼요.']
   };
   const [t,s] = query.trim() ? ['검색 결과가 없어요', `‘${query.trim()}’와 맞는 체험단을 찾지 못했어요. 매장명이나 키워드로 다시 검색해 보세요.`]
     : (msgs[filter] || ['표시할 체험단이 없어요','+ 추가로 새 체험단을 등록해 보세요.']);
@@ -1140,6 +1180,7 @@ function emptyBlock(){
 /* ── calendar ── */
 function eventsFor(iso){  const out = [];
   items.forEach(it=>{
+    if(isCancelled(it)) return;
     if(it.visitDate === iso){
       out.push({type: it.status==='완료' ? 'visited' : 'visit', it});
     }
@@ -1241,6 +1282,27 @@ function setView(v){
   if(view === 'calendar') window.scrollTo({top: 0, behavior:'smooth'});
 }
 
+/* ── 취소 / 복구 ── */
+function cancelItem(id){
+  const it = items.find(i=>i.id===id);
+  if(!it || isCancelled(it)) return;
+  it.prevStatus = it.status || '미예약';
+  it.status = '취소';
+  it.cancelledAt = isoOf(startOfToday());
+  save(); enqueueSave(it); syncNow(); render();
+  toast(`${it.name} · 취소 탭으로 옮겼어요`);
+}
+function restoreItem(id){
+  const it = items.find(i=>i.id===id);
+  if(!it || !isCancelled(it)) return;
+  const prev = it.prevStatus;
+  const back = (prev && prev !== '취소' && prev !== 'cancelled') ? prev : (it.visitDate ? '예약완료' : '미예약');
+  it.status = back;
+  delete it.prevStatus; delete it.cancelledAt;
+  save(); enqueueSave(it); syncNow(); render();
+  toast(`${it.name} · ${back}(으)로 되돌렸어요`);
+}
+
 /* ── events (카드 공통) ── */
 function onCardClick(e){
   const st = e.target.closest('.stgroup button');
@@ -1281,6 +1343,10 @@ function onCardClick(e){
     if(it) openNavi(it);
     return;
   }
+  const cxBtn = e.target.closest('[data-cancel]');
+  if(cxBtn){ cancelItem(cxBtn.dataset.cancel); return; }
+  const rsBtn = e.target.closest('[data-restore]');
+  if(rsBtn){ restoreItem(rsBtn.dataset.restore); return; }
   const del = e.target.closest('[data-del]');
   if(del){
     const id = del.dataset.del;
@@ -1397,7 +1463,7 @@ $('#vSave').addEventListener('click', ()=>{
   it.visitTime = t || '';
   const who = readComp($('#v-comp'), $('#v-comp-custom'));
   if(who.length) it.companion = who; else delete it.companion;
-  if(it.status !== '완료') it.status = '예약완료';
+  if(!isCancelled(it) && it.status !== '완료') it.status = '예약완료';
   save(); enqueueSave(it); syncNow(); closeVisitSheet();
   if(view === 'calendar'){
     const dd = toDate(d);
