@@ -800,7 +800,7 @@ async function flushOutbox(){
   if(!outbox.up.length && !outbox.del.length) return;
   const ups = outbox.up.map(id=>items.find(i=>i.id === id)).filter(Boolean);
   const dels = outbox.del.slice();
-  const sent = new Map(ups.map(it=>[it.id, JSON.stringify(it)]));
+  const sent = new Map(ups.map(it=>[it.id, canon(it)]));
   if(ups.length){
     await sb(SB_TABLE, {method:'POST', headers: sbHeaders(PREFER_UPSERT), body: JSON.stringify(ups.map(itemToRow))});
   }
@@ -811,25 +811,41 @@ async function flushOutbox(){
   outbox.up = outbox.up.filter(id=>{
     if(!sent.has(id)) return true;
     const cur = items.find(i=>i.id === id);
-    return !!cur && JSON.stringify(cur) !== sent.get(id);
+    return !!cur && canon(cur) !== sent.get(id);
   });
   outbox.del = outbox.del.filter(id=>dels.indexOf(id) < 0);
   saveOutbox();
 }
 
 /* 서버 목록을 화면에 반영한다 (입력 중이면 그칠 때까지 미룸) */
+/* jsonb 는 키 순서를 보존하지 않으므로 키를 정렬해 비교한다 */
+function canon(v){
+  if(Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  if(v && typeof v === 'object'){
+    return '{' + Object.keys(v).sort().map(k=>JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+  }
+  return JSON.stringify(v);
+}
 function adoptRemote(remote){
   const pendingUp = new Set(outbox.up);
   const pendingDel = new Set(outbox.del);
   const remoteIds = new Set(remote.map(i=>i.id));
+  const localById = new Map(items.map(i=>[i.id, i]));
   const merged = [];
+  let changed = false;
   remote.forEach(r=>{
     if(pendingDel.has(r.id)) return;
-    const local = pendingUp.has(r.id) ? items.find(i=>i.id === r.id) : null;
-    merged.push(local || r);
+    const local = localById.get(r.id);
+    if(local && (pendingUp.has(r.id) || canon(local) === canon(r))){ merged.push(local); return; }
+    merged.push(r);
+    changed = true;
   });
-  items.forEach(i=>{ if(!remoteIds.has(i.id) && !pendingDel.has(i.id)) merged.push(i); });
-  if(JSON.stringify(merged) === JSON.stringify(items)) return;
+  items.forEach(i=>{
+    if(remoteIds.has(i.id)) return;
+    if(pendingUp.has(i.id) || pendingDel.has(i.id)){ merged.push(i); return; }
+    changed = true;   /* 다른 기기에서 지워진 항목 */
+  });
+  if(!changed) return;
   items = merged;
   save();
   if(sheetsOpen()){ pendingRender = true; return; }
