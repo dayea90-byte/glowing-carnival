@@ -1015,13 +1015,21 @@ $('#viewToggle').addEventListener('click', ()=>setView('calendar'));
 $('#viewToggle2').addEventListener('click', ()=>setView('list'));
 
 /* calendar nav */
+/* 달을 바꿔도 선택일이 그 달에 없으면 1일(이번 달이면 오늘)로 옮긴다 */
+function syncSelToMonth(){
+  const d = calSel ? toDate(calSel) : null;
+  if(!d || d.getFullYear() !== calY || d.getMonth() !== calM){
+    const t = startOfToday();
+    calSel = (t.getFullYear() === calY && t.getMonth() === calM) ? isoOf(t) : isoOf(new Date(calY, calM, 1));
+  }
+}
 $('#calPrev').addEventListener('click', ()=>{
   calM--; if(calM < 0){ calM = 11; calY--; }
-  renderCalendar(); renderDay();
+  syncSelToMonth(); renderCalendar(); renderDay();
 });
 $('#calNext').addEventListener('click', ()=>{
   calM++; if(calM > 11){ calM = 0; calY++; }
-  renderCalendar(); renderDay();
+  syncSelToMonth(); renderCalendar(); renderDay();
 });
 $('#calToday').addEventListener('click', ()=>{
   const t = startOfToday();
