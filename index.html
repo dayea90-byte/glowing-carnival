@@ -58,6 +58,16 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
   background:var(--peach);color:var(--peach-ink);
   font-size:12.5px;font-weight:700;padding:6px 10px 6px 8px;border-radius:100px;letter-spacing:-.02em}
 .saving b{font-weight:800;font-variant-numeric:tabular-nums}
+.syncbar{display:flex;align-items:center;gap:6px;margin:8px 0 0 25px;min-height:20px}
+.syncbadge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;letter-spacing:-.015em;
+  color:#7a857c;background:rgba(39,91,67,.06);padding:4px 9px;border-radius:100px;
+  transition:color .2s ease, background .2s ease}
+.syncbadge[data-state="ok"]{color:#2b6a4d;background:rgba(39,91,67,.10)}
+.syncbadge[data-state="syncing"]{color:#96671f;background:rgba(217,160,60,.13)}
+.syncbadge[data-state="error"]{color:#a4432f;background:rgba(180,60,40,.10)}
+.syncretry{font-size:11.5px;font-weight:800;color:var(--green);padding:4px 8px;border-radius:100px;
+  background:rgba(39,91,67,.08)}
+.syncretry[hidden]{display:none}
 
 /* ── stats ────────────────────────────── */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:22px 0 0}
@@ -337,6 +347,10 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
       <span class="head-date" id="todayLabel">2026년 12월 2일 수요일</span>
       <span class="saving" id="savingPill">누적 절약 <b id="savingVal">40,000원</b></span>
     </div>
+    <div class="syncbar">
+      <span class="syncbadge" id="syncBadge" data-state="loading" title="아이폰·갤럭시·PC 공용 저장소">동기화 확인 중…</span>
+      <button class="syncretry" id="syncRetry" hidden>다시 시도</button>
+    </div>
   </header>
 
   <section class="stats" id="stats" aria-label="요약">
@@ -478,11 +492,28 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 
 <script>
 /* ──────────────────────────────────────────────────────────
-   체험단 선정 관리 — 단일 파일 오프라인 대시보드
-   상태·방문 예약 일시·추가 항목은 localStorage 에 저장됩니다.
+   체험단 선정 관리 — 단일 파일 대시보드
+   상태·방문 예약 일시·추가 항목은 공용 DB(Supabase)에 저장되고
+   연결이 끊기면 이 기기(localStorage)에 쌓아 두었다가 다시 올립니다.
    ────────────────────────────────────────────────────────── */
 const KEY = 'daye-campaign-dashboard-v1';
 const WD = ['일','월','화','수','목','금','토'];
+
+/* ── 공용 저장소 (Supabase REST) ─────────────────────────────
+   아이폰·갤럭시·PC가 같은 DB를 본다. 외부 라이브러리 없이 fetch()만 쓴다. */
+const SB_URL = 'https://tckounjpfmgendsaoeqm.supabase.co';
+const SB_KEY = 'sb_publishable_CYFEU9YeIwhVWN33VMsimA_bInSScbN';
+const SB_TABLE = 'campaigns';
+const OUTBOX_KEY = 'daye-campaign-outbox-v1';
+const POLL_MS = 8000;
+let syncState = 'idle';        /* idle | syncing | ok | error */
+let syncNote = '';
+let syncing = false;
+let dbReady = false;           /* 서버와 한 번이라도 통신에 성공했는지 */
+let lastAttemptAt = 0;
+let pendingRender = false;
+let pollTimer = null;
+let outbox = {up: [], del: []};
 
 const DEFAULT_ITEMS = [
   {
@@ -692,6 +723,168 @@ function load(){
 }
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify({v:1, items})); }catch(e){}
+}
+
+/* ── 동기화 엔진 (Supabase REST) ── */
+function sbHeaders(extra){
+  return Object.assign({
+    'apikey': SB_KEY,
+    'Authorization': 'Bearer ' + SB_KEY,
+    'Content-Type': 'application/json'
+  }, extra || {});
+}
+async function sb(path, opts){
+  const res = await fetch(`${SB_URL}/rest/v1/${path}`, Object.assign({headers: sbHeaders()}, opts || {}));
+  if(!res.ok){
+    let detail = '';
+    try{ const j = await res.json(); detail = j.message || j.hint || ''; }catch(e){}
+    const err = new Error(`${res.status}${detail ? ' ' + detail : ''}`);
+    err.status = res.status;
+    throw err;
+  }
+  if(res.status === 204) return null;
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+const SB_SELECT = `${SB_TABLE}?select=id,data,updated_at&order=id.asc`;
+const PREFER_UPSERT = {'Prefer':'resolution=merge-duplicates,return=minimal'};
+const rowToItem = r => Object.assign({}, r.data || {}, {id: r.id});
+function itemToRow(it){
+  const data = Object.assign({}, it);
+  delete data.id;
+  return {id: it.id, data, updated_at: new Date().toISOString()};
+}
+
+function setBadge(state, text, note){
+  syncState = state;
+  const b = $('#syncBadge');
+  if(b){
+    b.dataset.state = state;
+    if(text != null) b.textContent = text;
+    b.title = note || '아이폰·갤럭시·PC 공용 저장소';
+  }
+  const r = $('#syncRetry');
+  if(r) r.hidden = state !== 'error';
+}
+function loadOutbox(){
+  try{
+    const raw = localStorage.getItem(OUTBOX_KEY);
+    if(raw){
+      const o = JSON.parse(raw);
+      if(o && Array.isArray(o.up) && Array.isArray(o.del)) outbox = {up:o.up.slice(), del:o.del.slice()};
+    }
+  }catch(e){}
+}
+function saveOutbox(){
+  try{ localStorage.setItem(OUTBOX_KEY, JSON.stringify(outbox)); }catch(e){}
+}
+/* 이 기기에서 바꾼 것을 "아직 못 올린 변경"으로 기억한다 */
+function enqueueSave(item){
+  if(!item) return;
+  outbox.del = outbox.del.filter(id=>id !== item.id);
+  if(outbox.up.indexOf(item.id) < 0) outbox.up.push(item.id);
+  saveOutbox();
+}
+function enqueueDelete(id){
+  outbox.up = outbox.up.filter(x=>x !== id);
+  if(outbox.del.indexOf(id) < 0) outbox.del.push(id);
+  saveOutbox();
+}
+function sheetsOpen(){
+  const a = $('#scrim'), b = $('#vscrim');
+  return !!(a && a.classList.contains('show')) || !!(b && b.classList.contains('show'));
+}
+
+/* 못 올린 변경을 서버로 보낸다 */
+async function flushOutbox(){
+  if(!outbox.up.length && !outbox.del.length) return;
+  const ups = outbox.up.map(id=>items.find(i=>i.id === id)).filter(Boolean);
+  const dels = outbox.del.slice();
+  const sent = new Map(ups.map(it=>[it.id, JSON.stringify(it)]));
+  if(ups.length){
+    await sb(SB_TABLE, {method:'POST', headers: sbHeaders(PREFER_UPSERT), body: JSON.stringify(ups.map(itemToRow))});
+  }
+  for(const id of dels){
+    await sb(`${SB_TABLE}?id=eq.${encodeURIComponent(id)}`, {method:'DELETE', headers: sbHeaders({'Prefer':'return=minimal'})});
+  }
+  /* 보낸 사이에 또 바뀐 항목은 남겨 둔다 */
+  outbox.up = outbox.up.filter(id=>{
+    if(!sent.has(id)) return true;
+    const cur = items.find(i=>i.id === id);
+    return !!cur && JSON.stringify(cur) !== sent.get(id);
+  });
+  outbox.del = outbox.del.filter(id=>dels.indexOf(id) < 0);
+  saveOutbox();
+}
+
+/* 서버 목록을 화면에 반영한다 (입력 중이면 그칠 때까지 미룸) */
+function adoptRemote(remote){
+  const pendingUp = new Set(outbox.up);
+  const pendingDel = new Set(outbox.del);
+  const remoteIds = new Set(remote.map(i=>i.id));
+  const merged = [];
+  remote.forEach(r=>{
+    if(pendingDel.has(r.id)) return;
+    const local = pendingUp.has(r.id) ? items.find(i=>i.id === r.id) : null;
+    merged.push(local || r);
+  });
+  items.forEach(i=>{ if(!remoteIds.has(i.id) && !pendingDel.has(i.id)) merged.push(i); });
+  if(JSON.stringify(merged) === JSON.stringify(items)) return;
+  items = merged;
+  save();
+  if(sheetsOpen()){ pendingRender = true; return; }
+  render();
+}
+
+async function syncNow(quiet){
+  if(syncing) return;
+  syncing = true;
+  lastAttemptAt = Date.now();
+  if(!(quiet && syncState === 'ok')){
+    setBadge('syncing', '🔄 동기화 중…', dbReady ? '서버에서 최신 목록을 받는 중' : '공용 저장소에 연결하는 중');
+  }
+  try{
+    await flushOutbox();
+    let rows = await sb(SB_SELECT);
+    dbReady = true;
+    if(!rows || !rows.length){
+      /* 테이블이 비어 있으면 지금 화면의 항목(기본 7건)을 첫 시드로 올린다 */
+      if(items.length){
+        await sb(SB_TABLE, {method:'POST', headers: sbHeaders(PREFER_UPSERT), body: JSON.stringify(items.map(itemToRow))});
+      }
+      rows = await sb(SB_SELECT);
+    }
+    adoptRemote((rows || []).map(rowToItem));
+    const t = new Date();
+    setBadge('ok', '🟢 동기화됨', `마지막 동기화 ${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())} · 아이폰·갤럭시·PC 공용`);
+  }catch(err){
+    syncNote = err.message || '';
+    setBadge('error', '⚠️ 연결 안 됨 · 기기 저장', `공용 저장소에 연결하지 못했어요 (${syncNote}). 이 기기에 저장된 내용은 그대로 있고, 연결되면 자동으로 올라갑니다.`);
+  }finally{
+    syncing = false;
+    if(syncState === 'ok' && (outbox.up.length || outbox.del.length)) setTimeout(syncNow, 300);
+  }
+}
+
+function maybeSync(force, quiet){
+  const gap = syncState === 'error' ? 30000 : POLL_MS;
+  if(!force && Date.now() - lastAttemptAt < gap) return;
+  syncNow(quiet);
+}
+function startSync(){
+  loadOutbox();
+  setBadge('syncing', '🔄 동기화 중…');
+  syncNow();
+  if(pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(()=>{
+    if(document.hidden || sheetsOpen()) return;
+    maybeSync(false, true);
+  }, POLL_MS);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) maybeSync(true, true); });
+  window.addEventListener('focus', ()=>{ if(!document.hidden) maybeSync(true, true); });
+  window.addEventListener('online', ()=>{ maybeSync(true, false); });
+  const retry = $('#syncRetry');
+  if(retry) retry.addEventListener('click', ()=>syncNow(false));
 }
 
 function toast(msg){
@@ -956,6 +1149,7 @@ function onCardClick(e){
       const prev = it.status;
       it.status = st.dataset.set;
       save();
+      enqueueSave(it); syncNow();
       if(it.status === '예약완료' && !it.visitDate && prev !== it.status){
         render();
         openVisitSheet(it.id, '예약완료로 바꿨어요. 방문 날짜와 시간을 넣어 주세요.');
@@ -990,7 +1184,7 @@ function onCardClick(e){
     const id = del.dataset.del;
     const it = items.find(i=>i.id===id);
     if(it && confirm(`‘${it.name}’ 항목을 목록에서 지울까요?`)){
-      items = items.filter(i=>i.id!==id); save(); render(); toast('삭제했어요');
+      items = items.filter(i=>i.id!==id); save(); enqueueDelete(id); syncNow(); render(); toast('삭제했어요');
     }
     return;
   }
@@ -1068,7 +1262,10 @@ function openVisitSheet(id, hint){
   $('#vClear').style.display = it.visitDate ? '' : 'none';
   vscrim.classList.add('show');
 }
-function closeVisitSheet(){ vscrim.classList.remove('show'); visitTargetId = null; }
+function closeVisitSheet(){
+  vscrim.classList.remove('show'); visitTargetId = null;
+  if(pendingRender){ pendingRender = false; render(); }
+}
 
 vscrim.addEventListener('click', e=>{ if(e.target === vscrim) closeVisitSheet(); });
 $('#vClear').addEventListener('click', ()=>{
@@ -1076,7 +1273,7 @@ $('#vClear').addEventListener('click', ()=>{
   it.visitDate = ''; it.visitTime = '';
   delete it.visitDate; delete it.visitTime;
   if(it.status === '예약완료') it.status = '미예약';
-  save(); closeVisitSheet(); render();
+  save(); enqueueSave(it); syncNow(); closeVisitSheet(); render();
   toast('방문 예약 일시를 지웠어요');
 });
 document.querySelector('.quicks').addEventListener('click', e=>{
@@ -1095,7 +1292,7 @@ $('#vSave').addEventListener('click', ()=>{
   it.visitDate = d;
   it.visitTime = t || '';
   if(it.status !== '완료') it.status = '예약완료';
-  save(); closeVisitSheet();
+  save(); enqueueSave(it); syncNow(); closeVisitSheet();
   if(view === 'calendar'){
     const dd = toDate(d);
     calY = dd.getFullYear(); calM = dd.getMonth(); calSel = d;
@@ -1130,7 +1327,10 @@ function openSheet(){
   scrim.classList.add('show');
   setTimeout(()=>$('#f-name').focus(), 220);
 }
-function closeSheet(){ scrim.classList.remove('show'); }
+function closeSheet(){
+  scrim.classList.remove('show');
+  if(pendingRender){ pendingRender = false; render(); }
+}
 $('#openAdd').addEventListener('click', openSheet);
 $('#closeAdd').addEventListener('click', closeSheet);
 scrim.addEventListener('click', e=>{ if(e.target === scrim) closeSheet(); });
@@ -1160,7 +1360,7 @@ $('#saveAdd').addEventListener('click', ()=>{
   };
   if(vd){ item.visitDate = vd; item.visitTime = vt || ''; }
   items.push(item);
-  save(); closeSheet();
+  save(); enqueueSave(item); syncNow(); closeSheet();
   filter='all'; $('#q').value=''; query=''; sortMode='deadline'; $('#sort').value='deadline';
   if(view === 'calendar' && vd){
     const dd = toDate(vd); calY = dd.getFullYear(); calM = dd.getMonth(); calSel = vd;
@@ -1174,7 +1374,7 @@ $('#todayLabel').textContent = todayLabel();
   const t = startOfToday();
   calY = t.getFullYear(); calM = t.getMonth(); calSel = isoOf(t);
 }
-load(); render();
+load(); render(); startSync();
 </script>
 </body>
 </html>
