@@ -360,6 +360,8 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .pcard.cx{background:#FAF9F4;border-color:#F0ECE0}
 .pcard.cx h3{color:#7E8079;text-decoration:line-through;text-decoration-color:#C6C2B3}
 .pacts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.pacts.maps{margin:9px 0 0;gap:5px}
+.pacts.sel{margin:6px 0 0}
 .cxtag{font-size:11.5px;font-weight:700;color:#7C7A6F;background:#F3F1E8;padding:5px 9px;border-radius:8px;letter-spacing:-.02em}
 .abtn.cx{background:var(--peach);color:var(--peach-ink)}
 .abtn.cx:active{background:#F6DCD2}
@@ -1767,10 +1769,12 @@ function candCard(x){
     </div>
     ${x.visit?`<div class="cvisit">🕘 ${esc(x.visit)}</div>`:''}
     ${x.note?`<p class="pmemo">${esc(x.note)}</p>`:''}
-    <div class="pacts">
-      ${x.link?`<a class="plink2" href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.platform)}에서 보기 ↗</a>`:''}
+    <div class="pacts maps">
       <a class="plink2" href="${candNaverUrl(x)}" target="_blank" rel="noopener">📍 네이버 지도</a>
       <button class="plink2 navi" type="button" data-candnavi="${esc(x.id)}">🚗 네비</button>
+    </div>
+    <div class="pacts sel">
+      ${x.link?`<a class="plink2" href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.platform)}에서 보기 ↗</a>`:''}
       ${x.excluded
         ? `<button class="abtn restore" type="button" data-candback="${esc(x.id)}">↩ 되돌리기</button>`
         : `<button class="abtn${x.selected?' pick':''}" type="button" data-candsel="${esc(x.id)}">${x.selected?'✓ 신청 희망':'☆ 신청 희망'}</button>
