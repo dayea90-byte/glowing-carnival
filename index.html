@@ -1287,13 +1287,14 @@ function adoptPending(row){
 function adoptCandidates(row){
   const d = row && row.data;
   if(!d || !Array.isArray(d.items) || !d.items.length) return;
-  const marks = new Map(candItems().map(x=>[x.id, {selected: !!x.selected, excluded: !!x.excluded}]));
+  const marks = new Map(candItems().map(x=>[x.id, {selected: !!x.selected, excluded: !!x.excluded, menuType: x.menuType || ''}]));
   const items = d.items.map(it=>{
     const m = marks.get(it.id);
     if(!m) return it;
     const patch = {};
     if(!('selected' in it)) patch.selected = m.selected;
     if(!('excluded' in it)) patch.excluded = m.excluded;
+    if(!('menuType' in it) && m.menuType) patch.menuType = m.menuType;
     return Object.keys(patch).length ? Object.assign({}, it, patch) : it;
   });
   const next = {
