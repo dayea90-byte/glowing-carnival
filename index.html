@@ -85,6 +85,22 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .stat.on{box-shadow:0 0 0 2px var(--green) inset, var(--shadow-s)}
 .stat.alert.on{box-shadow:0 0 0 2px var(--peach-ink) inset, var(--shadow-s)}
 
+/* ── 신청 현황 · 신청 후보 바로가기 ───── */
+.quicklinks{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:11px 0 0}
+.quicklink{display:flex;align-items:center;justify-content:space-between;gap:9px;
+  background:var(--paper);border:1px solid rgba(255,255,255,.85);border-radius:18px;
+  padding:15px 15px 14px;box-shadow:var(--shadow-s);text-align:left;min-width:0;
+  transition:transform .12s ease, box-shadow .18s ease}
+.quicklink:active{transform:scale(.98)}
+.quicklink b{font-size:16px;font-weight:800;letter-spacing:-.045em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quicklink .qb{flex:none;display:inline-flex;align-items:center;justify-content:center;
+  min-width:46px;height:30px;padding:0 11px;border-radius:100px;
+  background:var(--green-soft);color:var(--green);font-size:14.5px;font-weight:800;
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.quicklink .qb.zero{background:var(--seg);color:var(--muted)}
+.quicklink.on{box-shadow:0 0 0 2px var(--green) inset, var(--shadow-s)}
+.quicklink.on .qb{background:var(--green);color:#fff}
+
 /* ── search row ───────────────────────── */
 .searchrow{display:flex;gap:9px;margin:18px 0 0}
 .searchbox{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:9px;background:var(--paper);
@@ -341,6 +357,31 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .pcard{background:var(--paper);border-radius:18px;padding:14px 15px 12px;box-shadow:var(--shadow-s);
   border:1px solid rgba(255,255,255,.8);animation:rise .3s cubic-bezier(.22,.7,.3,1) both}
 .pcard.today{background:#FCFAF3;border-color:#F1E6CF;box-shadow:0 0 0 1.5px #E9D9B6 inset, var(--shadow-s)}
+.pcard.cx{background:#FAF9F4;border-color:#F0ECE0}
+.pcard.cx h3{color:#7E8079;text-decoration:line-through;text-decoration-color:#C6C2B3}
+.pacts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.cxtag{font-size:11.5px;font-weight:700;color:#7C7A6F;background:#F3F1E8;padding:5px 9px;border-radius:8px;letter-spacing:-.02em}
+.abtn.cx{background:var(--peach);color:var(--peach-ink)}
+.abtn.cx:active{background:#F6DCD2}
+.abtn.pick{background:var(--green);color:#fff;box-shadow:0 3px 10px rgba(39,91,67,.18)}
+
+/* ── 신청 후보 ────────────────────────── */
+.regchip{flex:none;font-size:11px;font-weight:800;padding:4px 8px;border-radius:100px;
+  background:#EFEDE3;color:#6F6C61;letter-spacing:-.02em;white-space:nowrap}
+.regchip.r1{background:#E7F0E8;color:#2A6249}
+.regchip.r2{background:#FBEAE3;color:#BE5230}
+.regchip.r3{background:#E7EEF3;color:#3F627D}
+.wtag{flex:none;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;
+  background:#F3F1E8;color:#9A968A;letter-spacing:-.02em;white-space:nowrap}
+.wtag.y{background:var(--green-soft);color:var(--green)}
+.ccard{background:var(--paper);border-radius:18px;padding:14px 15px 12px;box-shadow:var(--shadow-s);
+  border:1px solid rgba(255,255,255,.8);animation:rise .3s cubic-bezier(.22,.7,.3,1) both}
+.ccard.pick{box-shadow:0 0 0 2px var(--green) inset, var(--shadow-s)}
+.ccard.out{background:#FAF9F4;opacity:.78}
+.ccard.out h3{color:#7E8079;text-decoration:line-through;text-decoration-color:#C6C2B3}
+.ccard h3{margin:8px 0 0;font-size:16.5px;font-weight:800;letter-spacing:-.04em;line-height:1.3;word-break:keep-all}
+.cvisit{margin:7px 0 0;font-size:11.5px;font-weight:600;color:#2A6249;background:#F6F8F1;
+  border:1px solid #E7EEE2;border-radius:9px;padding:6px 9px;letter-spacing:-.03em;line-height:1.45;word-break:keep-all}
 .pcard h3{margin:8px 0 0;font-size:16.5px;font-weight:800;letter-spacing:-.04em;line-height:1.3;word-break:keep-all}
 .poffer{margin:4px 0 0;font-size:12.5px;font-weight:600;color:var(--ink-2);letter-spacing:-.03em;line-height:1.45;word-break:keep-all}
 .ann{margin-left:auto;font-size:11.5px;font-weight:700;color:#7C7A6F;background:#F3F1E8;padding:4px 8px;
@@ -441,13 +482,22 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
   </header>
 
   <section class="stats" id="stats" aria-label="요약">
-    <button class="stat pending" data-filter="pending"><div class="n" id="sPending">31</div><div class="l">신청중</div></button>
+    <button class="stat pending" data-filter="pending"><div class="n" id="sPending">41</div><div class="l">신청 현황</div></button>
     <button class="stat" data-filter="ing"><div class="n" id="sIng">0</div><div class="l">진행중</div></button>
     <button class="stat" data-filter="booked"><div class="n" id="sBooked">0</div><div class="l">예약완료</div></button>
     <button class="stat" data-filter="visited"><div class="n" id="sVisited">0</div><div class="l">방문완료</div></button>
     <button class="stat" data-filter="upload"><div class="n" id="sUpload">0</div><div class="l">업로드완료</div></button>
     <button class="stat alert" data-filter="soon"><div class="n" id="sSoon">0</div><div class="l">7일 내 마감</div></button>
   </section>
+
+  <div class="quicklinks" aria-label="신청 현황과 신청 후보">
+    <button class="quicklink" type="button" data-jump="pending">
+      <b>신청 현황</b><span class="qb" id="qlPendN">41</span>
+    </button>
+    <button class="quicklink" type="button" data-jump="candidates">
+      <b>신청 후보</b><span class="qb zero" id="qlCandN">0/26</span>
+    </button>
+  </div>
 
   <div class="searchrow">
     <div class="searchbox">
@@ -460,7 +510,8 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
   <div class="tabsrow" id="tabsRow">
     <div class="seg" id="seg" role="tablist">
       <button data-tab="all" class="on" role="tab">전체</button>
-      <button data-tab="pending" role="tab">신청중<span class="tabn" id="tabPendingN"> (31)</span></button>
+      <button data-tab="pending" role="tab">신청 현황<span class="tabn" id="tabPendingN"> (41)</span></button>
+      <button data-tab="candidates" role="tab">신청 후보<span class="tabn" id="tabCandN"></span></button>
       <button data-tab="ing" role="tab">진행중<span class="tabn" id="tabIngN"></span></button>
       <button data-tab="booked" role="tab">예약완료<span class="tabn" id="tabBookedN"></span></button>
       <button data-tab="visited" role="tab">방문완료<span class="tabn" id="tabVisitedN"></span></button>
@@ -646,6 +697,7 @@ const SB_URL = 'https://tckounjpfmgendsaoeqm.supabase.co';
 const SB_KEY = 'sb_publishable_CYFEU9YeIwhVWN33VMsimA_bInSScbN';
 const SB_TABLE = 'campaigns';
 const PENDING_ID = 'meta_pending';
+const CAND_ID = 'meta_candidates';
 const OUTBOX_KEY = 'daye-campaign-outbox-v1';
 const POLL_MS = 8000;
 let syncState = 'idle';        /* idle | syncing | ok | error */
@@ -660,6 +712,11 @@ let outbox = {up: [], del: []};
 /* 신청중(발표 대기) 목록 — 2026-12-03 11:30 확인분.
    서버(meta_pending 행)가 있으면 그 값이 이 기본값을 덮어쓴다. */
 const DEFAULT_PENDING = {"updatedAt": "2026-12-03T11:30:00+09:00", "total": 31, "counts": {"레뷰": 6, "리뷰노트": 13, "디너의여왕": 6, "포블로그": 2, "강남맛집": 4}, "items": [{"platform": "디너의여왕", "name": "[대전 서구] 탄방70참치활어회", "site": "https://dinnerqueen.net/taste", "announce_date": "2026-12-03", "status": "발표중", "note": "오늘 발표 — 11:31 현재 결과 미표시"}, {"platform": "디너의여왕", "name": "[대전 유성][클립] 스시 세이신", "site": "https://dinnerqueen.net/taste", "announce_date": "2026-12-03", "status": "발표중", "note": "오늘 발표 — 11:31 현재 결과 미표시"}, {"platform": "레뷰", "name": "[대전] 북촌라떼", "site": "https://www.revu.net/", "offer": "브류잉 수업 체험", "applicants": "14/20", "announce_date": "2026-12-03", "announce_date_inferred": true, "raw_label": "선정중", "campaign_id": "1444489", "tags": ["발표 진행 중"]}, {"platform": "포블로그", "name": "[대전/서구] 고기집 오백돈", "site": "https://www.4blog.net/", "announce_date": "2026-12-03", "raw_label": "오늘 선정 발표", "status": "결과 대기", "note": "오늘 발표 — 11:31 현재 결과 미표시", "round": "45차"}, {"platform": "디너의여왕", "name": "[대전 서구] 광주서울곱창 대전롯데점", "site": "https://dinnerqueen.net/taste", "announce_date": "2026-12-04", "status": "신청완료"}, {"platform": "디너의여왕", "name": "[대전 서구] 연남 둔산점", "site": "https://dinnerqueen.net/taste", "announce_date": "2026-12-04", "status": "신청완료"}, {"platform": "디너의여왕", "name": "[대전 유성] 음매꿀꿀 관평동한우정육식당", "site": "https://dinnerqueen.net/taste", "announce_date": "2026-12-04", "status": "신청완료"}, {"platform": "디너의여왕", "name": "[대전 유성] 흑백삼겹살 대전봉명본점", "site": "https://dinnerqueen.net/taste", "announce_date": "2026-12-04", "status": "신청완료"}, {"platform": "레뷰", "name": "[대전] 빈스오븐", "site": "https://www.revu.net/", "offer": "음료 2잔 + 베이커리 2종", "applicants": "116/5", "announce_date": "2026-12-04", "raw_label": "발표 1일전", "campaign_id": "1443172", "tags": ["테이크아웃"]}, {"platform": "레뷰", "name": "[대전] 별주부해물찜탕", "site": "https://www.revu.net/", "offer": "아구찜(소) + 공기밥", "applicants": "89/5", "announce_date": "2026-12-04", "raw_label": "발표 1일전", "campaign_id": "1443145", "tags": ["재참여가능"]}, {"platform": "레뷰", "name": "[대전] 유성옥 도룡점", "site": "https://www.revu.net/", "offer": "한우능이 수육전골", "applicants": "157/3", "announce_date": "2026-12-04", "raw_label": "발표 1일전", "campaign_id": "1444508", "tags": ["예약없음"]}, {"platform": "리뷰노트", "name": "몽콕", "site": "https://www.reviewnote.co.kr/", "offer": "북경오리 반마리 + 흑후추돼지고기튀김 (5.5만)", "applicants": "102/20", "apply_until": "2026-12-04", "announce_date": "2026-12-05", "raw_label": "1일 남음", "verified": true}, {"platform": "리뷰노트", "name": "숯당 봉명", "site": "https://www.reviewnote.co.kr/", "offer": "자유식사권 5만 원", "applicants": "86/20", "apply_until": "2026-12-04", "announce_date": "2026-12-05", "raw_label": "1일 남음"}, {"platform": "리뷰노트", "name": "옥계노루 대전 둔산본점", "site": "https://www.reviewnote.co.kr/", "offer": "체험권 6만 원", "applicants": "148/10", "apply_until": "2026-12-04", "announce_date": "2026-12-05", "raw_label": "1일 남음"}, {"platform": "강남맛집", "name": "[대전 유성] 라까사", "site": "https://xn--939au0g4vj8sq.net/", "offer": "5만 원 체험권", "applicants": "66/5", "apply_until": "2026-12-06", "announce_date": "2026-12-07", "raw_label": "3일 남음", "campaign_id": "2374406", "verified": true}, {"platform": "강남맛집", "name": "[대전 유성] 국파장어", "site": "https://xn--939au0g4vj8sq.net/", "offer": "6만 원 체험권 (2인 기준)", "applicants": "82/10", "apply_until": "2026-12-06", "announce_date": "2026-12-07", "raw_label": "3일 남음"}, {"platform": "리뷰노트", "name": "츠키 세종본점", "site": "https://www.reviewnote.co.kr/", "applicants": "267/5", "apply_until": "2026-12-06", "announce_date": "2026-12-07", "raw_label": "3일 남음"}, {"platform": "리뷰노트", "name": "헤브론스테이크하우스", "site": "https://www.reviewnote.co.kr/", "applicants": "57/3", "apply_until": "2026-12-06", "announce_date": "2026-12-07", "raw_label": "3일 남음"}, {"platform": "리뷰노트", "name": "금한한우", "site": "https://www.reviewnote.co.kr/", "applicants": "315/20", "apply_until": "2026-12-06", "announce_date": "2026-12-07", "raw_label": "3일 남음"}, {"platform": "포블로그", "name": "[세종시/어진동] 이태형의 메구미 - 랍스터코스", "site": "https://www.4blog.net/", "announce_date": "2026-12-07", "raw_label": "선정 발표 D-4", "status": "결과 대기", "round": "9차"}, {"platform": "레뷰", "name": "[대전] 대청장어가", "site": "https://www.revu.net/", "offer": "장어 + 사이드", "applicants": "175/10", "announce_date": "2026-12-08", "raw_label": "발표 5일전", "campaign_id": "1444438", "tags": []}, {"platform": "리뷰노트", "name": "스시안 전민점", "site": "https://www.reviewnote.co.kr/", "offer_note": "목록에 ‘포장’ 표기, 제공 내역 문구는 미확인", "applicants": "219/3", "apply_until": "2026-12-07", "announce_date": "2026-12-08", "raw_label": "4일 남음"}, {"platform": "리뷰노트", "name": "스시안 관평점", "site": "https://www.reviewnote.co.kr/", "applicants": "212/2", "apply_until": "2026-12-07", "announce_date": "2026-12-08", "raw_label": "4일 남음"}, {"platform": "리뷰노트", "name": "인정원", "site": "https://www.reviewnote.co.kr/", "applicants": "123/4", "apply_until": "2026-12-07", "announce_date": "2026-12-08", "raw_label": "4일 남음"}, {"platform": "리뷰노트", "name": "해피버스데이", "site": "https://www.reviewnote.co.kr/", "applicants": "65/4", "apply_until": "2026-12-07", "announce_date": "2026-12-08", "raw_label": "4일 남음", "memo": "12/13(일) 11:15 1부 고정 — 일정 안 맞으면 발표(12/08) 전 취소해야 페널티 없음"}, {"platform": "강남맛집", "name": "[대전 유성] 스시정원", "site": "https://xn--939au0g4vj8sq.net/", "offer": "디너 오마카세R 코스 2인 체험권 (20만 원 상당)", "applicants": "59/5", "apply_until": "2026-12-08", "announce_date": "2026-12-09", "raw_label": "5일 남음"}, {"platform": "레뷰", "name": "[대전]정돈 갤러리아백화점 타임월드점", "site": "https://www.revu.net/", "offer": "매장 안내 메뉴", "applicants": "40/10", "announce_date": "2026-12-09", "raw_label": "발표 6일전", "campaign_id": "1446735", "tags": ["연장불가", "예약없음"]}, {"platform": "강남맛집", "name": "[대전 동구] 1%디테일링손세차", "site": "https://xn--939au0g4vj8sq.net/", "offer": "프리미엄 실내+외부 손세차 체험권", "applicants": "69/10", "apply_until": "2026-12-09", "announce_date": "2026-12-10", "raw_label": "6일 남음"}, {"platform": "리뷰노트", "name": "블랑드지니", "site": "https://www.reviewnote.co.kr/", "offer": "커플헤드스파 240,000원 이상", "applicants": "30/4", "apply_until": "2026-12-10", "announce_date": "2026-12-11", "raw_label": "7일 남음", "verified": true}, {"platform": "리뷰노트", "name": "스시도쿠 현대백화점 충청점", "site": "https://www.reviewnote.co.kr/", "applicants": "295/20", "apply_until": "2026-12-10", "announce_date": "2026-12-11", "raw_label": "7일 남음"}, {"platform": "리뷰노트", "name": "돈방 제주맛돼지 괴정", "site": "https://www.reviewnote.co.kr/", "applicants": "175/20", "apply_until": "2026-12-10", "announce_date": "2026-12-11", "raw_label": "7일 남음"}]};
+
+/* 신청 후보(meta_candidates) 기본값 — 2026-12-03 12~16시 조사분.
+   서버(meta_candidates 행)가 있으면 그 값이 이 기본값을 덮어쓴다.
+   이미 신청한 쁘리모·장원갑칼국수·앗빙수·OPNNG는 뺐다. */
+const DEFAULT_CANDIDATES = {"updatedAt": "2026-12-03T17:10:00+09:00", "total": 26, "items": [{"id": "k01", "region": "대전·세종", "platform": "강남맛집", "name": "예산소갈비", "offer": "7만 원 체험권", "apply_until": "2026-12-09", "announce_date": "2026-12-10", "applicants": "5/4", "visit": "", "note": "소고기 5만 원 이상 · 모집 4명에 신청 5명", "link": "https://xn--939au0g4vj8sq.net/", "selected": false, "excluded": false}, {"id": "k02", "region": "대전·세종", "platform": "리뷰노트", "name": "신사우물갈비 대전점", "offer": "식사권 5만 원", "announce_date": "2026-12-13", "applicants": "35/3", "visit": "", "note": "소고기 5만 원 이상 · 모집 3명에 신청 35명(약 12:1)", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false}, {"id": "k03", "region": "대전·세종", "platform": "강남맛집", "name": "최가네한우정육식당", "offer": "5만 원 체험권 (2인)", "apply_until": "2026-12-08", "applicants": "", "visit": "", "note": "소고기 5만 원 이상 · 12/8 마감", "link": "https://xn--939au0g4vj8sq.net/", "selected": false, "excluded": false}, {"id": "k04", "region": "대전·세종", "platform": "포블로그", "name": "한우마실정육식당 관평본점", "offer": "70,000원 이용권", "apply_until": "2026-12-10", "applicants": "", "visit": "", "note": "소고기 5만 원 이상 · 12/10(D-7) 마감", "link": "https://www.4blog.net/", "selected": false, "excluded": false}, {"id": "k05", "region": "대전·세종", "platform": "디너의여왕", "name": "금길한우 (세종 나성)", "offer": "특갈비 100g + 갈비살 100g + 된장찌개 (2인 48,000원 상당)", "applicants": "", "visit": "", "note": "소고기 4만 원대 · 클립 버전도 있음", "link": "https://dinnerqueen.net/taste", "selected": false, "excluded": false}, {"id": "k06", "region": "대전·세종", "platform": "레뷰", "name": "사리원면옥본점", "offer": "4만 원 이용권", "applicants": "", "visit": "", "note": "4만 원대", "link": "https://www.revu.net/", "selected": false, "excluded": false}, {"id": "k07", "region": "대전·세종", "platform": "레뷰", "name": "교동면옥 대전관평점", "offer": "석갈비 2인 + 된장찌개 2인", "applicants": "", "visit": "평일 17~20시만", "note": "금액 표기 없음(4만 원대 추정)", "link": "https://www.revu.net/", "selected": false, "excluded": false}, {"id": "k08", "region": "대전·세종", "platform": "리뷰노트", "name": "아호정 어진점 (세종)", "offer": "4만 원권", "applicants": "", "visit": "", "note": "4만 원대", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false}, {"id": "k09", "region": "대전·세종", "platform": "강남맛집", "name": "연화섬 (세종 어진동)", "offer": "4만 원 체험권 (2인)", "applicants": "11/10", "visit": "", "note": "4만 원대 · 모집 10명에 신청 11명", "link": "https://xn--939au0g4vj8sq.net/", "selected": false, "excluded": false}, {"id": "k10", "region": "대전·세종", "platform": "강남맛집", "name": "어시장브라더스 (세종 나성동)", "offer": "2인 식사 (물회 + 회덮밥 + 해담탕)", "applicants": "10/3", "visit": "", "note": "모집 3명에 신청 10명 · 경쟁 낮은 편", "link": "https://xn--939au0g4vj8sq.net/", "selected": false, "excluded": false}, {"id": "k11", "region": "대전·세종", "platform": "포블로그", "name": "청국장이야기 (대전 대사동)", "offer": "4만 원 자유이용권", "apply_until": "2026-12-07", "applicants": "", "visit": "", "note": "12/7(D-4) 마감", "link": "https://www.4blog.net/", "selected": false, "excluded": false}, {"id": "k12", "region": "대전·세종", "platform": "리뷰노트", "name": "쪽쪽갈비 (대전 가양동)", "offer": "4만 원 식사권 (갈비)", "applicants": "", "visit": "", "note": "4만 원대", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false}, {"id": "k13", "region": "당진", "platform": "리뷰노트", "name": "태공수산횟집 (왜목마을)", "offer": "모듬회 2인 코스 12만 원 + 5,000P", "apply_until": "2026-12-06", "applicants": "36/4", "visit": "월·목·금·토·일 가능", "distance": "차 36분", "note": "블로그+클립 · 당진시청 기준 차 36분 · 모집 4명에 신청 36명", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false}, {"id": "k14", "region": "당진", "platform": "리뷰노트", "name": "미우한우본점 (아산 인주)", "offer": "한우 살치살 2인 300g + 된장죽밥 (총 102,000원)", "apply_until": "2026-12-08", "applicants": "37/5", "visit": "매일 12~18시", "distance": "차 28분", "note": "소고기 10만 원대 · 모집 5명에 신청 37명", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false}, {"id": "k15", "region": "당진", "platform": "디너의여왕", "name": "소들녘 평택점", "offer": "10만 원 식사권", "apply_until": "2026-12-08", "applicants": "1/12", "visit": "평일 13~19시만 · 영수증 리뷰 필수", "distance": "차 31분", "note": "모집 12명에 신청 1명 — 당첨 확률 높음", "link": "https://dinnerqueen.net/taste", "selected": false, "excluded": false}, {"id": "k16", "region": "당진", "platform": "리뷰노트", "name": "우리바다수산 (평택 현덕)", "offer": "맷돼지 대방어 + 활어 A 10만 원", "apply_until": "2026-12-11", "applicants": "107/6", "visit": "화~일 가능", "distance": "차 30분", "note": "모집 6명에 신청 107명", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false}, {"id": "k17", "region": "서울", "platform": "리뷰노트", "name": "차이윤 서여의도", "offer": "중식 디너 그랜드 세트 279,000원", "apply_until": "2026-12-06", "applicants": "541/20", "visit": "월~금·일 17~19시 (토 불가)", "weekend": "일 가능", "note": "4~6인 방문 필수 (5~6인 메뉴)", "link": "https://www.reviewnote.co.kr/campaigns/1563551", "selected": false, "excluded": false}, {"id": "k18", "region": "서울", "platform": "리뷰노트", "name": "이도 여의도", "offer": "이용권 10만 원 (주류 제외)", "apply_until": "2026-12-07", "applicants": "246/15", "visit": "월~일 17:00~20:30", "weekend": "주말 가능", "note": "노키즈존 · 5인 이상 불가 · 6개월 내 이 매장 체험 이력 있으면 신청 불가", "link": "https://www.reviewnote.co.kr/campaigns/1565541", "selected": false, "excluded": false}, {"id": "k19", "region": "서울", "platform": "리뷰노트", "name": "결국돼지 (광화문)", "offer": "10만 원 식사권 (돼지고기 2인 세트)", "apply_until": "2026-12-09", "applicants": "334/30", "visit": "월~일 11:00~21:30", "weekend": "주말 가능", "note": "모집 30명으로 넉넉 · 1인 방문·당일 예약 불가 · 예약은 카카오채널", "link": "https://www.reviewnote.co.kr/campaigns/1567680", "selected": false, "excluded": false}, {"id": "k20", "region": "서울", "platform": "리뷰노트", "name": "우도옥 (강남 삼성동)", "offer": "체험권 10만 원 (소고기 2인분 주문 필수)", "apply_until": "2026-12-13", "applicants": "27/20", "visit": "월·화·금·토·일 11:30~20:00 (수·목 불가)", "weekend": "금·토·일 가능", "note": "모집 20명에 신청 27명 — 확률 높음", "link": "https://www.reviewnote.co.kr/campaigns/1576525", "selected": false, "excluded": false}, {"id": "k21", "region": "서울", "platform": "리뷰노트", "name": "청계숲양대창 강남역점", "offer": "자유식사권 10만 원 (청계숲 세트 필수)", "apply_until": "2026-12-13", "applicants": "10/10", "visit": "매일 16:30~21:00", "weekend": "주말 가능", "note": "모집 10명에 신청 10명 — 경쟁 가장 낮음", "link": "https://www.reviewnote.co.kr/campaigns/1582998", "selected": false, "excluded": false}, {"id": "k22", "region": "서울", "platform": "리뷰노트", "name": "수담한정식 강남점", "offer": "진연상 3인 식사권 186,000원", "apply_until": "2026-12-12", "announce_date": "2026-12-13", "applicants": "109/5", "visit": "월~금·일 17:30~22:00 (토 불가)", "weekend": "일 가능", "note": "3인 식사권 · 블루리본 한정식", "link": "https://www.reviewnote.co.kr/campaigns/1575114", "selected": false, "excluded": false}, {"id": "k23", "region": "서울", "platform": "리뷰노트", "name": "구면 (강남 도곡)", "offer": "2인 다이닝 10만 원 (와인·하이볼 2잔 포함)", "apply_until": "2026-12-11", "applicants": "100/10", "visit": "월·화·수·토 17:00~20:00 (목·금·일 불가)", "weekend": "토 가능", "note": "2인 기준", "link": "https://www.reviewnote.co.kr/campaigns/1571718", "selected": false, "excluded": false}, {"id": "k24", "region": "서울", "platform": "리뷰노트", "name": "선화의고기 방배", "offer": "자유이용권 10만 원 (소고기·황제비살 필수)", "apply_until": "2026-12-12", "applicants": "102/2", "visit": "월~금·일 18:00~20:00 (토 불가)", "weekend": "일 가능", "note": "모집 2명뿐 — 경쟁 51:1", "link": "https://www.reviewnote.co.kr/campaigns/1573697", "selected": false, "excluded": false}, {"id": "k25", "region": "서울", "platform": "디너의여왕", "name": "여수댁 (용산 이태원)", "offer": "덕자찜(오리찜) 13만 원 식사권", "apply_until": "2026-12-04", "applicants": "171/1", "visit": "평일 17~23시 (주말 불가)", "weekend": "평일만", "note": "내일(12/4) 마감 · 모집 1명", "link": "https://dinnerqueen.net/taste/1672298", "selected": false, "excluded": false}, {"id": "k26", "region": "서울", "platform": "리뷰노트", "name": "스시키무 (여의도)", "offer": "디너 오마카세 12만 원 + 도쿠리/하이볼 1잔 · 5,000P", "apply_until": "2026-12-07", "applicants": "152/3", "visit": "월~금 18:00~19:00 입장", "weekend": "평일만", "note": "1인 방문 가능 · 블로그+클립", "link": "https://www.reviewnote.co.kr/campaigns/1566351", "selected": false, "excluded": false}]};
 
 const DEFAULT_ITEMS = [
   {
@@ -778,7 +835,11 @@ const DEFAULT_ITEMS = [
 
 let items = [];
 let pending = JSON.parse(JSON.stringify(DEFAULT_PENDING));
+let candidates = JSON.parse(JSON.stringify(DEFAULT_CANDIDATES));
 let pendingPlatform = 'all';
+let pendingShow = 'active';   /* active | cancel — 신청 현황 안에서 취소 표시만 보기 */
+let candRegion = 'all';       /* all | 대전·세종 | 당진 | 서울 | __out */
+let metaHoldUntil = 0;        /* 방금 내가 저장한 meta 행을 서버의 옛 값으로 덮지 않는다 */
 let filter = 'all';
 let query = '';
 let sortMode = 'deadline';
@@ -898,6 +959,9 @@ function load(){
       if(data && data.pending && Array.isArray(data.pending.items) && data.pending.items.length){
         pending = data.pending;
       }
+      if(data && data.candidates && Array.isArray(data.candidates.items) && data.candidates.items.length){
+        candidates = data.candidates;
+      }
       if(data && Array.isArray(data.items) && data.items.length){
         /* 예전 화면이 신청중 행(meta_pending)을 캠페인처럼 저장해 둔 경우를 걷어낸다 */
         items = data.items.filter(i=>i && i.id !== PENDING_ID && i.name);
@@ -919,7 +983,22 @@ function load(){
   restoreC6Once();
 }
 function save(){
-  try{ localStorage.setItem(KEY, JSON.stringify({v:2, items, pending})); }catch(e){}
+  try{ localStorage.setItem(KEY, JSON.stringify({v:2, items, pending, candidates})); }catch(e){}
+}
+/* 신청 현황 · 신청 후보는 통째로 한 행에 저장한다(다른 기기와 같은 값을 본다) */
+async function saveMetaRow(id, data, okMsg){
+  setBadge('syncing', '🔄 저장 중…', '공용 저장소에 저장하는 중');
+  try{
+    await sb(`${SB_TABLE}?on_conflict=id`, {method:'POST', headers: sbHeaders(PREFER_UPSERT),
+      body: JSON.stringify([{id, data, updated_at: new Date().toISOString()}])});
+    setBadge('ok', '🟢 동기화됨');
+    if(okMsg) toast(okMsg);
+    return true;
+  }catch(err){
+    setBadge('error', '⚠️ 저장 실패 · 기기 저장');
+    toast('저장하지 못했어요. 연결을 확인하고 다시 눌러 주세요.');
+    return false;
+  }
 }
 
 /* ── 동기화 엔진 (Supabase REST) ── */
@@ -1069,6 +1148,22 @@ function adoptPending(row){
   render();
 }
 
+/* 신청 후보 목록(meta_candidates 행)을 화면에 반영 */
+function adoptCandidates(row){
+  const d = row && row.data;
+  if(!d || !Array.isArray(d.items) || !d.items.length) return;
+  const next = {
+    updatedAt: d.updatedAt || '',
+    total: Number(d.total) || d.items.length,
+    items: d.items
+  };
+  if(canon(next) === canon(candidates)) return;
+  candidates = next;
+  save();
+  if(sheetsOpen()){ pendingRender = true; return; }
+  render();
+}
+
 async function syncNow(quiet){
   if(syncing) return;
   syncing = true;
@@ -1088,8 +1183,11 @@ async function syncNow(quiet){
       rows = await sb(SB_SELECT);
     }
     const all = rows || [];
-    adoptPending(all.find(r=>r.id === PENDING_ID));
-    adoptRemote(all.filter(r=>r.id !== PENDING_ID && r.data && r.data.name).map(rowToItem));
+    if(Date.now() > metaHoldUntil){
+      adoptPending(all.find(r=>r.id === PENDING_ID));
+      adoptCandidates(all.find(r=>r.id === CAND_ID));
+    }
+    adoptRemote(all.filter(r=>r.id !== PENDING_ID && r.id !== CAND_ID && r.data && r.data.name).map(rowToItem));
     const t = new Date();
     setBadge('ok', '🟢 동기화됨', `마지막 동기화 ${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())} · 아이폰·갤럭시·PC 공용`);
   }catch(err){
@@ -1129,7 +1227,19 @@ function toast(msg){
 
 /* ── stats ── */
 function pendingData(){ return (pending && Array.isArray(pending.items)) ? pending : DEFAULT_PENDING; }
-function pendingCount(){ const p = pendingData(); return Number(p.total) || (p.items || []).length; }
+/* 취소 표시한 건은 신청 현황 건수에서 뺀다 */
+function pendingCount(){ return (pendingData().items || []).filter(x=>!x.cancelled).length; }
+function pendingCancelCount(){ return (pendingData().items || []).filter(x=>x.cancelled).length; }
+function pendingCounts(){
+  const c = {};
+  (pendingData().items || []).forEach(x=>{ if(x.cancelled) return; c[x.platform] = (c[x.platform] || 0) + 1; });
+  return c;
+}
+/* ── 신청 후보 ── */
+function candItems(){ return (candidates && Array.isArray(candidates.items)) ? candidates.items : []; }
+function candActive(){ return candItems().filter(x=>!x.excluded); }
+function candSelCount(){ return candItems().filter(x=>x.selected && !x.excluded).length; }
+function regCls(r){ return r === '대전·세종' ? 'r1' : r === '당진' ? 'r2' : r === '서울' ? 'r3' : ''; }
 
 function renderStats(){
   /* 취소 건은 요약·캘린더·절약액 계산에서 뺀다 */
@@ -1141,7 +1251,14 @@ function renderStats(){
   const saving = live.filter(i=>stageOf(i)==='upload').reduce((a,i)=>a + (Number(i.savings)||0), 0);
   const pend = pendingCount();
 
+  const candSel = candSelCount(), candTotal = candActive().length;
   $('#sPending').textContent = pend;
+  const qp = $('#qlPendN'), qc = $('#qlCandN');
+  if(qp) qp.textContent = pend;
+  if(qc){ qc.textContent = `${candSel}/${candTotal}`; qc.classList.toggle('zero', candSel === 0); }
+  document.querySelectorAll('.quicklink').forEach(b=>b.classList.toggle('on', b.dataset.jump === filter));
+  const tcand = $('#tabCandN');
+  if(tcand) tcand.textContent = ` (${candSel}/${candTotal})`;
   $('#sIng').textContent = cnt.ing;
   $('#sBooked').textContent = cnt.booked;
   $('#sVisited').textContent = cnt.visited;
@@ -1411,12 +1528,14 @@ function rateText(x){
 function pendingItems(){
   const q = query.trim().toLowerCase().replace(/\s+/g,'');
   return (pendingData().items || []).filter(x=>{
+    if(pendingShow === 'cancel' ? !x.cancelled : x.cancelled) return false;
     if(pendingPlatform !== 'all' && x.platform !== pendingPlatform) return false;
     if(!q) return true;
     const hay = [x.name, x.platform, x.offer, x.offer_note, x.raw_label, x.status, x.memo].join(' ').toLowerCase().replace(/\s+/g,'');
     return hay.includes(q);
   }).sort((a,b)=> String(a.announce_date||'9999').localeCompare(String(b.announce_date||'9999')));
 }
+function pendingKey(x){ return `${x.platform}||${x.name}`; }
 function pendingCard(x){
   const today = isoOf(startOfToday());
   const ann = x.announce_date || '';
@@ -1430,10 +1549,12 @@ function pendingCard(x){
   const tags = (x.tags||[]).map(t=>`<span class="ptag">${esc(t)}</span>`).join('');
   const offerTxt = x.offer || x.offer_note || '';
   return `
-  <article class="pcard${isToday?' today':''}">
+  <article class="pcard${isToday?' today':''}${x.cancelled?' cx':''}">
     <div class="c-top">
       <span class="pchip p-${esc(x.platform)}">${esc(x.platform)}</span>
-      <span class="ann${isToday?' today':''}">${isToday?'📣 ':''}${esc(annTxt)}</span>
+      ${x.cancelled
+        ? `<span class="ann">취소 표시 ${x.cancelledAt ? fmtMD(x.cancelledAt) : ''}</span>`
+        : `<span class="ann${isToday?' today':''}">${isToday?'📣 ':''}${esc(annTxt)}</span>`}
     </div>
     <h3>${esc(x.name)}</h3>
     ${offerTxt?`<p class="poffer">${esc(offerTxt)}</p>`:''}
@@ -1444,34 +1565,142 @@ function pendingCard(x){
     </div>
     ${tags?`<div class="ptags">${tags}</div>`:''}
     ${x.memo?`<p class="pmemo">⚠️ ${esc(x.memo)}</p>`:''}
-    <div class="pbot">
+    <div class="pacts">
       ${x.site?`<a class="plink2" href="${esc(x.site)}" target="_blank" rel="noopener">${esc(x.platform)}에서 보기 ↗</a>`:''}
+      ${x.cancelled
+        ? `<button class="abtn restore" type="button" data-pxrst="${esc(pendingKey(x))}">↩ 되돌리기</button>`
+        : `<button class="abtn cx" type="button" data-pxcx="${esc(pendingKey(x))}">취소</button>`}
       ${x.campaign_id?`<span class="pid">캠페인 ${esc(x.campaign_id)}</span>`:''}
     </div>
   </article>`;
 }
 function pendingPanel(){
-  const P = pendingData();
   const total = pendingCount();
-  const counts = P.counts || {};
+  const cxN = pendingCancelCount();
+  const counts = pendingCounts();
   const plats = ['레뷰','리뷰노트','디너의여왕','포블로그','강남맛집'];
-  const chips = [`<button class="pfchip${pendingPlatform==='all'?' on':''}" data-pf="all">전체 <b>${total}</b></button>`]
+  const chips = [`<button class="pfchip${pendingShow==='active' && pendingPlatform==='all'?' on':''}" data-pf="all">전체 <b>${total}</b></button>`]
     .concat(plats.filter(p=>counts[p] != null).map(p=>
-      `<button class="pfchip${pendingPlatform===p?' on':''}" data-pf="${p}"><span class="pdot p-${p}"></span>${p} <b>${counts[p]}</b></button>`
-    )).join('');
+      `<button class="pfchip${pendingShow==='active' && pendingPlatform===p?' on':''}" data-pf="${p}"><span class="pdot p-${p}"></span>${p} <b>${counts[p]}</b></button>`
+    ))
+    .concat(cxN ? [`<button class="pfchip${pendingShow==='cancel'?' on':''}" data-px="cancel">취소됨 <b>${cxN}</b></button>`] : [])
+    .join('');
   const list = pendingItems();
-  const upd = fmtUpd(P.updatedAt);
+  const upd = fmtUpd(pendingData().updatedAt);
   return `
   <div class="phead">
-    <h2>신청중 <span>${total}</span></h2>
+    <h2>신청 현황 <span>${total}</span></h2>
     ${upd?`<span class="pupd">${upd} 기준</span>`:''}
   </div>
-  <p class="pnote">아직 결과 발표가 나오지 않은 캠페인이에요. 발표가 나오면 선정 결과를 확인해 아래 목록으로 옮겨 주세요.</p>
+  <p class="pnote">아직 결과 발표가 나오지 않은 캠페인이에요. 이미 가기 어려운 곳은 <b>취소</b>를 눌러 목록에서 빼 두세요. (실제 사이트 신청 취소는 피클에게 말씀해 주세요!)</p>
   <div class="pfilter">${chips}</div>
   <div class="plist">${list.length ? list.map(pendingCard).join('') : `<div class="empty slim">
       <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg></div>
-      <h4>조건에 맞는 신청중 캠페인이 없어요</h4><p>플랫폼 칩을 눌러 다른 플랫폼을 보거나 검색을 지워 보세요.</p>
+      <h4>${pendingShow==='cancel' ? '취소 표시한 캠페인이 없어요' : '조건에 맞는 신청 현황이 없어요'}</h4><p>${pendingShow==='cancel' ? '카드의 취소를 누르면 여기 모여요. 되돌리기는 언제든 가능해요.' : '플랫폼 칩을 눌러 다른 플랫폼을 보거나 검색을 지워 보세요.'}</p>
     </div>`}</div>`;
+}
+
+/* ── 신청 후보(meta_candidates) ── */
+function candCard(x){
+  const dd = x.apply_until ? daysUntil(x.apply_until) : null;
+  const fac = x.apply_until
+    ? `신청 ${fmtMD(x.apply_until)}${dd === 0 ? ' · 오늘 마감' : dd > 0 ? ` · D-${dd}` : ' · 마감 지남'}`
+    : '';
+  const wkndY = !!x.weekend && /가능/.test(x.weekend);
+  return `
+  <article class="ccard${x.selected?' pick':''}${x.excluded?' out':''}">
+    <div class="c-top">
+      <span class="pchip p-${esc(x.platform)}">${esc(x.platform)}</span>
+      <span class="regchip ${regCls(x.region)}">${esc(x.region)}</span>
+      ${x.weekend?`<span class="wtag${wkndY?' y':''}">${esc(x.weekend)}</span>`:''}
+      ${fac?`<span class="ann${dd !== null && dd <= 3 && dd >= 0 ? ' today' : ''}">${esc(fac)}</span>`:''}
+    </div>
+    <h3>${esc(x.name)}</h3>
+    ${x.offer?`<p class="poffer">${esc(x.offer)}</p>`:''}
+    <div class="pmeta">
+      ${x.applicants?`<span>${rateText(x)}</span>`:''}
+      ${x.announce_date?`<span class="pstat">발표 ${fmtMD(x.announce_date)}</span>`:''}
+      ${x.distance?`<span>${esc(x.distance)}</span>`:''}
+    </div>
+    ${x.visit?`<div class="cvisit">🕘 ${esc(x.visit)}</div>`:''}
+    ${x.note?`<p class="pmemo">${esc(x.note)}</p>`:''}
+    <div class="pacts">
+      ${x.link?`<a class="plink2" href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.platform)}에서 보기 ↗</a>`:''}
+      ${x.excluded
+        ? `<button class="abtn restore" type="button" data-candback="${esc(x.id)}">↩ 되돌리기</button>`
+        : `<button class="abtn${x.selected?' pick':''}" type="button" data-candsel="${esc(x.id)}">${x.selected?'✓ 신청 희망':'☆ 신청 희망'}</button>
+           <button class="abtn cx" type="button" data-candex="${esc(x.id)}">취소</button>`}
+    </div>
+  </article>`;
+}
+function candidatePanel(){
+  const list = candItems();
+  const total = candActive().length;
+  const sel = candSelCount();
+  const out = list.length - total;
+  const regions = ['대전·세종','당진','서울'];
+  const chips = [`<button class="pfchip${candRegion==='all'?' on':''}" data-cr="all">전체 <b>${total}</b></button>`]
+    .concat(regions.map(r=>`<button class="pfchip${candRegion===r?' on':''}" data-cr="${r}">${r} <b>${list.filter(x=>!x.excluded && x.region===r).length}</b></button>`))
+    .concat(out ? [`<button class="pfchip${candRegion==='__out'?' on':''}" data-cr="__out">뺀 후보 <b>${out}</b></button>`] : [])
+    .join('');
+  const q = query.trim().toLowerCase().replace(/\s+/g,'');
+  const view = list.filter(x=>{
+    if(candRegion === '__out'){ if(!x.excluded) return false; }
+    else {
+      if(x.excluded) return false;
+      if(candRegion !== 'all' && x.region !== candRegion) return false;
+    }
+    if(!q) return true;
+    return [x.name,x.platform,x.region,x.offer,x.note,x.visit].join(' ').toLowerCase().replace(/\s+/g,'').includes(q);
+  }).sort((a,b)=>{
+    if(!!a.selected !== !!b.selected) return a.selected ? -1 : 1;
+    return String(a.apply_until||'9999-99-99').localeCompare(String(b.apply_until||'9999-99-99'));
+  });
+  const upd = fmtUpd(candidates.updatedAt);
+  return `
+  <div class="phead">
+    <h2>신청 후보 <span>${sel}/${total}</span></h2>
+    ${upd?`<span class="pupd">${upd} 기준</span>`:''}
+  </div>
+  <p class="pnote">아직 신청하지 않은 후보예요. <b>신청 희망</b>을 눌러 두면 마감 순서대로 신청을 도와드려요. (실제 신청은 피클에게 말씀해 주세요!) 맞지 않는 곳은 <b>취소</b>로 후보에서 빼 두세요.</p>
+  <div class="pfilter">${chips}</div>
+  <div class="plist">${view.length ? view.map(candCard).join('') : `<div class="empty slim">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg></div>
+      <h4>${candRegion==='__out' ? '뺀 후보가 없어요' : '조건에 맞는 후보가 없어요'}</h4><p>지역 칩을 눌러 다른 지역을 보거나 검색을 지워 보세요.</p>
+    </div>`}</div>`;
+}
+
+/* 취소 표시 · 후보 선택을 서버(meta_pending / meta_candidates)에 저장 */
+function findPending(key){ return (pendingData().items || []).find(x=>pendingKey(x) === key); }
+async function setPendingCancel(key, on){
+  const x = findPending(key);
+  if(!x) return;
+  if(on){ x.cancelled = true; x.cancelledAt = isoOf(startOfToday()); }
+  else { delete x.cancelled; delete x.cancelledAt; }
+  pending.editedAt = new Date().toISOString();
+  save(); metaHoldUntil = Date.now() + 6000; render();
+  const rows = pendingData().items || [];
+  await saveMetaRow(PENDING_ID, {
+    updatedAt: pendingData().updatedAt || '',
+    total: rows.length,
+    counts: pendingCounts(),
+    items: rows,
+    editedAt: pending.editedAt
+  }, on ? '목록에서 취소 표시했어요 (실제 사이트 신청 취소는 피클에게 말씀해 주세요!)'
+       : '취소 표시를 되돌렸어요');
+}
+async function setCand(id, patch, msg){
+  const x = candItems().find(i=>i.id === id);
+  if(!x) return;
+  Object.assign(x, patch);
+  candidates.editedAt = new Date().toISOString();
+  save(); metaHoldUntil = Date.now() + 6000; render();
+  await saveMetaRow(CAND_ID, {
+    updatedAt: candidates.updatedAt || '',
+    total: candItems().length,
+    items: candItems(),
+    editedAt: candidates.editedAt
+  }, msg);
 }
 
 /* ── calendar ── */
@@ -1559,19 +1788,22 @@ function render(){
   renderStats();
   const isCal = view === 'calendar';
   const isPend = !isCal && filter === 'pending';
+  const isCand = !isCal && filter === 'candidates';
   $('#tabsRow').hidden = isCal;
   $('#toolRow').hidden = isCal;
   $('#calBar').hidden = !isCal;
-  $('#list').hidden = isCal || isPend;
-  $('#pendWrap').hidden = !isPend;
+  $('#list').hidden = isCal || isPend || isCand;
+  $('#pendWrap').hidden = !(isPend || isCand);
   $('#calWrap').hidden = !isCal;
   const sortBox = $('#sortBox');
-  if(sortBox) sortBox.hidden = isPend;
+  if(sortBox) sortBox.hidden = isPend || isCand;
   if(isCal){
     renderCalendar();
     renderDay();
   }else if(isPend){
     $('#pendWrap').innerHTML = pendingPanel();
+  }else if(isCand){
+    $('#pendWrap').innerHTML = candidatePanel();
   }else{
     const list = visible();
     $('#list').innerHTML = list.length ? list.map(card).join('') : emptyBlock();
@@ -1685,8 +1917,44 @@ function onCardClick(e){
 }
 
 $('.app').addEventListener('click', e=>{
+  const jump = e.target.closest('[data-jump]');
+  if(jump){
+    filter = jump.dataset.jump;
+    if(view !== 'list') view = 'list';
+    if(filter === 'pending'){ pendingShow = 'active'; pendingPlatform = 'all'; }
+    render();
+    window.scrollTo({top:0, behavior:'smooth'});
+    return;
+  }
+  const pxc = e.target.closest('[data-pxcx]');
+  if(pxc){ setPendingCancel(pxc.dataset.pxcx, true); return; }
+  const pxr = e.target.closest('[data-pxrst]');
+  if(pxr){ setPendingCancel(pxr.dataset.pxrst, false); return; }
+  const cr = e.target.closest('[data-cr]');
+  if(cr){ candRegion = cr.dataset.cr; render(); return; }
+  const cs = e.target.closest('[data-candsel]');
+  if(cs){
+    const x = candItems().find(i=>i.id === cs.dataset.candsel);
+    if(x) setCand(x.id, {selected: !x.selected}, x.selected ? `${x.name} · 신청 희망에서 뺐어요` : `${x.name} · 신청 희망에 담았어요`);
+    return;
+  }
+  const ce = e.target.closest('[data-candex]');
+  if(ce){
+    const x = candItems().find(i=>i.id === ce.dataset.candex);
+    if(x) setCand(x.id, {excluded: true, selected: false}, `${x.name} · 후보에서 뺐어요 (되돌리기로 살릴 수 있어요)`);
+    return;
+  }
+  const cb = e.target.closest('[data-candback]');
+  if(cb){
+    const x = candItems().find(i=>i.id === cb.dataset.candback);
+    if(x) setCand(x.id, {excluded: false}, `${x.name} · 후보로 되돌렸어요`);
+    return;
+  }
+  const pxx = e.target.closest('[data-px]');
+  if(pxx){ pendingShow = 'cancel'; pendingPlatform = 'all'; render(); return; }
   const pf = e.target.closest('[data-pf]');
   if(pf){
+    pendingShow = 'active';
     pendingPlatform = pf.dataset.pf;
     render();
     return;
@@ -1710,6 +1978,7 @@ $('.app').addEventListener('click', e=>{
 $('#stats').addEventListener('click', e=>{
   const b = e.target.closest('.stat'); if(!b) return;
   filter = b.dataset.filter;
+  if(filter === 'pending'){ pendingShow = 'active'; pendingPlatform = 'all'; }
   if(view !== 'list'){ view = 'list'; }
   render();
   window.scrollTo({top:0, behavior:'smooth'});
@@ -1717,6 +1986,7 @@ $('#stats').addEventListener('click', e=>{
 $('#seg').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
   filter = b.dataset.tab;
+  if(filter === 'pending'){ pendingShow = 'active'; pendingPlatform = 'all'; }
   render();
 });
 $('#q').addEventListener('input', e=>{ query = e.target.value; render(); });
