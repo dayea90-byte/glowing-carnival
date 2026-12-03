@@ -898,7 +898,8 @@ function load(){
         pending = data.pending;
       }
       if(data && Array.isArray(data.items) && data.items.length){
-        items = data.items;
+        /* 예전 화면이 신청중 행(meta_pending)을 캠페인처럼 저장해 둔 경우를 걷어낸다 */
+        items = data.items.filter(i=>i && i.id !== PENDING_ID && i.name);
         /* 새 기본 항목은 추가하고, 기존 항목에는 비어 있는 새 필드(주소·좌표·방문일시)만 채운다 */
         const have = new Map(items.map((i,n)=>[i.id,n]));
         DEFAULT_ITEMS.forEach(d=>{
@@ -969,6 +970,9 @@ function loadOutbox(){
       if(o && Array.isArray(o.up) && Array.isArray(o.del)) outbox = {up:o.up.slice(), del:o.del.slice()};
     }
   }catch(e){}
+  /* 신청중 행(meta_pending)은 캠페인이 아니다 — 올릴 목록에서 뺀다 */
+  outbox.up = outbox.up.filter(id=>id !== PENDING_ID);
+  outbox.del = outbox.del.filter(id=>id !== PENDING_ID);
 }
 function saveOutbox(){
   try{ localStorage.setItem(OUTBOX_KEY, JSON.stringify(outbox)); }catch(e){}
@@ -993,7 +997,7 @@ function sheetsOpen(){
 /* 못 올린 변경을 서버로 보낸다 */
 async function flushOutbox(){
   if(!outbox.up.length && !outbox.del.length) return;
-  const ups = outbox.up.map(id=>items.find(i=>i.id === id)).filter(Boolean);
+  const ups = outbox.up.map(id=>items.find(i=>i.id === id)).filter(i=>i && i.id !== PENDING_ID);
   const dels = outbox.del.slice();
   const sent = new Map(ups.map(it=>[it.id, canon(it)]));
   if(ups.length){
@@ -1084,7 +1088,7 @@ async function syncNow(quiet){
     }
     const all = rows || [];
     adoptPending(all.find(r=>r.id === PENDING_ID));
-    adoptRemote(all.filter(r=>r.id !== PENDING_ID).map(rowToItem));
+    adoptRemote(all.filter(r=>r.id !== PENDING_ID && r.data && r.data.name).map(rowToItem));
     const t = new Date();
     setBadge('ok', '🟢 동기화됨', `마지막 동기화 ${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())} · 아이폰·갤럭시·PC 공용`);
   }catch(err){
@@ -1584,7 +1588,7 @@ function restoreItem(id){
   const back = (prev && prev !== '취소' && prev !== 'cancelled') ? prev : (it.visitDate ? '예약완료' : '진행중');
   it.status = back;
   delete it.prevStatus; delete it.cancelledAt;
-  commit(it, `${it.name} · ${stageLabel(stageOf(it))}(으)로 되돌렸어요`);
+  commit(it, `${it.name} · ${stageLabel(stageOf(it))}로 되돌렸어요`);
 }
 function setStage(id, st){
   const it = items.find(i=>i.id===id);
@@ -1598,7 +1602,7 @@ function setStage(id, st){
     openVisitSheet(it.id, '예약완료로 바꿨어요. 방문 날짜와 시간을 넣어 주세요.');
     return;
   }
-  commit(it, `${it.name} · ${stageLabel(st)}(으)로 바꿨어요`);
+  commit(it, `${it.name} · ${stageLabel(st)}로 바꿨어요`);
 }
 function advanceStage(id, st){
   const it = items.find(i=>i.id===id);
