@@ -424,6 +424,11 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .mtchip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:#7A5A2E;
   background:#FBF2E4;border:1px solid #F3E3CB;border-radius:8px;padding:4px 8px;letter-spacing:-.02em;
   white-space:nowrap;line-height:1.25}
+/* 새로 추가된 후보 NEW 배지 (addedAt 오늘·어제 / isNew) */
+.newbadge{flex:none;display:inline-flex;align-items:center;font-size:10.5px;font-weight:900;
+  letter-spacing:.09em;line-height:1;padding:5px 9px 4px;border-radius:100px;color:#fff;
+  background:linear-gradient(135deg,#FF8A4C,#EF4B2E);box-shadow:0 2px 7px rgba(239,75,46,.32);
+  white-space:nowrap}
 /* 내비 앱 선택 시트 */
 .navopts{display:grid;gap:8px;margin:2px 0 0}
 .navopt{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid var(--line);
@@ -1304,7 +1309,7 @@ function adoptCandidates(row){
   const d = row && row.data;
   if(!d || !Array.isArray(d.items) || !d.items.length) return;
   /* 서버 목록이 와도 내가 찍어 둔 표시와 거리·좌표·주소는 잃지 않는다 */
-  const CAND_KEEP = ['distance','companyDriveMin','lat','lng','address'];
+  const CAND_KEEP = ['distance','companyDriveMin','lat','lng','address','addedAt','isNew'];
   const marks = new Map(candItems().map(x=>[x.id, x]));
   const items = d.items.map(it=>{
     const m = marks.get(it.id);
@@ -1407,6 +1412,17 @@ function pendingCounts(){
 function candItems(){ return (candidates && Array.isArray(candidates.items)) ? candidates.items : []; }
 function candActive(){ return candItems().filter(x=>!x.excluded); }
 function candSelCount(){ return candItems().filter(x=>x.selected && !x.excluded).length; }
+/* 새로 추가된 후보인지 — addedAt(YYYY-MM-DD, 시각이 붙어도 됨)이 오늘·어제면 NEW,
+   또는 isNew: true. 날짜는 브라우저 로컬(한국) 기준이라 하루 차이 1일까지를 뉴로 본다. */
+function candIsNew(x){
+  if(!x) return false;
+  if(x.isNew === true) return true;
+  const raw = x.addedAt || x.added_at || '';
+  const m = typeof raw === 'string' ? raw.match(/^(\d{4})-(\d{2})-(\d{2})/) : null;
+  if(!m) return false;
+  const ago = -daysUntil(`${m[1]}-${m[2]}-${m[3]}`);   /* 오늘 0 · 어제 1 */
+  return ago >= -1 && ago <= 1;
+}
 
 /* ── 신청 후보 정렬용 값 ─────────────────────────────
    금액: offer 문자열에서 원 단위 금액을 뽑는다. 여러 개면 가장 큰 값.
@@ -1843,6 +1859,7 @@ function candCard(x){
   return `
   <article class="ccard${x.selected?' pick':''}${x.excluded?' out':''}">
     <div class="c-top">
+      ${candIsNew(x)?`<span class="newbadge" title="새로 추가된 후보">NEW</span>`:''}
       <span class="pchip p-${esc(x.platform)}">${esc(x.platform)}</span>
       <span class="regchip ${regCls(x.region)}">${esc(x.region)}</span>
       ${x.weekend?`<span class="wtag${wkndY?' y':''}">${esc(x.weekend)}</span>`:''}
@@ -1904,7 +1921,7 @@ function candidatePanel(){
     <h2>신청 후보 <span>${sel}/${total}</span></h2>
     ${upd?`<span class="pupd">${upd} 기준</span>`:''}
   </div>
-  <p class="pnote">아직 신청하지 않은 후보예요. <b>신청 희망</b>을 눌러 두면 마감 순서대로 신청을 도와드려요. (실제 신청은 피클에게 말씀해 주세요!) 맞지 않는 곳은 <b>취소</b>로 후보에서 빼 두세요.</p>
+  <p class="pnote">아직 신청하지 않은 후보예요. <b>NEW</b> 배지는 오늘·어제 새로 추가된 후보예요. <b>신청 희망</b>을 눌러 두면 마감 순서대로 신청을 도와드려요. (실제 신청은 피클에게 말씀해 주세요!) 맞지 않는 곳은 <b>취소</b>로 후보에서 빼 두세요.</p>
   <div class="pfilter">${chips}</div>
   ${sortBar}
   ${sortHint?`<p class="cshint">${sortHint}</p>`:''}
