@@ -1162,8 +1162,12 @@ function renderStats(){
   document.querySelectorAll('#seg button').forEach(b=>{
     const on = b.dataset.tab === filter;
     b.classList.toggle('on', on);
-    if(on && b.scrollIntoView) {
-      try{ b.scrollIntoView({block:'nearest', inline:'center', behavior:'smooth'}); }catch(e){}
+    /* 활성 탭이 잘려 보일 때만 가로로 굴린다 (매번 가운데로 옮기면 '전체'가 잘린다) */
+    if(on && b.parentElement && b.scrollIntoView){
+      const br = b.getBoundingClientRect(), sr = b.parentElement.getBoundingClientRect();
+      if(br.left < sr.left - 1 || br.right > sr.right + 1){
+        try{ b.scrollIntoView({block:'nearest', inline:'center', behavior:'smooth'}); }catch(e){}
+      }
     }
   });
 }
