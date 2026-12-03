@@ -70,7 +70,7 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .syncretry[hidden]{display:none}
 
 /* ── stats ────────────────────────────── */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:22px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0 0}
 .stat{background:var(--paper);border-radius:18px;padding:15px 4px 13px;text-align:center;
   box-shadow:var(--shadow-s);border:1px solid rgba(255,255,255,.7);
   transition:transform .15s ease, box-shadow .2s ease, background .2s ease;
@@ -78,6 +78,8 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .stat:active{transform:scale(.975)}
 .stat .n{font-size:26px;font-weight:800;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .stat .l{font-size:11.5px;font-weight:600;color:var(--muted);margin-top:4px;letter-spacing:-.03em;white-space:nowrap}
+.stat.pending .n{color:var(--green)}
+.stat.pending .l{color:#4C7A5E}
 .stat.alert{background:var(--peach);border-color:#F4DCD2}
 .stat.alert .n,.stat.alert .l{color:var(--peach-ink)}
 .stat.on{box-shadow:0 0 0 2px var(--green) inset, var(--shadow-s)}
@@ -100,10 +102,14 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 
 /* ── tabs ─────────────────────────────── */
 .tabsrow{display:flex;gap:8px;margin:13px 0 0;align-items:center}
-.seg{flex:1 1 0;min-width:0;display:flex;gap:3px;background:var(--seg);border-radius:15px;padding:4px;height:47px}
-.seg button{flex:1 1 0;min-width:0;border-radius:12px;font-size:13.5px;font-weight:600;color:#6F6C61;
+.seg{display:flex;gap:3px;background:var(--seg);border-radius:15px;padding:4px;height:47px;width:100%;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:0 0 auto;border-radius:12px;font-size:13px;font-weight:600;color:#6F6C61;padding:0 12px;
   letter-spacing:-.04em;transition:background .18s ease,color .18s,box-shadow .18s;white-space:nowrap}
 .seg button.on{background:#fff;color:var(--green);font-weight:700;box-shadow:0 1px 3px rgba(40,38,28,.08)}
+.toolrow{display:flex;gap:8px;margin:9px 0 0;align-items:center;justify-content:flex-end}
+.toolrow .grow{flex:1}
 .sortsel{position:relative;flex:none;height:47px;background:var(--paper);border:1px solid var(--line);
   border-radius:14px;display:flex;align-items:center;box-shadow:var(--shadow-s)}
 .sortsel select{appearance:none;-webkit-appearance:none;border:0;background:none;outline:0;
@@ -297,6 +303,63 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .empty.slim .ic{width:36px;height:36px;margin-bottom:9px}
 .empty.slim h4{font-size:14px}
 
+/* ── 6단계 · 카드 상태 버튼 ───────────── */
+.c-status.visited{color:#2F6B52;font-weight:700}
+.c-status.visited i{background:#5E9C7E}
+.acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1 1 auto;min-width:0}
+.abtn{font-size:11.5px;font-weight:700;letter-spacing:-.03em;padding:7px 10px;border-radius:10px;
+  background:#F4F2E9;color:#5F6259;white-space:nowrap;transition:background .15s}
+.abtn:active{background:#EBE8DB}
+.abtn.primary{background:var(--green);color:#fff;box-shadow:0 3px 10px rgba(39,91,67,.18)}
+.abtn.primary:active{background:var(--green-deep)}
+.abtn.ghost{background:none;color:#A09C8F;padding:7px 6px}
+.abtn.restore{background:var(--green-soft);color:var(--green)}
+.stgroup.wide{flex-wrap:wrap}
+.c-foot{flex-wrap:wrap}
+.saveprev{margin:6px 0 0;padding:12px 14px;border-radius:12px;background:var(--green-soft);color:#2A6249;
+  font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;
+  letter-spacing:-.03em}
+.saveprev b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* ── 신청중(pending) ──────────────────── */
+.phead{display:flex;align-items:baseline;gap:8px;margin:18px 2px 0}
+.phead h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.045em}
+.phead h2 span{color:var(--green);font-variant-numeric:tabular-nums}
+.phead .pupd{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:-.02em}
+.pnote{margin:6px 2px 0;font-size:12px;font-weight:500;color:var(--muted);line-height:1.55;letter-spacing:-.03em}
+.pfilter{display:flex;gap:6px;overflow-x:auto;margin:11px -18px 0;padding:2px 18px 4px;scrollbar-width:none}
+.pfilter::-webkit-scrollbar{display:none}
+.pfchip{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#6F6C61;
+  background:var(--paper);border:1px solid var(--line);border-radius:100px;padding:7px 11px;letter-spacing:-.03em}
+.pfchip b{font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.pfchip.on{background:var(--green);border-color:var(--green);color:#fff}
+.pfchip.on b{color:#fff}
+.pdot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.6}
+.pdot.p-레뷰{background:#2A6249}.pdot.p-리뷰노트{background:#7B6A3F}.pdot.p-디너의여왕{background:#7A4E80}
+.pdot.p-포블로그{background:#3F627D}.pdot.p-강남맛집{background:#BE5230}
+.plist{display:flex;flex-direction:column;gap:9px;margin:12px 0 0}
+.pcard{background:var(--paper);border-radius:18px;padding:14px 15px 12px;box-shadow:var(--shadow-s);
+  border:1px solid rgba(255,255,255,.8);animation:rise .3s cubic-bezier(.22,.7,.3,1) both}
+.pcard.today{background:#FCFAF3;border-color:#F1E6CF;box-shadow:0 0 0 1.5px #E9D9B6 inset, var(--shadow-s)}
+.pcard h3{margin:8px 0 0;font-size:16.5px;font-weight:800;letter-spacing:-.04em;line-height:1.3;word-break:keep-all}
+.poffer{margin:4px 0 0;font-size:12.5px;font-weight:600;color:var(--ink-2);letter-spacing:-.03em;line-height:1.45;word-break:keep-all}
+.ann{margin-left:auto;font-size:11.5px;font-weight:700;color:#7C7A6F;background:#F3F1E8;padding:4px 8px;
+  border-radius:8px;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ann.today{background:var(--peach);color:var(--peach-ink)}
+.pmeta{margin:7px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:11.5px;
+  font-weight:600;color:var(--muted);letter-spacing:-.03em}
+.pmeta .pdl{color:var(--peach-ink);font-weight:800}
+.pmeta .pstat{background:#F3F1E8;color:#7C7A6F;padding:3px 7px;border-radius:7px;font-weight:700}
+.ptags{margin:7px 0 0;display:flex;flex-wrap:wrap;gap:4px}
+.ptag{font-size:10.5px;font-weight:700;color:#6B6E66;background:#F5F3EA;border-radius:6px;padding:3px 6px}
+.pmemo{margin:8px 0 0;font-size:11.5px;font-weight:600;color:#B4552F;background:#FDF3EE;border-radius:9px;
+  padding:7px 9px;line-height:1.45;letter-spacing:-.03em}
+.pbot{margin:9px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.plink2{font-size:11.5px;font-weight:700;color:#2A6249;background:#F1F6EF;border:1px solid #DCE7D9;
+  border-radius:8px;padding:5px 8px;letter-spacing:-.03em}
+.plink2:active{background:#E7F0E8}
+.pid{margin-left:auto;font-size:10.5px;font-weight:600;color:#B3B0A3;font-variant-numeric:tabular-nums}
+
 /* ── footer note ──────────────────────── */
 .foot{margin:18px 0 0;padding:13px 15px;background:rgba(255,255,255,.55);border:1px solid var(--line);
   border-radius:16px;font-size:12px;line-height:1.65;color:var(--muted);font-weight:500;letter-spacing:-.03em}
@@ -344,12 +407,10 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
   font-size:13px;font-weight:600;padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;
   transition:opacity .2s,transform .2s;z-index:60;letter-spacing:-.03em;max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-/* 폭이 좁으면 탭이 한 줄을 다 쓰게 — 탭 4개가 잘리지 않도록 */
+/* 좁은 화면에서는 탭이 가로로 스크롤된다 */
 @media (max-width:440px){
-  .tabsrow{flex-wrap:wrap}
-  .seg{order:1;flex:1 1 100%}
-  .sortsel{order:2}
-  .viewbtn{order:3;margin-left:auto}
+  .toolrow{margin-top:8px}
+  .stat .l{font-size:11px}
 }
 @media (max-width:359px){
   h1{font-size:26px}
@@ -380,9 +441,11 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
   </header>
 
   <section class="stats" id="stats" aria-label="요약">
-    <button class="stat" data-filter="all"><div class="n" id="sAll">7</div><div class="l">전체</div></button>
-    <button class="stat" data-filter="ing"><div class="n" id="sIng">6</div><div class="l">진행중</div></button>
-    <button class="stat" data-filter="done"><div class="n" id="sDone">1</div><div class="l">완료</div></button>
+    <button class="stat pending" data-filter="pending"><div class="n" id="sPending">31</div><div class="l">신청중</div></button>
+    <button class="stat" data-filter="ing"><div class="n" id="sIng">0</div><div class="l">진행중</div></button>
+    <button class="stat" data-filter="booked"><div class="n" id="sBooked">0</div><div class="l">예약완료</div></button>
+    <button class="stat" data-filter="visited"><div class="n" id="sVisited">0</div><div class="l">방문완료</div></button>
+    <button class="stat" data-filter="upload"><div class="n" id="sUpload">0</div><div class="l">업로드완료</div></button>
     <button class="stat alert" data-filter="soon"><div class="n" id="sSoon">0</div><div class="l">7일 내 마감</div></button>
   </section>
 
@@ -397,11 +460,17 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
   <div class="tabsrow" id="tabsRow">
     <div class="seg" id="seg" role="tablist">
       <button data-tab="all" class="on" role="tab">전체</button>
-      <button data-tab="ing" role="tab">진행중</button>
-      <button data-tab="done" role="tab">완료</button>
+      <button data-tab="pending" role="tab">신청중<span class="tabn" id="tabPendingN"> (31)</span></button>
+      <button data-tab="ing" role="tab">진행중<span class="tabn" id="tabIngN"></span></button>
+      <button data-tab="booked" role="tab">예약완료<span class="tabn" id="tabBookedN"></span></button>
+      <button data-tab="visited" role="tab">방문완료<span class="tabn" id="tabVisitedN"></span></button>
+      <button data-tab="upload" role="tab">업로드완료<span class="tabn" id="tabUploadN"></span></button>
       <button data-tab="cancel" role="tab">취소<span class="tabn" id="tabCancelN"></span></button>
     </div>
-    <div class="sortsel">
+  </div>
+  <div class="toolrow" id="toolRow">
+    <span class="grow"></span>
+    <div class="sortsel" id="sortBox">
       <select id="sort" aria-label="정렬">
         <option value="deadline">마감일순</option>
         <option value="platform">플랫폼순</option>
@@ -423,6 +492,8 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
   </div>
 
   <main class="list" id="list" aria-live="polite"></main>
+
+  <section id="pendWrap" hidden aria-live="polite"></section>
 
   <section id="calWrap" hidden>
     <div class="calcard">
@@ -535,11 +606,33 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
   </div>
 </div>
 
+<div class="scrim" id="sscrim" role="dialog" aria-modal="true" aria-label="업로드 완료 · 절약액">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2>업로드 완료 · 절약액</h2>
+    <p class="hint" id="sHint">매장</p>
+    <div class="sheet-body">
+      <div class="two">
+        <div class="field"><label for="s-used">이용 금액(원)</label><input id="s-used" type="number" inputmode="numeric" placeholder="예: 41000"></div>
+        <div class="field"><label for="s-extra">추가 결제(원)</label><input id="s-extra" type="number" inputmode="numeric" placeholder="0"></div>
+      </div>
+      <div class="saveprev" id="sPreview">순수 절약 <b>0원</b></div>
+      <div class="field" style="margin-top:12px"><label for="s-link">리뷰 링크 (선택)</label><input id="s-link" placeholder="예: https://blog.naver.com/dotaeng/..."></div>
+      <div class="addhint">저장하면 상태가 <b>업로드완료</b>로 바뀌고 누적 절약액에 더해져요.</div>
+    </div>
+    <div class="sheet-foot">
+      <button class="cancel" id="sClose">취소</button>
+      <button class="ok" id="sSave">저장하기</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 /* ──────────────────────────────────────────────────────────
-   체험단 선정 관리 — 단일 파일 대시보드
+   체험단 선정 관리 — 단일 파일 대시보드 (2026-12-03 v8)
+   6단계: 신청중 · 진행중 · 예약완료 · 방문완료 · 업로드완료 · 취소
    상태·방문 예약 일시·추가 항목은 공용 DB(Supabase)에 저장되고
    연결이 끊기면 이 기기(localStorage)에 쌓아 두었다가 다시 올립니다.
    ────────────────────────────────────────────────────────── */
@@ -551,6 +644,7 @@ const WD = ['일','월','화','수','목','금','토'];
 const SB_URL = 'https://tckounjpfmgendsaoeqm.supabase.co';
 const SB_KEY = 'sb_publishable_CYFEU9YeIwhVWN33VMsimA_bInSScbN';
 const SB_TABLE = 'campaigns';
+const PENDING_ID = 'meta_pending';
 const OUTBOX_KEY = 'daye-campaign-outbox-v1';
 const POLL_MS = 8000;
 let syncState = 'idle';        /* idle | syncing | ok | error */
@@ -561,6 +655,10 @@ let lastAttemptAt = 0;
 let pendingRender = false;
 let pollTimer = null;
 let outbox = {up: [], del: []};
+
+/* 신청중(발표 대기) 목록 — 2026-12-03 11:30 확인분.
+   서버(meta_pending 행)가 있으면 그 값이 이 기본값을 덮어쓴다. */
+const DEFAULT_PENDING = {"updatedAt": "2026-12-03T11:30:00+09:00", "total": 31, "counts": {"레뷰": 6, "리뷰노트": 13, "디너의여왕": 6, "포블로그": 2, "강남맛집": 4}, "items": [{"platform": "디너의여왕", "name": "[대전 서구] 탄방70참치활어회", "site": "https://dinnerqueen.net/taste", "announce_date": "2026-12-03", "status": "발표중", "note": "오늘 발표 — 11:31 현재 결과 미표시"}, {"platform": "디너의여왕", "name": "[대전 유성][클립] 스시 세이신", "site": "https://dinnerqueen.net/taste", "announce_date": "2026-12-03", "status": "발표중", "note": "오늘 발표 — 11:31 현재 결과 미표시"}, {"platform": "레뷰", "name": "[대전] 북촌라떼", "site": "https://www.revu.net/", "offer": "브류잉 수업 체험", "applicants": "14/20", "announce_date": "2026-12-03", "announce_date_inferred": true, "raw_label": "선정중", "campaign_id": "1444489", "tags": ["발표 진행 중"]}, {"platform": "포블로그", "name": "[대전/서구] 고기집 오백돈", "site": "https://www.4blog.net/", "announce_date": "2026-12-03", "raw_label": "오늘 선정 발표", "status": "결과 대기", "note": "오늘 발표 — 11:31 현재 결과 미표시", "round": "45차"}, {"platform": "디너의여왕", "name": "[대전 서구] 광주서울곱창 대전롯데점", "site": "https://dinnerqueen.net/taste", "announce_date": "2026-12-04", "status": "신청완료"}, {"platform": "디너의여왕", "name": "[대전 서구] 연남 둔산점", "site": "https://dinnerqueen.net/taste", "announce_date": "2026-12-04", "status": "신청완료"}, {"platform": "디너의여왕", "name": "[대전 유성] 음매꿀꿀 관평동한우정육식당", "site": "https://dinnerqueen.net/taste", "announce_date": "2026-12-04", "status": "신청완료"}, {"platform": "디너의여왕", "name": "[대전 유성] 흑백삼겹살 대전봉명본점", "site": "https://dinnerqueen.net/taste", "announce_date": "2026-12-04", "status": "신청완료"}, {"platform": "레뷰", "name": "[대전] 빈스오븐", "site": "https://www.revu.net/", "offer": "음료 2잔 + 베이커리 2종", "applicants": "116/5", "announce_date": "2026-12-04", "raw_label": "발표 1일전", "campaign_id": "1443172", "tags": ["테이크아웃"]}, {"platform": "레뷰", "name": "[대전] 별주부해물찜탕", "site": "https://www.revu.net/", "offer": "아구찜(소) + 공기밥", "applicants": "89/5", "announce_date": "2026-12-04", "raw_label": "발표 1일전", "campaign_id": "1443145", "tags": ["재참여가능"]}, {"platform": "레뷰", "name": "[대전] 유성옥 도룡점", "site": "https://www.revu.net/", "offer": "한우능이 수육전골", "applicants": "157/3", "announce_date": "2026-12-04", "raw_label": "발표 1일전", "campaign_id": "1444508", "tags": ["예약없음"]}, {"platform": "리뷰노트", "name": "몽콕", "site": "https://www.reviewnote.co.kr/", "offer": "북경오리 반마리 + 흑후추돼지고기튀김 (5.5만)", "applicants": "102/20", "apply_until": "2026-12-04", "announce_date": "2026-12-05", "raw_label": "1일 남음", "verified": true}, {"platform": "리뷰노트", "name": "숯당 봉명", "site": "https://www.reviewnote.co.kr/", "offer": "자유식사권 5만 원", "applicants": "86/20", "apply_until": "2026-12-04", "announce_date": "2026-12-05", "raw_label": "1일 남음"}, {"platform": "리뷰노트", "name": "옥계노루 대전 둔산본점", "site": "https://www.reviewnote.co.kr/", "offer": "체험권 6만 원", "applicants": "148/10", "apply_until": "2026-12-04", "announce_date": "2026-12-05", "raw_label": "1일 남음"}, {"platform": "강남맛집", "name": "[대전 유성] 라까사", "site": "https://xn--939au0g4vj8sq.net/", "offer": "5만 원 체험권", "applicants": "66/5", "apply_until": "2026-12-06", "announce_date": "2026-12-07", "raw_label": "3일 남음", "campaign_id": "2374406", "verified": true}, {"platform": "강남맛집", "name": "[대전 유성] 국파장어", "site": "https://xn--939au0g4vj8sq.net/", "offer": "6만 원 체험권 (2인 기준)", "applicants": "82/10", "apply_until": "2026-12-06", "announce_date": "2026-12-07", "raw_label": "3일 남음"}, {"platform": "리뷰노트", "name": "츠키 세종본점", "site": "https://www.reviewnote.co.kr/", "applicants": "267/5", "apply_until": "2026-12-06", "announce_date": "2026-12-07", "raw_label": "3일 남음"}, {"platform": "리뷰노트", "name": "헤브론스테이크하우스", "site": "https://www.reviewnote.co.kr/", "applicants": "57/3", "apply_until": "2026-12-06", "announce_date": "2026-12-07", "raw_label": "3일 남음"}, {"platform": "리뷰노트", "name": "금한한우", "site": "https://www.reviewnote.co.kr/", "applicants": "315/20", "apply_until": "2026-12-06", "announce_date": "2026-12-07", "raw_label": "3일 남음"}, {"platform": "포블로그", "name": "[세종시/어진동] 이태형의 메구미 - 랍스터코스", "site": "https://www.4blog.net/", "announce_date": "2026-12-07", "raw_label": "선정 발표 D-4", "status": "결과 대기", "round": "9차"}, {"platform": "레뷰", "name": "[대전] 대청장어가", "site": "https://www.revu.net/", "offer": "장어 + 사이드", "applicants": "175/10", "announce_date": "2026-12-08", "raw_label": "발표 5일전", "campaign_id": "1444438", "tags": []}, {"platform": "리뷰노트", "name": "스시안 전민점", "site": "https://www.reviewnote.co.kr/", "offer_note": "목록에 ‘포장’ 표기, 제공 내역 문구는 미확인", "applicants": "219/3", "apply_until": "2026-12-07", "announce_date": "2026-12-08", "raw_label": "4일 남음"}, {"platform": "리뷰노트", "name": "스시안 관평점", "site": "https://www.reviewnote.co.kr/", "applicants": "212/2", "apply_until": "2026-12-07", "announce_date": "2026-12-08", "raw_label": "4일 남음"}, {"platform": "리뷰노트", "name": "인정원", "site": "https://www.reviewnote.co.kr/", "applicants": "123/4", "apply_until": "2026-12-07", "announce_date": "2026-12-08", "raw_label": "4일 남음"}, {"platform": "리뷰노트", "name": "해피버스데이", "site": "https://www.reviewnote.co.kr/", "applicants": "65/4", "apply_until": "2026-12-07", "announce_date": "2026-12-08", "raw_label": "4일 남음", "memo": "12/13(일) 11:15 1부 고정 — 일정 안 맞으면 발표(12/08) 전 취소해야 페널티 없음"}, {"platform": "강남맛집", "name": "[대전 유성] 스시정원", "site": "https://xn--939au0g4vj8sq.net/", "offer": "디너 오마카세R 코스 2인 체험권 (20만 원 상당)", "applicants": "59/5", "apply_until": "2026-12-08", "announce_date": "2026-12-09", "raw_label": "5일 남음"}, {"platform": "레뷰", "name": "[대전]정돈 갤러리아백화점 타임월드점", "site": "https://www.revu.net/", "offer": "매장 안내 메뉴", "applicants": "40/10", "announce_date": "2026-12-09", "raw_label": "발표 6일전", "campaign_id": "1446735", "tags": ["연장불가", "예약없음"]}, {"platform": "강남맛집", "name": "[대전 동구] 1%디테일링손세차", "site": "https://xn--939au0g4vj8sq.net/", "offer": "프리미엄 실내+외부 손세차 체험권", "applicants": "69/10", "apply_until": "2026-12-09", "announce_date": "2026-12-10", "raw_label": "6일 남음"}, {"platform": "리뷰노트", "name": "블랑드지니", "site": "https://www.reviewnote.co.kr/", "offer": "커플헤드스파 240,000원 이상", "applicants": "30/4", "apply_until": "2026-12-10", "announce_date": "2026-12-11", "raw_label": "7일 남음", "verified": true}, {"platform": "리뷰노트", "name": "스시도쿠 현대백화점 충청점", "site": "https://www.reviewnote.co.kr/", "applicants": "295/20", "apply_until": "2026-12-10", "announce_date": "2026-12-11", "raw_label": "7일 남음"}, {"platform": "리뷰노트", "name": "돈방 제주맛돼지 괴정", "site": "https://www.reviewnote.co.kr/", "applicants": "175/20", "apply_until": "2026-12-10", "announce_date": "2026-12-11", "raw_label": "7일 남음"}]};
 
 const DEFAULT_ITEMS = [
   {
@@ -675,9 +773,11 @@ const DEFAULT_ITEMS = [
     keywords:['대전 봉명동 이자카야','봉명동 맥주','충남대 근처 맛집'],
     note:'28차 · 초대권 http://diq.kr/i/ZVv01kP7 · 체험 12/3~12/17 · 챗GPT 리뷰·플레이스 사진 사용 금지'
   }
-];
+];;
 
 let items = [];
+let pending = JSON.parse(JSON.stringify(DEFAULT_PENDING));
+let pendingPlatform = 'all';
 let filter = 'all';
 let query = '';
 let sortMode = 'deadline';
@@ -688,16 +788,34 @@ let calY = 0, calM = 0, calSel = null;
 /* ── helpers ── */
 const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2,'0');
-const toDate = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const toDate = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, m-1, d); };
 const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const startOfToday = () => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); };
 const fmtMD = iso => { const d = toDate(iso); return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`; };
 const daysLeft = it => Math.round((toDate(it.effective || it.deadline) - startOfToday()) / 86400000);
-const money = n => n.toLocaleString('ko-KR');
+const daysUntil = iso => Math.round((toDate(iso) - startOfToday()) / 86400000);
+const money = n => Number(n||0).toLocaleString('ko-KR');
 /* 취소는 '취소'로 저장하고, 예전 값 'cancelled'도 같이 취소로 읽는다 */
 const isCancelled = it => !!it && (it.status === '취소' || it.status === 'cancelled');
-const statusLabel = it => isCancelled(it) ? '취소' : (it.status || '미예약');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ── 6단계 ────────────────────────────────────────────────
+   저장값은 예전 그대로 둔다. 화면은 아래 규칙으로 단계를 읽는다.
+   '미예약'·'진행중' → 진행중 / '예약완료' → 예약완료 / '방문완료' → 방문완료
+   '완료'·'업로드완료' → 업로드완료 / '취소' → 취소 */
+const STAGE_LABEL = {ing:'진행중', booked:'예약완료', visited:'방문완료', upload:'업로드완료', cancel:'취소'};
+const STATUS_OF_STAGE = {ing:'진행중', booked:'예약완료', visited:'방문완료', upload:'완료', cancel:'취소'};
+function stageOf(it){
+  if(!it) return 'ing';
+  if(isCancelled(it)) return 'cancel';
+  const s = String(it.status || '미예약').trim();
+  if(s === '완료' || s === '업로드완료' || s === '업로드 완료') return 'upload';
+  if(s === '방문완료' || s === '방문 완료') return 'visited';
+  if(s === '예약완료' || s === '예약 완료') return 'booked';
+  return 'ing';
+}
+const stageLabel = st => STAGE_LABEL[st] || '진행중';
+const statusLabel = it => stageLabel(stageOf(it));
 
 function todayLabel(){
   const t = startOfToday();
@@ -776,6 +894,9 @@ function load(){
     const raw = localStorage.getItem(KEY);
     if(raw){
       const data = JSON.parse(raw);
+      if(data && data.pending && Array.isArray(data.pending.items) && data.pending.items.length){
+        pending = data.pending;
+      }
       if(data && Array.isArray(data.items) && data.items.length){
         items = data.items;
         /* 새 기본 항목은 추가하고, 기존 항목에는 비어 있는 새 필드(주소·좌표·방문일시)만 채운다 */
@@ -796,7 +917,7 @@ function load(){
   restoreC6Once();
 }
 function save(){
-  try{ localStorage.setItem(KEY, JSON.stringify({v:1, items})); }catch(e){}
+  try{ localStorage.setItem(KEY, JSON.stringify({v:2, items, pending})); }catch(e){}
 }
 
 /* ── 동기화 엔진 (Supabase REST) ── */
@@ -865,8 +986,8 @@ function enqueueDelete(id){
   saveOutbox();
 }
 function sheetsOpen(){
-  const a = $('#scrim'), b = $('#vscrim');
-  return !!(a && a.classList.contains('show')) || !!(b && b.classList.contains('show'));
+  const a = $('#scrim'), b = $('#vscrim'), c = $('#sscrim');
+  return !!(a && a.classList.contains('show')) || !!(b && b.classList.contains('show')) || !!(c && c.classList.contains('show'));
 }
 
 /* 못 올린 변경을 서버로 보낸다 */
@@ -926,6 +1047,23 @@ function adoptRemote(remote){
   render();
 }
 
+/* 신청중 목록(meta_pending 행)을 화면에 반영 */
+function adoptPending(row){
+  const d = row && row.data;
+  if(!d || !Array.isArray(d.items) || !d.items.length) return;
+  const next = {
+    updatedAt: d.updatedAt || '',
+    total: Number(d.total) || d.items.length,
+    counts: d.counts || {},
+    items: d.items
+  };
+  if(canon(next) === canon(pending)) return;
+  pending = next;
+  save();
+  if(sheetsOpen()){ pendingRender = true; return; }
+  render();
+}
+
 async function syncNow(quiet){
   if(syncing) return;
   syncing = true;
@@ -938,13 +1076,15 @@ async function syncNow(quiet){
     let rows = await sb(SB_SELECT);
     dbReady = true;
     if(!rows || !rows.length){
-      /* 테이블이 비어 있으면 지금 화면의 항목(기본 7건)을 첫 시드로 올린다 */
+      /* 테이블이 비어 있으면 지금 화면의 항목(기본 9건)을 첫 시드로 올린다 */
       if(items.length){
         await sb(SB_TABLE, {method:'POST', headers: sbHeaders(PREFER_UPSERT), body: JSON.stringify(items.map(itemToRow))});
       }
       rows = await sb(SB_SELECT);
     }
-    adoptRemote((rows || []).map(rowToItem));
+    const all = rows || [];
+    adoptPending(all.find(r=>r.id === PENDING_ID));
+    adoptRemote(all.filter(r=>r.id !== PENDING_ID).map(rowToItem));
     const t = new Date();
     setBadge('ok', '🟢 동기화됨', `마지막 동기화 ${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())} · 아이폰·갤럭시·PC 공용`);
   }catch(err){
@@ -983,39 +1123,57 @@ function toast(msg){
 }
 
 /* ── stats ── */
+function pendingData(){ return (pending && Array.isArray(pending.items)) ? pending : DEFAULT_PENDING; }
+function pendingCount(){ const p = pendingData(); return Number(p.total) || (p.items || []).length; }
+
 function renderStats(){
   /* 취소 건은 요약·캘린더·절약액 계산에서 뺀다 */
   const live = items.filter(i=>!isCancelled(i));
-  const ing = live.filter(i=>i.status!=='완료').length;
-  const done = live.filter(i=>i.status==='완료').length;
+  const cnt = {ing:0, booked:0, visited:0, upload:0};
+  live.forEach(i=>{ const s = stageOf(i); if(cnt[s] != null) cnt[s]++; });
   const cancel = items.length - live.length;
-  const soon = live.filter(i=>i.status!=='완료' && daysLeft(i)>=0 && daysLeft(i)<=7).length;
-  const saving = live.reduce((a,i)=>a + (i.status==='완료' ? (i.savings||0) : 0), 0);
-  $('#sAll').textContent = ing + done;
-  $('#sIng').textContent = ing;
-  $('#sDone').textContent = done;
+  const soon = live.filter(i=>stageOf(i)!=='upload' && daysLeft(i)>=0 && daysLeft(i)<=7).length;
+  const saving = live.filter(i=>stageOf(i)==='upload').reduce((a,i)=>a + (Number(i.savings)||0), 0);
+  const pend = pendingCount();
+
+  $('#sPending').textContent = pend;
+  $('#sIng').textContent = cnt.ing;
+  $('#sBooked').textContent = cnt.booked;
+  $('#sVisited').textContent = cnt.visited;
+  $('#sUpload').textContent = cnt.upload;
   $('#sSoon').textContent = soon;
-  const cn = $('#tabCancelN');
-  if(cn) cn.textContent = cancel ? ` (${cancel})` : '';
+
+  const tabs = {Pending:pend, Ing:cnt.ing, Booked:cnt.booked, Visited:cnt.visited, Upload:cnt.upload, Cancel:cancel};
+  Object.keys(tabs).forEach(k=>{
+    const el = $('#tab'+k+'N');
+    if(el) el.textContent = ` (${tabs[k]})`;
+  });
+
   $('#savingVal').textContent = money(saving) + '원';
-  $('#footCnt').textContent = `전체 ${ing+done}건 · 진행중 ${ing}건 · 완료 ${done}건${cancel?` · 취소 ${cancel}건`:''} · 누적 절약 ${money(saving)}원`;
+  $('#footCnt').textContent = `신청중 ${pend}건 · 진행중 ${cnt.ing} · 예약완료 ${cnt.booked} · 방문완료 ${cnt.visited} · 업로드완료 ${cnt.upload}${cancel?` · 취소 ${cancel}`:''} · 누적 절약 ${money(saving)}원`;
+
   document.querySelectorAll('.stat').forEach(b=>{
-    b.classList.toggle('on', b.dataset.filter === filter && filter !== 'all');
+    b.classList.toggle('on', b.dataset.filter === filter);
   });
   document.querySelectorAll('#seg button').forEach(b=>{
-    b.classList.toggle('on', b.dataset.tab === filter);
+    const on = b.dataset.tab === filter;
+    b.classList.toggle('on', on);
+    if(on && b.scrollIntoView) {
+      try{ b.scrollIntoView({block:'nearest', inline:'center', behavior:'smooth'}); }catch(e){}
+    }
   });
 }
 
 /* ── filtering / sorting ── */
 function visible(){
   let out = items.slice();
-  /* 취소 건은 '취소' 탭에서만 — 전체·진행중·완료·7일 내 마감에서는 뺀다 */
+  /* 취소 건은 '취소' 탭에서만 — 전체·나머지 단계·7일 내 마감에서는 뺀다 */
   if(filter === 'cancel') out = out.filter(isCancelled);
   else out = out.filter(i=>!isCancelled(i));
-  if(filter === 'ing') out = out.filter(i=>i.status!=='완료');
-  else if(filter === 'done') out = out.filter(i=>i.status==='완료');
-  else if(filter === 'soon') out = out.filter(i=>i.status!=='완료' && daysLeft(i)>=0 && daysLeft(i)<=7);
+  if(filter === 'ing' || filter === 'booked' || filter === 'visited' || filter === 'upload'){
+    out = out.filter(i=>stageOf(i) === filter);
+  }
+  else if(filter === 'soon') out = out.filter(i=>stageOf(i)!=='upload' && daysLeft(i)>=0 && daysLeft(i)<=7);
   if(query.trim()){
     const q = query.trim().toLowerCase().replace(/\s+/g,'');
     out = out.filter(i=>{
@@ -1033,17 +1191,19 @@ function visible(){
     });
   }else{
     out.sort((a,b)=>{
+      /* 업로드완료는 뒤로 모은다 */
+      const ua = stageOf(a)==='upload' ? 1 : 0, ub = stageOf(b)==='upload' ? 1 : 0;
+      if(ua !== ub) return ua - ub;
       const da = toDate(a.deadline), db = toDate(b.deadline);
       if(+da !== +db) return da - db;
       const ea = toDate(a.effective||a.deadline), eb = toDate(b.effective||b.deadline);
       if(+ea !== +eb) return ea - eb;
-      return (a.status==='완료'?1:0) - (b.status==='완료'?1:0);
+      return (stageOf(a)==='upload'?1:0) - (stageOf(b)==='upload'?1:0);
     });
   }
   return out;
 }
 
-/* ── card ── */
 /* ── 누구랑(동행자) ── */
 const COMP_PRESET = ['엄마','아빠','다나','호진'];
 function compOf(it){
@@ -1079,19 +1239,42 @@ document.querySelectorAll('#v-comp, #f-comp').forEach(box=>{
 
 function visitText(it){
   if(!it.visitDate) return '';
-  const done = it.status === '완료';
+  const st = stageOf(it);
+  const done = st === 'visited' || st === 'upload';
   const who = compText(it);
   return `${fmtMD(it.visitDate)}${it.visitTime ? ' ' + it.visitTime : ''} 방문 ${done ? '완료' : '예정'}${who ? ' · ' + who : ''}`;
 }
 
+/* ── 카드 상태 전환 버튼 ── */
+function stageActions(it){
+  const st = stageOf(it);
+  if(st === 'ing'){
+    return `<button class="abtn primary" data-visit="${it.id}">${it.visitDate ? '📅 방문일 변경' : '📅 방문일 설정'}</button>
+            <button class="abtn ghost" data-cancel="${it.id}">취소</button>`;
+  }
+  if(st === 'booked'){
+    return `<button class="abtn primary" data-advance="visited" data-id="${it.id}">방문완료로</button>
+            <button class="abtn" data-visit="${it.id}">예약 수정</button>
+            <button class="abtn ghost" data-cancel="${it.id}">취소</button>`;
+  }
+  if(st === 'visited'){
+    return `<button class="abtn primary" data-advance="upload" data-id="${it.id}">업로드완료로</button>
+            <button class="abtn" data-visit="${it.id}">방문일 변경</button>
+            <button class="abtn ghost" data-cancel="${it.id}">취소</button>`;
+  }
+  return `<button class="abtn" data-savings="${it.id}">절약액 ${it.savings ? '수정' : '입력'}</button>
+          <button class="abtn" data-visit="${it.id}">방문일 변경</button>`;
+}
+
 function card(it){
-  const cx = isCancelled(it);
+  const st = stageOf(it);
+  const cx = st === 'cancel';
   const d = daysLeft(it);
-  const isDone = it.status === '완료';
+  const isDone = st === 'upload';
   const soon = !cx && !isDone && d <= 10 && d >= 0;
   const ddayTxt = isDone ? '완료'
     : d > 0 ? `D-${d}` : d === 0 ? 'D-DAY' : `마감 ${-d}일 지남`;
-  const stCls = cx ? 'cancel' : isDone ? 'done' : it.status === '예약완료' ? 'booked' : 'ing';
+  const stCls = cx ? 'cancel' : isDone ? 'done' : st === 'visited' ? 'visited' : st === 'booked' ? 'booked' : 'ing';
   const kws = (it.keywords||[]).slice(0,3).map(k=>`<span class="kw">#${esc(k)}</span>`).join('')
     + ((it.keywords||[]).length > 3 ? `<span class="kw more">+${it.keywords.length-3}</span>` : '');
   const eff = it.effective
@@ -1099,6 +1282,11 @@ function card(it){
   const detailOpen = openDetail.has(it.id);
   const vt = visitText(it);
   const mapUrl = naverMapUrl(it);
+  const savingLine = isDone
+    ? (Number(it.savings) || Number(it.used) || 0)
+      ? `<div class="savebadge">순수 절약 <b>${money(it.savings)}원</b>${it.extra?` <span style="font-weight:600;opacity:.8">(이용 ${money(it.used)} · 추가 ${money(it.extra)})</span>`:''}</div>`
+      : `<div class="savebadge">절약액을 입력해 주세요</div>`
+    : '';
 
   return `
   <article class="card ${isDone&&!cx?'done':''}${cx?' cancelled':''}" data-id="${it.id}">
@@ -1117,7 +1305,7 @@ function card(it){
         ${cx
           ? `<span class="vtag past">${it.visitDate ? '📅 ' + vt : '취소 처리'}${it.cancelledAt ? ' · ' + fmtMD(it.cancelledAt) + ' 취소' : ''}</span>`
           : it.visitDate
-          ? `<span class="vtag${isDone?' past':''}">📅 ${vt}</span>
+          ? `<span class="vtag${st==='visited'||isDone?' past':''}">📅 ${vt}</span>
              <button class="mini green" data-visit="${it.id}">변경</button>`
           : `<button class="setv" data-visit="${it.id}"><span class="plus">＋</span> 방문일 설정</button>
              <span class="vhint">예약하면 캘린더에 표시</span>`}
@@ -1127,26 +1315,27 @@ function card(it){
         <button class="plink navi" data-navi="${it.id}">🚗 네비 연결</button>
       </div>
     </div>
-    <div class="offer">
+    ${it.offer?`<div class="offer">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 12v8H4v-8"></path><path d="M2 7h20v5H2z"></path><path d="M12 22V7"></path><path d="M12 7S9.5 3 7.5 4.5 8.7 7 12 7zM12 7s2.5-4 4.5-2.5S15.3 7 12 7z"></path></svg>
       <span>${esc(it.offer)}${it.offerSub?`<span class="sub"> · ${esc(it.offerSub)}</span>`:''}</span>
-    </div>
-    ${isDone && it.savings ? `<div class="savebadge">순수 절약 <b>${money(it.savings)}원</b>${it.extra?` <span style="font-weight:600;opacity:.8">(이용 ${money(it.used)} · 추가 ${money(it.extra)})</span>`:''}</div>` : ''}
+    </div>`:''}
+    ${savingLine}
+    ${it.reviewUrl?`<div class="kwrow"><a class="lnk" href="${esc(it.reviewUrl)}" target="_blank" rel="noopener" style="font-size:12px;font-weight:700;color:var(--green);text-decoration:underline;text-underline-offset:2px">리뷰 보기 ↗</a></div>`:''}
     <div class="kwrow">${kws}</div>
     <div class="c-foot">
-      ${cx
-        ? `<button class="cxbtn restore" data-restore="${it.id}">↩ 진행중으로 복구</button>`
-        : `<div class="stgroup" data-id="${it.id}">
-        ${['미예약','예약완료','완료'].map(s=>`<button data-set="${s}" class="${it.status===s?'on':''}">${s}</button>`).join('')}
-      </div>
-      <button class="cxbtn" data-cancel="${it.id}">취소</button>`}
+      <div class="acts">${cx ? `<button class="abtn restore" data-restore="${it.id}">↩ 복구</button>` : stageActions(it)}</div>
       <button class="more-btn ${detailOpen?'open':''}" data-more="${it.id}">
         ${detailOpen?'접기':'상세'}
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"></path></svg>
       </button>
     </div>
     <div class="detail ${detailOpen?'show':''}" id="d-${it.id}">
-      ${cx?`<div class="drow"><div class="k">취소</div><div class="v">${it.cancelledAt?fmtMD(it.cancelledAt)+' 취소 처리':'취소 처리'}${it.prevStatus?` · 이전 상태 <b>${esc(it.prevStatus)}</b>`:''}</div></div>`:''}
+      ${cx?`<div class="drow"><div class="k">취소</div><div class="v">${it.cancelledAt?fmtMD(it.cancelledAt)+' 취소 처리':'취소 처리'}${it.prevStatus?` · 이전 상태 <b>${esc(stageLabel(stageOf({status:it.prevStatus})))}</b>`:''}</div></div>`:''}
+      <div class="drow"><div class="k">단계</div><div class="v">
+        <div class="stgroup wide" data-id="${it.id}">
+          ${['ing','booked','visited','upload'].map(s=>`<button data-stage="${s}" class="${st===s?'on':''}">${stageLabel(s)}</button>`).join('')}
+        </div>
+      </div></div>
       <div class="drow"><div class="k">지역</div><div class="v">${esc(it.region)}${it.distance?` · <b>${esc(it.distance)}</b>`:''}</div></div>
       ${it.address?`<div class="drow"><div class="k">주소</div><div class="v">${esc(it.address)} · <a class="lnk" href="${mapUrl}" target="_blank" rel="noopener">지도</a> · <a class="lnk" href="${naviWebUrl(it)}" target="_blank" rel="noopener">길찾기</a></div></div>`:''}
       <div class="drow"><div class="k">예약일</div><div class="v">${vt || '미설정'}${cx?'':` · <a class="lnk" href="#" data-visit="${it.id}">${vt?'변경':'설정'}</a>`}</div></div>
@@ -1156,6 +1345,7 @@ function card(it){
       <div class="drow"><div class="k">미션</div><div class="v">${esc(it.mission||'-')}</div></div>
       <div class="drow"><div class="k">키워드</div><div class="v"><div class="kwrow">${(it.keywords||[]).map(k=>`<span class="kw">#${esc(k)}</span>`).join('')||'-'}</div></div></div>
       <div class="drow"><div class="k">메모</div><div class="v">${esc(it.note||'-')}</div></div>
+      ${isDone?`<div class="drow"><div class="k">절약</div><div class="v"><b>${money(it.savings)}원</b>${it.used?` · 이용 ${money(it.used)}원`:''}${it.extra?` · 추가 ${money(it.extra)}원`:''} · <a class="lnk" href="#" data-savings="${it.id}">수정</a></div></div>`:''}
       ${it.custom?`<div class="del" data-del="${it.id}">이 항목 삭제</div>`:''}
     </div>
   </article>`;
@@ -1164,11 +1354,13 @@ function card(it){
 function emptyBlock(){
   const msgs = {
     soon:['7일 안에 마감되는 체험단이 없어요','가장 급한 건 황금복집 D-8이에요. 이번 주 평일 저녁에 다녀오면 여유가 생겨요.'],
-    ing:['진행중인 체험단이 없어요','모두 완료했어요. 새로 선정되면 추가해 주세요.'],
-    done:['아직 완료한 체험단이 없어요','방문 후 리뷰를 등록하면 여기에 절약액과 함께 쌓여요.'],
+    ing:['진행중인 체험단이 없어요','예약이 잡히면 예약완료로, 다녀오면 방문완료로 넘어가요.'],
+    booked:['예약된 방문이 없어요','진행중 카드에서 방문일을 넣으면 여기로 옮겨져 캘린더에 표시돼요.'],
+    visited:['방문 완료한 체험단이 없어요','예약완료 카드의 방문완료로를 누르면 여기로 모여요.'],
+    upload:['아직 업로드 완료한 체험단이 없어요','방문완료 카드의 업로드완료로를 누르면 절약액과 함께 쌓여요.'],
     cancel:['취소한 체험단이 없어요','카드의 취소 버튼을 누르면 여기로 모여요. 다시 진행할 땐 복구를 누르면 돼요.']
   };
-  const [t,s] = query.trim() ? ['검색 결과가 없어요', `‘${query.trim()}’와 맞는 체험단을 찾지 못했어요. 매장명이나 키워드로 다시 검색해 보세요.`]
+  const [t,s] = query.trim() && filter !== 'pending' ? ['검색 결과가 없어요', `‘${query.trim()}’와 맞는 체험단을 찾지 못했어요. 매장명이나 키워드로 다시 검색해 보세요.`]
     : (msgs[filter] || ['표시할 체험단이 없어요','+ 추가로 새 체험단을 등록해 보세요.']);
   return `<div class="empty">
     <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg></div>
@@ -1177,15 +1369,98 @@ function emptyBlock(){
   </div>`;
 }
 
+/* ── 신청중(pending) ── */
+function fmtUpd(s){
+  const m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if(!m) return '';
+  return `${Number(m[2])}/${Number(m[3])} ${m[4]}:${m[5]}`;
+}
+function rateText(x){
+  const a = x && x.applicants;
+  if(!a) return '';
+  const m = String(a).match(/^(\d+)\s*\/\s*(\d+)$/);
+  if(!m) return esc(a);
+  const n = Number(m[1]), pick = Number(m[2]);
+  if(!pick) return `${n}명 신청`;
+  return `${n}명 신청 / ${pick}명 모집 · ${(n/pick).toFixed(1)}:1`;
+}
+function pendingItems(){
+  const q = query.trim().toLowerCase().replace(/\s+/g,'');
+  return (pendingData().items || []).filter(x=>{
+    if(pendingPlatform !== 'all' && x.platform !== pendingPlatform) return false;
+    if(!q) return true;
+    const hay = [x.name, x.platform, x.offer, x.offer_note, x.raw_label, x.status, x.memo].join(' ').toLowerCase().replace(/\s+/g,'');
+    return hay.includes(q);
+  }).sort((a,b)=> String(a.announce_date||'9999').localeCompare(String(b.announce_date||'9999')));
+}
+function pendingCard(x){
+  const today = isoOf(startOfToday());
+  const ann = x.announce_date || '';
+  const isToday = ann === today;
+  const dd = ann ? daysUntil(ann) : null;
+  const annTxt = !ann ? '발표일 미정'
+    : isToday ? '오늘 발표'
+    : dd > 0 ? `발표 ${fmtMD(ann)} · D-${dd}`
+    : `발표 ${fmtMD(ann)}`;
+  const status = x.status || (x.raw_label === '선정중' ? '선정중' : '');
+  const tags = (x.tags||[]).map(t=>`<span class="ptag">${esc(t)}</span>`).join('');
+  const offerTxt = x.offer || x.offer_note || '';
+  return `
+  <article class="pcard${isToday?' today':''}">
+    <div class="c-top">
+      <span class="pchip p-${esc(x.platform)}">${esc(x.platform)}</span>
+      <span class="ann${isToday?' today':''}">${isToday?'📣 ':''}${esc(annTxt)}</span>
+    </div>
+    <h3>${esc(x.name)}</h3>
+    ${offerTxt?`<p class="poffer">${esc(offerTxt)}</p>`:''}
+    <div class="pmeta">
+      ${x.apply_until?`<span class="pdl">신청마감 ${fmtMD(x.apply_until)}</span>`:''}
+      ${x.applicants?`<span>${rateText(x)}</span>`:''}
+      ${status?`<span class="pstat">${esc(status)}</span>`:''}
+    </div>
+    ${tags?`<div class="ptags">${tags}</div>`:''}
+    ${x.memo?`<p class="pmemo">⚠️ ${esc(x.memo)}</p>`:''}
+    <div class="pbot">
+      ${x.site?`<a class="plink2" href="${esc(x.site)}" target="_blank" rel="noopener">${esc(x.platform)}에서 보기 ↗</a>`:''}
+      ${x.campaign_id?`<span class="pid">캠페인 ${esc(x.campaign_id)}</span>`:''}
+    </div>
+  </article>`;
+}
+function pendingPanel(){
+  const P = pendingData();
+  const total = pendingCount();
+  const counts = P.counts || {};
+  const plats = ['레뷰','리뷰노트','디너의여왕','포블로그','강남맛집'];
+  const chips = [`<button class="pfchip${pendingPlatform==='all'?' on':''}" data-pf="all">전체 <b>${total}</b></button>`]
+    .concat(plats.filter(p=>counts[p] != null).map(p=>
+      `<button class="pfchip${pendingPlatform===p?' on':''}" data-pf="${p}"><span class="pdot p-${p}"></span>${p} <b>${counts[p]}</b></button>`
+    )).join('');
+  const list = pendingItems();
+  const upd = fmtUpd(P.updatedAt);
+  return `
+  <div class="phead">
+    <h2>신청중 <span>${total}</span></h2>
+    ${upd?`<span class="pupd">${upd} 기준</span>`:''}
+  </div>
+  <p class="pnote">아직 결과 발표가 나오지 않은 캠페인이에요. 발표가 나오면 선정 결과를 확인해 아래 목록으로 옮겨 주세요.</p>
+  <div class="pfilter">${chips}</div>
+  <div class="plist">${list.length ? list.map(pendingCard).join('') : `<div class="empty slim">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg></div>
+      <h4>조건에 맞는 신청중 캠페인이 없어요</h4><p>플랫폼 칩을 눌러 다른 플랫폼을 보거나 검색을 지워 보세요.</p>
+    </div>`}</div>`;
+}
+
 /* ── calendar ── */
-function eventsFor(iso){  const out = [];
+function eventsFor(iso){
+  const out = [];
   items.forEach(it=>{
-    if(isCancelled(it)) return;
+    const st = stageOf(it);
+    if(st === 'cancel') return;
     if(it.visitDate === iso){
-      out.push({type: it.status==='완료' ? 'visited' : 'visit', it});
+      out.push({type: (st === 'visited' || st === 'upload') ? 'visited' : 'visit', it});
     }
     const dl = it.effective || it.deadline;
-    if(it.status !== '완료' && dl === iso) out.push({type:'deadline', it});
+    if((st === 'ing' || st === 'booked') && dl === iso) out.push({type:'deadline', it});
   });
   const rank = x => x.type === 'visit' ? 0 : x.type === 'visited' ? 1 : 2;
   out.sort((a,b)=>{
@@ -1259,13 +1534,20 @@ function renderDay(){
 function render(){
   renderStats();
   const isCal = view === 'calendar';
+  const isPend = !isCal && filter === 'pending';
   $('#tabsRow').hidden = isCal;
+  $('#toolRow').hidden = isCal;
   $('#calBar').hidden = !isCal;
-  $('#list').hidden = isCal;
+  $('#list').hidden = isCal || isPend;
+  $('#pendWrap').hidden = !isPend;
   $('#calWrap').hidden = !isCal;
+  const sortBox = $('#sortBox');
+  if(sortBox) sortBox.hidden = isPend;
   if(isCal){
     renderCalendar();
     renderDay();
+  }else if(isPend){
+    $('#pendWrap').innerHTML = pendingPanel();
   }else{
     const list = visible();
     $('#list').innerHTML = list.length ? list.map(card).join('') : emptyBlock();
@@ -1282,48 +1564,65 @@ function setView(v){
   if(view === 'calendar') window.scrollTo({top: 0, behavior:'smooth'});
 }
 
-/* ── 취소 / 복구 ── */
+/* ── 단계 바꾸기 / 취소 / 복구 ── */
+function commit(it, msg){
+  save(); enqueueSave(it); syncNow(); render();
+  if(msg) toast(msg);
+}
 function cancelItem(id){
   const it = items.find(i=>i.id===id);
   if(!it || isCancelled(it)) return;
   it.prevStatus = it.status || '미예약';
   it.status = '취소';
   it.cancelledAt = isoOf(startOfToday());
-  save(); enqueueSave(it); syncNow(); render();
-  toast(`${it.name} · 취소 탭으로 옮겼어요`);
+  commit(it, `${it.name} · 취소 탭으로 옮겼어요`);
 }
 function restoreItem(id){
   const it = items.find(i=>i.id===id);
   if(!it || !isCancelled(it)) return;
   const prev = it.prevStatus;
-  const back = (prev && prev !== '취소' && prev !== 'cancelled') ? prev : (it.visitDate ? '예약완료' : '미예약');
+  const back = (prev && prev !== '취소' && prev !== 'cancelled') ? prev : (it.visitDate ? '예약완료' : '진행중');
   it.status = back;
   delete it.prevStatus; delete it.cancelledAt;
-  save(); enqueueSave(it); syncNow(); render();
-  toast(`${it.name} · ${back}(으)로 되돌렸어요`);
+  commit(it, `${it.name} · ${stageLabel(stageOf(it))}(으)로 되돌렸어요`);
+}
+function setStage(id, st){
+  const it = items.find(i=>i.id===id);
+  if(!it) return;
+  if(st === 'cancel'){ cancelItem(id); return; }
+  if(st === 'upload'){ openSavingsSheet(id, `${it.name} · 리뷰를 올렸다면 절약액을 정리해 주세요. 저장하면 업로드완료로 바뀌어요.`); return; }
+  it.status = STATUS_OF_STAGE[st];
+  delete it.prevStatus; delete it.cancelledAt;
+  if(st === 'booked' && !it.visitDate){
+    commit(it);
+    openVisitSheet(it.id, '예약완료로 바꿨어요. 방문 날짜와 시간을 넣어 주세요.');
+    return;
+  }
+  commit(it, `${it.name} · ${stageLabel(st)}(으)로 바꿨어요`);
+}
+function advanceStage(id, st){
+  const it = items.find(i=>i.id===id);
+  if(!it) return;
+  if(st === 'upload'){ setStage(id, 'upload'); return; }
+  if(st === 'visited'){
+    it.status = '방문완료';
+    delete it.prevStatus;
+    commit(it, `${it.name} · 방문완료로 옮겼어요`);
+  }
 }
 
 /* ── events (카드 공통) ── */
 function onCardClick(e){
-  const st = e.target.closest('.stgroup button');
-  if(st){
-    const id = st.closest('.stgroup').dataset.id;
-    const it = items.find(i=>i.id===id);
-    if(it){
-      const prev = it.status;
-      it.status = st.dataset.set;
-      save();
-      enqueueSave(it); syncNow();
-      if(it.status === '예약완료' && !it.visitDate && prev !== it.status){
-        render();
-        openVisitSheet(it.id, '예약완료로 바꿨어요. 방문 날짜와 시간을 넣어 주세요.');
-        return;
-      }
-      render();
-      toast(`${it.name} · ${it.status}(으)로 바꿨어요`);
-    }
+  const adv = e.target.closest('[data-advance]');
+  if(adv){ advanceStage(adv.dataset.id, adv.dataset.advance); return; }
+  const stb = e.target.closest('[data-stage]');
+  if(stb){
+    const box = stb.closest('.stgroup');
+    setStage(box.dataset.id, stb.dataset.stage);
     return;
   }
+  const sav = e.target.closest('[data-savings]');
+  if(sav){ e.preventDefault(); openSavingsSheet(sav.dataset.savings); return; }
   const more = e.target.closest('.more-btn');
   if(more){
     const id = more.dataset.more;
@@ -1362,6 +1661,12 @@ function onCardClick(e){
 }
 
 $('.app').addEventListener('click', e=>{
+  const pf = e.target.closest('[data-pf]');
+  if(pf){
+    pendingPlatform = pf.dataset.pf;
+    render();
+    return;
+  }
   const day = e.target.closest('[data-day]');
   if(day){
     calSel = day.dataset.day;
@@ -1387,7 +1692,8 @@ $('#stats').addEventListener('click', e=>{
 });
 $('#seg').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
-  filter = b.dataset.tab; render();
+  filter = b.dataset.tab;
+  render();
 });
 $('#q').addEventListener('input', e=>{ query = e.target.value; render(); });
 $('#sort').addEventListener('change', e=>{ sortMode = e.target.value; render(); });
@@ -1424,7 +1730,7 @@ let visitTargetId = null;
 function openVisitSheet(id, hint){
   const it = items.find(i=>i.id===id); if(!it) return;
   visitTargetId = id;
-  $('#vHint').textContent = hint || `${it.name} · ${it.status}`;
+  $('#vHint').textContent = hint || `${it.name} · ${stageLabel(stageOf(it))}`;
   $('#v-date').value = it.visitDate || '';
   $('#v-time').value = it.visitTime || '';
   renderCompChips($('#v-comp'), $('#v-comp-custom'), compOf(it));
@@ -1439,10 +1745,9 @@ function closeVisitSheet(){
 vscrim.addEventListener('click', e=>{ if(e.target === vscrim) closeVisitSheet(); });
 $('#vClear').addEventListener('click', ()=>{
   const it = items.find(i=>i.id===visitTargetId); if(!it) return;
-  it.visitDate = ''; it.visitTime = '';
   delete it.visitDate; delete it.visitTime;
   delete it.companion;
-  if(it.status === '예약완료') it.status = '미예약';
+  if(stageOf(it) === 'booked') it.status = '진행중';
   save(); enqueueSave(it); syncNow(); closeVisitSheet(); render();
   toast('방문 예약 일시를 지웠어요');
 });
@@ -1463,7 +1768,8 @@ $('#vSave').addEventListener('click', ()=>{
   it.visitTime = t || '';
   const who = readComp($('#v-comp'), $('#v-comp-custom'));
   if(who.length) it.companion = who; else delete it.companion;
-  if(!isCancelled(it) && it.status !== '완료') it.status = '예약완료';
+  /* 진행중 → 예약완료. 방문완료·업로드완료는 그대로 둔다. */
+  if(stageOf(it) === 'ing') it.status = '예약완료';
   save(); enqueueSave(it); syncNow(); closeVisitSheet();
   if(view === 'calendar'){
     const dd = toDate(d);
@@ -1471,6 +1777,47 @@ $('#vSave').addEventListener('click', ()=>{
   }
   render();
   toast(`${it.name} · ${fmtMD(d)}${t?' '+t:''} 방문 예약 저장${who.length?' · '+who.join('·'):''}`);
+});
+
+/* ── 절약액(업로드 완료) 시트 ── */
+const sscrim = $('#sscrim');
+let savingsTargetId = null;
+function calcSavings(){
+  const used = Number($('#s-used').value || 0);
+  const extra = Number($('#s-extra').value || 0);
+  const v = Math.max(0, used - extra);
+  $('#sPreview').innerHTML = `순수 절약 <b>${money(v)}원</b>`;
+  return {used, extra, v};
+}
+function openSavingsSheet(id, hint){
+  const it = items.find(i=>i.id===id); if(!it) return;
+  savingsTargetId = id;
+  $('#sHint').textContent = hint || `${it.name} · 리뷰를 올렸다면 절약액을 정리해 주세요.`;
+  $('#s-used').value = it.used || (it.savings ? Number(it.savings) + Number(it.extra || 0) : '');
+  $('#s-extra').value = it.extra || '';
+  $('#s-link').value = it.reviewUrl || '';
+  calcSavings();
+  sscrim.classList.add('show');
+}
+function closeSavingsSheet(){
+  sscrim.classList.remove('show'); savingsTargetId = null;
+  if(pendingRender){ pendingRender = false; render(); }
+}
+sscrim.addEventListener('click', e=>{ if(e.target === sscrim) closeSavingsSheet(); });
+$('#sClose').addEventListener('click', closeSavingsSheet);
+['s-used','s-extra'].forEach(id=>$('#'+id).addEventListener('input', calcSavings));
+$('#sSave').addEventListener('click', ()=>{
+  const it = items.find(i=>i.id===savingsTargetId); if(!it) return;
+  const {used, extra, v} = calcSavings();
+  if(used) it.used = used; else delete it.used;
+  if(extra) it.extra = extra; else delete it.extra;
+  it.savings = v;
+  const link = $('#s-link').value.trim();
+  if(link) it.reviewUrl = link; else delete it.reviewUrl;
+  it.status = '완료';
+  delete it.prevStatus; delete it.cancelledAt;
+  save(); enqueueSave(it); syncNow(); closeSavingsSheet(); render();
+  toast(`${it.name} · 업로드완료 · 순수 절약 ${money(v)}원`);
 });
 
 /* ── 추가 시트 ── */
@@ -1509,7 +1856,7 @@ $('#closeAdd').addEventListener('click', closeSheet);
 scrim.addEventListener('click', e=>{ if(e.target === scrim) closeSheet(); });
 ['f-name','f-region','f-addr'].forEach(id=>$('#'+id).addEventListener('input', updateMapPrev));
 document.addEventListener('keydown', e=>{
-  if(e.key === 'Escape'){ closeSheet(); closeVisitSheet(); }
+  if(e.key === 'Escape'){ closeSheet(); closeVisitSheet(); closeSavingsSheet(); }
 });
 
 $('#saveAdd').addEventListener('click', ()=>{
@@ -1521,11 +1868,12 @@ $('#saveAdd').addEventListener('click', ()=>{
   const vd = $('#f-vdate').value, vt = $('#f-vtime').value;
   const item = {
     id:'u'+Date.now(), custom:true, name, platform:$('#f-platform').value,
-    deadline, status: vd ? '예약완료' : '미예약',
+    deadline, status: vd ? '예약완료' : '진행중',
     region:$('#f-region').value.trim() || '지역 미입력',
     distance:'',
     address:$('#f-addr').value.trim(),
-    offer:$('#f-offer').value.trim() || '제공 내역 미입력', offerSub:'',
+    offer:$('#f-offer').value.trim() || '',
+    offerSub:'',
     visit:$('#f-visit').value.trim() || '-',
     reserve:$('#f-reserve').value.trim() || '-',
     mission:$('#f-mission').value.trim() || '-',
