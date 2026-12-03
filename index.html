@@ -1131,15 +1131,24 @@ function adoptRemote(remote){
   render();
 }
 
-/* 신청중 목록(meta_pending 행)을 화면에 반영 */
+/** 신청중 목록(meta_pending 행)을 화면에 반영
+    — 하루 한 번 도는 자동 점검이 취소 표시를 빼고 다시 올려도, 내가 찍어 둔 취소 표시는 살린다 */
 function adoptPending(row){
   const d = row && row.data;
   if(!d || !Array.isArray(d.items) || !d.items.length) return;
+  const marks = new Map();
+  (pendingData().items || []).forEach(it=>{ if(it.cancelled) marks.set(pendingKey(it), it.cancelledAt || ''); });
+  const items = d.items.map(it=>{
+    if(!('cancelled' in it) && marks.has(pendingKey(it))){
+      return Object.assign({}, it, {cancelled: true, cancelledAt: marks.get(pendingKey(it))});
+    }
+    return it;
+  });
   const next = {
     updatedAt: d.updatedAt || '',
-    total: Number(d.total) || d.items.length,
+    total: Number(d.total) || items.length,
     counts: d.counts || {},
-    items: d.items
+    items
   };
   if(canon(next) === canon(pending)) return;
   pending = next;
@@ -1152,10 +1161,19 @@ function adoptPending(row){
 function adoptCandidates(row){
   const d = row && row.data;
   if(!d || !Array.isArray(d.items) || !d.items.length) return;
+  const marks = new Map(candItems().map(x=>[x.id, {selected: !!x.selected, excluded: !!x.excluded}]));
+  const items = d.items.map(it=>{
+    const m = marks.get(it.id);
+    if(!m) return it;
+    const patch = {};
+    if(!('selected' in it)) patch.selected = m.selected;
+    if(!('excluded' in it)) patch.excluded = m.excluded;
+    return Object.keys(patch).length ? Object.assign({}, it, patch) : it;
+  });
   const next = {
     updatedAt: d.updatedAt || '',
-    total: Number(d.total) || d.items.length,
-    items: d.items
+    total: Number(d.total) || items.length,
+    items
   };
   if(canon(next) === canon(candidates)) return;
   candidates = next;
@@ -1272,7 +1290,7 @@ function renderStats(){
   });
 
   $('#savingVal').textContent = money(saving) + '원';
-  $('#footCnt').textContent = `신청중 ${pend}건 · 진행중 ${cnt.ing} · 예약완료 ${cnt.booked} · 방문완료 ${cnt.visited} · 업로드완료 ${cnt.upload}${cancel?` · 취소 ${cancel}`:''} · 누적 절약 ${money(saving)}원`;
+  $('#footCnt').textContent = `신청 현황 ${pend}건 · 진행중 ${cnt.ing} · 예약완료 ${cnt.booked} · 방문완료 ${cnt.visited} · 업로드완료 ${cnt.upload}${cancel?` · 취소 ${cancel}`:''} · 누적 절약 ${money(saving)}원`;
 
   document.querySelectorAll('.stat').forEach(b=>{
     b.classList.toggle('on', b.dataset.filter === filter);
@@ -1676,7 +1694,7 @@ async function setPendingCancel(key, on){
   const x = findPending(key);
   if(!x) return;
   if(on){ x.cancelled = true; x.cancelledAt = isoOf(startOfToday()); }
-  else { delete x.cancelled; delete x.cancelledAt; }
+  else { x.cancelled = false; delete x.cancelledAt; }
   pending.editedAt = new Date().toISOString();
   save(); metaHoldUntil = Date.now() + 6000; render();
   const rows = pendingData().items || [];
