@@ -350,6 +350,21 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .pfchip b{font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink-2)}
 .pfchip.on{background:var(--green);border-color:var(--green);color:#fff}
 .pfchip.on b{color:#fff}
+/* 신청 후보 정렬 바 */
+.csort{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:9px 0 0}
+.csort .lb{flex:none;font-size:11px;font-weight:800;color:#A9A79B;letter-spacing:-.02em;margin-right:1px}
+.sfchip{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#6F6C61;
+  background:transparent;border:1px solid #E4E0D3;border-radius:8px;padding:5px 9px;letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;transition:background .15s,border-color .15s,color .15s}
+.sfchip.on{background:#F1F6EF;border-color:#B9D2C0;color:#2A6249;font-weight:800}
+.sfchip:active{background:#EFEDE3}
+.cshint{margin:6px 2px 0;font-size:11px;font-weight:600;color:#A9A79B;letter-spacing:-.03em;line-height:1.5}
+/* 후보 카드 집/회사 거리 배지 */
+.cdist{margin:7px 0 0;display:flex;flex-wrap:wrap;gap:5px}
+.dchip{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;padding:4px 9px;
+  border-radius:999px;background:#EEF3F8;color:#3F627D;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.25}
+.dchip.co{background:var(--green-soft);color:var(--green)}
 .pdot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.6}
 .pdot.p-레뷰{background:#2A6249}.pdot.p-리뷰노트{background:#7B6A3F}.pdot.p-디너의여왕{background:#7A4E80}
 .pdot.p-포블로그{background:#3F627D}.pdot.p-강남맛집{background:#BE5230}
@@ -893,6 +908,7 @@ let candidates = JSON.parse(JSON.stringify(DEFAULT_CANDIDATES));
 let pendingPlatform = 'all';
 let pendingShow = 'active';   /* active | cancel — 신청 현황 안에서 취소 표시만 보기 */
 let candRegion = 'all';       /* all | 대전·세종 | 당진 | 서울 | __out */
+let candSort = 'deadline';    /* deadline(기본) | amount | ratio — 신청 후보 전용 정렬 */
 let metaHoldUntil = 0;        /* 방금 내가 저장한 meta 행을 서버의 옛 값으로 덮지 않는다 */
 let filter = 'all';
 let query = '';
@@ -1287,14 +1303,21 @@ function adoptPending(row){
 function adoptCandidates(row){
   const d = row && row.data;
   if(!d || !Array.isArray(d.items) || !d.items.length) return;
-  const marks = new Map(candItems().map(x=>[x.id, {selected: !!x.selected, excluded: !!x.excluded, menuType: x.menuType || ''}]));
+  /* 서버 목록이 와도 내가 찍어 둔 표시와 거리·좌표·주소는 잃지 않는다 */
+  const CAND_KEEP = ['distance','companyDriveMin','lat','lng','address'];
+  const marks = new Map(candItems().map(x=>[x.id, x]));
   const items = d.items.map(it=>{
     const m = marks.get(it.id);
     if(!m) return it;
     const patch = {};
-    if(!('selected' in it)) patch.selected = m.selected;
-    if(!('excluded' in it)) patch.excluded = m.excluded;
+    if(!('selected' in it)) patch.selected = !!m.selected;
+    if(!('excluded' in it)) patch.excluded = !!m.excluded;
     if(!('menuType' in it) && m.menuType) patch.menuType = m.menuType;
+    CAND_KEEP.forEach(f=>{
+      const incomingEmpty = it[f] === undefined || it[f] === null || it[f] === '';
+      const localHas = m[f] !== undefined && m[f] !== null && m[f] !== '';
+      if(incomingEmpty && localHas) patch[f] = m[f];
+    });
     return Object.keys(patch).length ? Object.assign({}, it, patch) : it;
   });
   const next = {
@@ -1384,6 +1407,65 @@ function pendingCounts(){
 function candItems(){ return (candidates && Array.isArray(candidates.items)) ? candidates.items : []; }
 function candActive(){ return candItems().filter(x=>!x.excluded); }
 function candSelCount(){ return candItems().filter(x=>x.selected && !x.excluded).length; }
+
+/* ── 신청 후보 정렬용 값 ─────────────────────────────
+   금액: offer 문자열에서 원 단위 금액을 뽑는다. 여러 개면 가장 큰 값.
+    (61만 원→610,000 · 4.8만 원→48,000 · 4만4천 원→44,000 · 5~6만→60,000 · 186,000원→186,000)
+   경쟁률: applicants(신청/모집) 또는 N:1 표기에서 배수를 뽑는다. 정보가 없으면 맨 뒤. */
+function offerAmount(x){
+  const raw = String((x && (x.offer || x.price)) || '');
+  if(!raw) return 0;
+  let best = 0;
+  let m;
+  /* 앞에 숫자가 붙은 경우는 다른 숫자의 꼬리이므로 건너뛴다 (예: '택1 49,000원') */
+  const man = /(^|[^\d,.])(\d+(?:\.\d+)?)\s*만(?:\s*(\d+)\s*천)?\s*원?/g;
+  while((m = man.exec(raw))){
+    const v = Math.round(parseFloat(m[2]) * 10000) + (m[3] ? Number(m[3]) * 1000 : 0);
+    if(v > best) best = v;
+  }
+  const won = /(^|[^\d,.])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*원/g;
+  while((m = won.exec(raw))){
+    const v = Math.round(parseFloat(m[2].replace(/,/g, '')));
+    if(v > best) best = v;
+  }
+  return best;
+}
+function offerRatio(x){
+  const raw = x && (x.competition != null ? x.competition : (x.ratio != null ? x.ratio : x.applicants));
+  if(raw == null || raw === '') return Infinity;
+  if(typeof raw === 'number') return raw > 0 ? raw : (raw === 0 ? 0 : Infinity);
+  const s = String(raw).replace(/\s+/g, '');
+  let m = s.match(/(\d+)\/(\d+)/);            /* 5/4 · 0.1:1 (1/15) */
+  if(m){
+    const n = Number(m[1]), pick = Number(m[2]);
+    return pick > 0 ? n / pick : Infinity;
+  }
+  m = s.match(/(\d+(?:\.\d+)?):\d+/);          /* 3.3:1 */
+  if(m) return parseFloat(m[1]);
+  m = s.match(/신청(\d+)명[\s\S]*?모집(\d+)명/); /* 신청 5명 · 모집 4명 */
+  if(m){ const pick = Number(m[2]); return pick > 0 ? Number(m[1]) / pick : Infinity; }
+  return Infinity;
+}
+/* 마감일 오름차순(없으면 뒤) → 같은 날은 신청 희망 먼저 → 이름순 */
+function candByDeadline(a, b){
+  const ad = String(a.apply_until || '9999-99-99');
+  const bd = String(b.apply_until || '9999-99-99');
+  if(ad !== bd) return ad.localeCompare(bd);
+  if(!!a.selected !== !!b.selected) return a.selected ? -1 : 1;
+  return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+}
+function candCompare(a, b){
+  if(candSort === 'amount'){
+    const d = offerAmount(b) - offerAmount(a);   /* 금액 높은순, 금액 미상은 뒤 */
+    return d || candByDeadline(a, b);
+  }
+  if(candSort === 'ratio'){
+    const ra = offerRatio(a), rb = offerRatio(b);
+    if(ra !== rb) return ra - rb;                /* 경쟁률 낮은순, 정보 없음은 뒤 */
+    return candByDeadline(a, b);
+  }
+  return candByDeadline(a, b);
+}
 function regCls(r){ return r === '대전·세종' ? 'r1' : r === '당진' ? 'r2' : r === '서울' ? 'r3' : ''; }
 
 function renderStats(){
@@ -1528,6 +1610,12 @@ function distHome(it){
 function distCompany(it){
   const m = Number(it.companyDriveMin);
   return m > 0 ? `🏢 회사에서 ${m}분` : '';
+}
+/* 후보 카드는 distance 를 항상 집 기준으로 읽어 '집 차 22분' 배지로 보여 준다 */
+function candDistHome(x){
+  const d = String((x && x.distance) || '').trim();
+  if(!d) return '';
+  return /^집/.test(d) ? d : `집 ${d}`;
 }
 
 /* ── 카드 상태 전환 버튼 ── */
@@ -1763,10 +1851,13 @@ function candCard(x){
     <h3>${esc(x.name)}</h3>
     ${x.menuType?`<div class="mtrow"><span class="mtchip">🍽️ ${esc(x.menuType)}</span></div>`:''}
     ${x.offer?`<p class="poffer">${esc(x.offer)}</p>`:''}
+    ${(candDistHome(x)||distCompany(x))?`<div class="cdist">
+      ${candDistHome(x)?`<span class="dchip">${esc(candDistHome(x))}</span>`:''}
+      ${distCompany(x)?`<span class="dchip co" title="${esc(COMPANY_FROM)} 출발 자동차 기준">${esc(distCompany(x))}</span>`:''}
+    </div>`:''}
     <div class="pmeta">
       ${x.applicants?`<span>${rateText(x)}</span>`:''}
       ${x.announce_date?`<span class="pstat">발표 ${fmtMD(x.announce_date)}</span>`:''}
-      ${x.distance?`<span>${esc(x.distance)}</span>`:''}
     </div>
     ${x.visit?`<div class="cvisit">🕘 ${esc(x.visit)}</div>`:''}
     ${x.note?`<p class="pmemo">${esc(x.note)}</p>`:''}
@@ -1802,10 +1893,11 @@ function candidatePanel(){
     }
     if(!q) return true;
     return [x.name,x.platform,x.region,x.offer,x.note,x.visit,x.menuType].join(' ').toLowerCase().replace(/\s+/g,'').includes(q);
-  }).sort((a,b)=>{
-    if(!!a.selected !== !!b.selected) return a.selected ? -1 : 1;
-    return String(a.apply_until||'9999-99-99').localeCompare(String(b.apply_until||'9999-99-99'));
-  });
+  }).sort(candCompare);
+  const sortOpts = [['deadline','마감일순'],['amount','금액 높은순'],['ratio','경쟁률 낮은순']];
+  const sortBar = `<div class="csort" role="group" aria-label="신청 후보 정렬"><span class="lb">정렬</span>${sortOpts.map(([k,l])=>`<button class="sfchip${candSort===k?' on':''}" type="button" data-cs="${k}" aria-pressed="${candSort===k?'true':'false'}">${l}</button>`).join('')}</div>`;
+  const sortHint = candSort === 'amount' ? '제공 금액이 큰 후보부터예요. 금액 표기가 없는 후보는 맨 뒤로 보냈어요.'
+    : candSort === 'ratio' ? '경쟁률(신청÷모집)이 낮아 당첨 확률이 높은 후보부터예요. 경쟁률 정보가 없는 후보는 맨 뒤로 보냈어요.' : '';
   const upd = fmtUpd(candidates.updatedAt);
   return `
   <div class="phead">
@@ -1814,6 +1906,8 @@ function candidatePanel(){
   </div>
   <p class="pnote">아직 신청하지 않은 후보예요. <b>신청 희망</b>을 눌러 두면 마감 순서대로 신청을 도와드려요. (실제 신청은 피클에게 말씀해 주세요!) 맞지 않는 곳은 <b>취소</b>로 후보에서 빼 두세요.</p>
   <div class="pfilter">${chips}</div>
+  ${sortBar}
+  ${sortHint?`<p class="cshint">${sortHint}</p>`:''}
   <div class="plist">${view.length ? view.map(candCard).join('') : `<div class="empty slim">
       <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg></div>
       <h4>${candRegion==='__out' ? '뺀 후보가 없어요' : '조건에 맞는 후보가 없어요'}</h4><p>지역 칩을 눌러 다른 지역을 보거나 검색을 지워 보세요.</p>
@@ -2082,6 +2176,8 @@ $('.app').addEventListener('click', e=>{
   if(pxr){ setPendingCancel(pxr.dataset.pxrst, false); return; }
   const cr = e.target.closest('[data-cr]');
   if(cr){ candRegion = cr.dataset.cr; render(); return; }
+  const cst = e.target.closest('[data-cs]');
+  if(cst){ candSort = cst.dataset.cs; render(); return; }
   const cs = e.target.closest('[data-candsel]');
   if(cs){
     const x = candItems().find(i=>i.id === cs.dataset.candsel);
@@ -2347,7 +2443,7 @@ $('#saveAdd').addEventListener('click', ()=>{
   if(who.length) item.companion = who;
   items.push(item);
   save(); enqueueSave(item); syncNow(); closeSheet();
-  filter='all'; $('#q').value=''; query=''; sortMode='deadline'; $('#sort').value='deadline';
+  filter='all'; $('#q').value=''; query=''; sortMode='deadline'; $('#sort').value='deadline'; candSort='deadline';
   if(view === 'calendar' && vd){
     const dd = toDate(vd); calY = dd.getFullYear(); calM = dd.getMonth(); calSel = vd;
   }
