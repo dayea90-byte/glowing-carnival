@@ -351,9 +351,11 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .pfchip.on{background:var(--green);border-color:var(--green);color:#fff}
 .pfchip.on b{color:#fff}
 /* 신청 후보 전체 / 🆕 NEW 전환 탭 */
-.cnewseg{display:inline-flex;gap:2px;margin:11px 0 0;background:#EFEDE3;border-radius:100px;padding:3px;max-width:100%}
+.cnewseg{display:inline-flex;gap:2px;margin:11px 0 0;background:#EFEDE3;border-radius:100px;padding:3px;max-width:100%;
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cnewseg::-webkit-scrollbar{display:none}
 .cnewseg button{flex:none;display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#6F6C61;
-  font-size:12.5px;font-weight:800;letter-spacing:-.03em;padding:7px 13px;border-radius:100px;white-space:nowrap;
+  font-size:12px;font-weight:800;letter-spacing:-.03em;padding:7px 11px;border-radius:100px;white-space:nowrap;
   transition:background .15s,color .15s,box-shadow .15s}
 .cnewseg button b{font-weight:800;font-variant-numeric:tabular-nums;color:#6F6C61}
 .cnewseg button.on{background:#fff;color:#275B43;box-shadow:0 1px 4px rgba(40,38,28,.10)}
@@ -377,6 +379,7 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
   border-radius:999px;background:#EEF3F8;color:#3F627D;letter-spacing:-.02em;
   font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.25}
 .dchip.co{background:var(--green-soft);color:var(--green)}
+.dchip.dana{background:#FBF2E4;color:#7A5A2E}
 .pdot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.6}
 .pdot.p-레뷰{background:#2A6249}.pdot.p-리뷰노트{background:#7B6A3F}.pdot.p-디너의여왕{background:#7A4E80}
 .pdot.p-포블로그{background:#3F627D}.pdot.p-강남맛집{background:#BE5230}
@@ -926,7 +929,9 @@ let pendingPlatform = 'all';
 let pendingShow = 'active';   /* active | cancel — 신청 현황 안에서 취소 표시만 보기 */
 let candRegion = 'all';       /* all | 대전·세종 | 당진 | 서울 | __out */
 let candSort = 'deadline';    /* deadline(기본) | amount | ratio — 신청 후보 전용 정렬 */
-let candNewOnly = false;      /* true면 오늘·어제 새로 추가된 후보(candIsNew)만 모아 본다 */
+let candView = 'all';         /* all | new | home | dana — 신청 후보 모아보기 탭 */
+const CAND_HOME_MIN = 12;     /* 집(노은동)에서 차로 이 분 이내면 '지족·노은·반석' 탭에 포함 */
+const DANA_HOME = { lat: 36.342675, lng: 127.393540, km: 3.5, label: '다나네(둔산)' };  /* e편한세상둔산 */
 let metaHoldUntil = 0;        /* 방금 내가 저장한 meta 행을 서버의 옛 값으로 덮지 않는다 */
 let filter = 'all';
 let query = '';
@@ -1437,6 +1442,53 @@ function candIsNew(x){
   return ago >= -1 && ago <= 1;
 }
 
+/* ── 집·다나네 기준 모아보기 ─────────────────────────
+   지족·노은·반석: 매장명·주소·노트에 그 동네 이름이 있거나, 집에서 차로 CAND_HOME_MIN분 이하.
+   다나네(둔산): 저장된 lat·lng로 직선거리를 재 3.5km 이내. 좌표가 없으면 주소·이름으로 판단. */
+function candHomeMin(x){
+  const raw = String((x && x.distance) || '');
+  const h = raw.match(/(\d+)\s*시간/), m = raw.match(/(\d+)\s*분/);
+  if(!h && !m) return null;
+  return (h ? Number(h[1]) * 60 : 0) + (m ? Number(m[1]) : 0);
+}
+function candNearHome(x){
+  if(!x) return false;
+  if(/지족|노은|반석/.test([x.name, x.address, x.note].join(' '))) return true;
+  const mn = candHomeMin(x);
+  return mn !== null && mn <= CAND_HOME_MIN;
+}
+function kmBetween(a1, o1, a2, o2){
+  const R = 6371, r = Math.PI / 180;
+  const dp = (a2 - a1) * r, dl = (o2 - o1) * r;
+  const h = Math.pow(Math.sin(dp / 2), 2) + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.pow(Math.sin(dl / 2), 2);
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function candDanaKm(x){
+  if(!x) return null;
+  const la = Number(x.lat), ln = Number(x.lng);
+  if(!isFinite(la) || !isFinite(ln) || !la || !ln) return null;
+  return kmBetween(DANA_HOME.lat, DANA_HOME.lng, la, ln);
+}
+function candNearDana(x){
+  if(!x) return false;
+  const km = candDanaKm(x);
+  if(km !== null) return km <= DANA_HOME.km;
+  return /둔산|탄방|갈마|월평|괴정|용문/.test([x.address, x.name, x.note].join(' '));
+}
+function candViewMatch(x, v){
+  if(v === 'new') return candIsNew(x);
+  if(v === 'home') return candNearHome(x);
+  if(v === 'dana') return candNearDana(x);
+  return true;
+}
+/* 카드에 붙는 다나네 거리 배지 (다나네 탭에서만) */
+function candDanaChip(x){
+  if(candView !== 'dana') return '';
+  const km = candDanaKm(x);
+  if(km !== null) return `<span class="dchip dana" title="${esc(DANA_HOME.label)} 기준 직선거리">🏡 다나네 ${km < 10 ? km.toFixed(1) : Math.round(km)}km</span>`;
+  return candNearDana(x) ? `<span class="dchip dana" title="좌표 없이 주소로 판단">🏡 둔산권(주소)</span>` : '';
+}
+
 /* ── 신청 후보 정렬용 값 ─────────────────────────────
    금액: offer 문자열에서 원 단위 금액을 뽑는다. 여러 개면 가장 큰 값.
     (61만 원→610,000 · 4.8만 원→48,000 · 4만4천 원→44,000 · 5~6만→60,000 · 186,000원→186,000)
@@ -1484,6 +1536,14 @@ function candByDeadline(a, b){
   return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
 }
 function candCompare(a, b){
+  if(candSort === 'near'){
+    const av = candView === 'dana' ? candDanaKm(a) : candHomeMin(a);
+    const bv = candView === 'dana' ? candDanaKm(b) : candHomeMin(b);
+    const x = av === null || av === undefined ? Infinity : av;
+    const y = bv === null || bv === undefined ? Infinity : bv;
+    if(x !== y) return x - y;                   /* 가까운 순, 거리 미상은 뒤 */
+    return candByDeadline(a, b);
+  }
   if(candSort === 'amount'){
     const d = offerAmount(b) - offerAmount(a);   /* 금액 높은순, 금액 미상은 뒤 */
     return d || candByDeadline(a, b);
@@ -1881,9 +1941,10 @@ function candCard(x){
     <h3>${esc(x.name)}</h3>
     ${x.menuType?`<div class="mtrow"><span class="mtchip">🍽️ ${esc(x.menuType)}</span></div>`:''}
     ${x.offer?`<p class="poffer">${esc(x.offer)}</p>`:''}
-    ${(candDistHome(x)||distCompany(x))?`<div class="cdist">
+    ${(candDistHome(x)||distCompany(x)||candDanaChip(x))?`<div class="cdist">
       ${candDistHome(x)?`<span class="dchip">${esc(candDistHome(x))}</span>`:''}
       ${distCompany(x)?`<span class="dchip co" title="${esc(COMPANY_FROM)} 출발 자동차 기준">${esc(distCompany(x))}</span>`:''}
+      ${candDanaChip(x)}
     </div>`:''}
     <div class="pmeta">
       ${x.applicants?`<span>${rateText(x)}</span>`:''}
@@ -1921,36 +1982,52 @@ function candidatePanel(){
     return !x.excluded && (candRegion === 'all' || x.region === candRegion);
   });
   const scopeN = inScope.length;
-  const scopeNew = inScope.filter(candIsNew).length;
-  const newAll = candActive().filter(candIsNew).length;   /* 지역과 상관없이 새 후보가 있는지 */
-  const newSeg = `<div class="cnewseg" role="group" aria-label="신청 후보 보기 전환"><span class="lb">보기</span>
-      <button type="button" class="${candNewOnly?'':'on'}" data-cn="all" aria-pressed="${candNewOnly?'false':'true'}" title="신청하지 않은 후보 전체">전체 <b>${scopeN}</b></button>
-      <button type="button" class="${candNewOnly?'on':''}" data-cn="new" aria-pressed="${candNewOnly?'true':'false'}" title="오늘·어제 새로 추가된 후보만 보기">🆕 NEW <b>${scopeNew}</b></button>
+  const cnt = { all: scopeN };
+  ['new','home','dana'].forEach(v=>{ cnt[v] = inScope.filter(x=>candViewMatch(x, v)).length; });
+  /* 지역과 상관없이 그 탭에 후보가 있는지 (지역 칩 때문에 빈 것인지 구분) */
+  const gcnt = { new: candActive().filter(candIsNew).length
+    , home: candActive().filter(candNearHome).length
+    , dana: candActive().filter(candNearDana).length };
+  const views = [['all','전체'],['new','🆕 NEW'],['home','🏠 지족·노은·반석'],['dana',`🏡 ${DANA_HOME.label}`]];
+  const newSeg = `<div class="cnewseg" role="group" aria-label="신청 후보 모아보기"><span class="lb">보기</span>
+      ${views.map(([k,l])=>`<button type="button" class="${candView===k?'on':''}" data-cv="${k}" aria-pressed="${candView===k?'true':'false'}">${l} <b>${cnt[k]}</b></button>`).join('')}
     </div>`;
   const view = inScope.filter(x=>{
-    if(candNewOnly && !candIsNew(x)) return false;
+    if(!candViewMatch(x, candView)) return false;
     if(!q) return true;
     return [x.name,x.platform,x.region,x.offer,x.note,x.visit,x.menuType].join(' ').toLowerCase().replace(/\s+/g,'').includes(q);
   }).sort(candCompare);
+  const nearHome = inScope.map(x=>[candHomeMin(x), x]).filter(o=>o[0] !== null).sort((a,b)=>a[0]-b[0])[0];
   const emptyH = candRegion==='__out' ? '뺀 후보가 없어요'
-    : candNewOnly ? (newAll ? '이 지역에는 새로 추가된 후보가 없어요' : '오늘·어제 새로 추가된 후보가 없어요')
+    : candView==='new' ? (gcnt.new ? '이 지역에는 새로 추가된 후보가 없어요' : '오늘·어제 새로 추가된 후보가 없어요')
+    : candView==='home' ? (gcnt.home ? '이 지역에는 집 주변 후보가 없어요' : '집 주변(지족·노은·반석) 후보가 아직 없어요')
+    : candView==='dana' ? (gcnt.dana ? '이 지역에는 다나네 근처 후보가 없어요' : '다나네(둔산) 근처 후보가 없어요')
     : '조건에 맞는 후보가 없어요';
   const emptyP = candRegion==='__out' ? '카드의 취소를 누르면 여기 모여요. 되돌리기는 언제든 가능해요.'
-    : candNewOnly ? (newAll ? '지역 칩을 바꾸거나 전체를 눌러 모든 후보를 보세요.' : '전체를 눌러 모든 후보를 보세요. 새 후보가 추가되면 여기 모여요.')
+    : candView==='new' ? (gcnt.new ? '지역 칩을 바꾸거나 전체를 눌러 모든 후보를 보세요.' : '전체를 눌러 모든 후보를 보세요. 새 후보가 추가되면 여기 모여요.')
+    : candView==='home' ? (gcnt.home ? '지역 칩을 바꾸거나 전체를 눌러 모든 후보를 보세요.'
+        : (nearHome ? `지금 집에서 가장 가까운 후보는 ${nearHome[1].name} · 차 ${nearHome[0]}분이에요.` : '거리 표기가 있는 후보가 아직 없어요.'))
+    : candView==='dana' ? (gcnt.dana ? '지역 칩을 바꾸거나 전체를 눌러 모든 후보를 보세요.' : '전체 탭에서 다나네 근처 후보가 추가되면 여기 모여요.')
     : '지역 칩을 눌러 다른 지역을 보거나 검색을 지워 보세요.';
-  const sortOpts = [['deadline','마감일순'],['amount','금액 높은순'],['ratio','경쟁률 낮은순']];
+  const sortOpts = (candView==='home' || candView==='dana')
+    ? [['near', candView==='home' ? '집 가까운 순' : '다나네 가까운 순'],['deadline','마감일순'],['amount','금액 높은순'],['ratio','경쟁률 낮은순']]
+    : [['deadline','마감일순'],['amount','금액 높은순'],['ratio','경쟁률 낮은순']];
   const sortBar = `<div class="csort" role="group" aria-label="신청 후보 정렬"><span class="lb">정렬</span>${sortOpts.map(([k,l])=>`<button class="sfchip${candSort===k?' on':''}" type="button" data-cs="${k}" aria-pressed="${candSort===k?'true':'false'}">${l}</button>`).join('')}</div>`;
   const sortHint = candSort === 'amount' ? '제공 금액이 큰 후보부터예요. 금액 표기가 없는 후보는 맨 뒤로 보냈어요.'
-    : candSort === 'ratio' ? '경쟁률(신청÷모집)이 낮아 당첨 확률이 높은 후보부터예요. 경쟁률 정보가 없는 후보는 맨 뒤로 보냈어요.' : '';
+    : candSort === 'ratio' ? '경쟁률(신청÷모집)이 낮아 당첨 확률이 높은 후보부터예요. 경쟁률 정보가 없는 후보는 맨 뒤로 보냈어요.'
+    : candSort === 'near' ? (candView==='dana' ? `다나네(서구 둔산)에서 직선거리로 가까운 후보부터예요. 좌표가 없는 후보는 맨 뒤로 보냈어요.` : `집(노은동)에서 차로 가까운 후보부터예요. 거리 표기가 없는 후보는 맨 뒤로 보냈어요.`) : '';
+  const viewHint = candView==='new' ? `오늘·어제 새로 추가된 후보만 모았어요 · ${cnt.new}건`
+    : candView==='home' ? `집에서 차 ${CAND_HOME_MIN}분 이내이거나 지족·노은·반석인 후보만 모았어요 · ${cnt.home}건`
+    : candView==='dana' ? `다나네(서구 둔산)에서 ${DANA_HOME.km}km 이내 후보만 모았어요 · ${cnt.dana}건` : '';
   const upd = fmtUpd(candidates.updatedAt);
   return `
   <div class="phead">
     <h2>신청 후보 <span>${sel}/${total}</span></h2>
     ${upd?`<span class="pupd">${upd} 기준</span>`:''}
   </div>
-  <p class="pnote">아직 신청하지 않은 후보예요. <b>NEW</b> 배지는 오늘·어제 새로 추가된 후보이고, <b>🆕 NEW</b> 탭을 누르면 그 후보만 모아 볼 수 있어요. <b>신청 희망</b>을 눌러 두면 마감 순서대로 신청을 도와드려요. (실제 신청은 피클에게 말씀해 주세요!) 맞지 않는 곳은 <b>취소</b>로 후보에서 빼 두세요.</p>
+  <p class="pnote">아직 신청하지 않은 후보예요. <b>보기</b> 탭으로 <b>🆕 NEW</b>(오늘·어제 추가분), <b>🏠 지족·노은·반석</b>(집 근처), <b>🏡 다나네(둔산)</b>(동생네 근처)만 모아 볼 수 있어요. <b>신청 희망</b>을 눌러 두면 마감 순서대로 신청을 도와드려요. (실제 신청은 피클에게 말씀해 주세요!) 맞지 않는 곳은 <b>취소</b>로 후보에서 빼 두세요.</p>
   ${newSeg}
-  ${candNewOnly?`<p class="cnhint">오늘·어제 새로 추가된 후보만 모았어요 · ${scopeNew}건</p>`:''}
+  ${viewHint?`<p class="cnhint">${viewHint}</p>`:''}
   <div class="pfilter">${chips}</div>
   ${sortBar}
   ${sortHint?`<p class="cshint">${sortHint}</p>`:''}
@@ -2220,8 +2297,16 @@ $('.app').addEventListener('click', e=>{
   if(pxc){ setPendingCancel(pxc.dataset.pxcx, true); return; }
   const pxr = e.target.closest('[data-pxrst]');
   if(pxr){ setPendingCancel(pxr.dataset.pxrst, false); return; }
-  const cnw = e.target.closest('[data-cn]');
-  if(cnw){ candNewOnly = cnw.dataset.cn === 'new'; render(); return; }
+  const cnw = e.target.closest('[data-cv]');
+  if(cnw){
+    const v = cnw.dataset.cv;
+    const wasNear = (candView === 'home' || candView === 'dana');
+    const goesNear = (v === 'home' || v === 'dana');
+    candView = v;
+    if(goesNear) candSort = 'near';                 /* 집·다나네 탭은 가까운 순으로 시작 */
+    else if(wasNear && candSort === 'near') candSort = 'deadline';
+    render(); return;
+  }
   const cr = e.target.closest('[data-cr]');
   if(cr){ candRegion = cr.dataset.cr; render(); return; }
   const cst = e.target.closest('[data-cs]');
@@ -2491,7 +2576,7 @@ $('#saveAdd').addEventListener('click', ()=>{
   if(who.length) item.companion = who;
   items.push(item);
   save(); enqueueSave(item); syncNow(); closeSheet();
-  filter='all'; $('#q').value=''; query=''; sortMode='deadline'; $('#sort').value='deadline'; candSort='deadline'; candNewOnly=false;
+  filter='all'; $('#q').value=''; query=''; sortMode='deadline'; $('#sort').value='deadline'; candSort='deadline'; candView='all';
   if(view === 'calendar' && vd){
     const dd = toDate(vd); calY = dd.getFullYear(); calM = dd.getMonth(); calSel = vd;
   }
