@@ -414,6 +414,12 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .ccard h3{margin:8px 0 0;font-size:16.5px;font-weight:800;letter-spacing:-.04em;line-height:1.3;word-break:keep-all}
 .cvisit{margin:7px 0 0;font-size:11.5px;font-weight:600;color:#2A6249;background:#F6F8F1;
   border:1px solid #E7EEE2;border-radius:9px;padding:6px 9px;letter-spacing:-.03em;line-height:1.45;word-break:keep-all}
+.vperiod{margin:7px 0 0;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;
+  color:#2A6249;background:#F6F8F1;border:1px solid #E7EEE2;border-radius:9px;padding:5px 9px;
+  letter-spacing:-.03em;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vperiod b{font-weight:800}
+.cvisit.vp{color:#2A6249;font-weight:700;font-variant-numeric:tabular-nums}
+.cvisit.vp b{font-weight:800}
 .pcard h3{margin:8px 0 0;font-size:16.5px;font-weight:800;letter-spacing:-.04em;line-height:1.3;word-break:keep-all}
 .poffer{margin:4px 0 0;font-size:12.5px;font-weight:600;color:var(--ink-2);letter-spacing:-.03em;line-height:1.45;word-break:keep-all}
 .ann{margin-left:auto;font-size:11.5px;font-weight:700;color:#7C7A6F;background:#F3F1E8;padding:4px 8px;
@@ -805,11 +811,11 @@ const DEFAULT_PENDING = {"updatedAt": "2026-12-03T11:30:00+09:00", "total": 31, 
 /* 신청 후보(meta_candidates) 기본값 — 2026-12-03 12~16시 조사분.
    서버(meta_candidates 행)가 있으면 그 값이 이 기본값을 덮어쓴다.
    이미 신청한 쁘리모·장원갑칼국수·앗빙수·OPNNG는 뺐다. */
-const DEFAULT_CANDIDATES = {"updatedAt": "2026-12-03T17:10:00+09:00", "total": 26, "items": [{"id": "k01", "region": "대전·세종", "platform": "강남맛집", "name": "예산소갈비", "offer": "7만 원 체험권", "apply_until": "2026-12-09", "announce_date": "2026-12-10", "applicants": "5/4", "visit": "", "note": "소고기 5만 원 이상 · 모집 4명에 신청 5명", "link": "https://xn--939au0g4vj8sq.net/", "selected": false, "excluded": false, "menuType": "소갈비·갈비"}, {"id": "k02", "region": "대전·세종", "platform": "리뷰노트", "name": "신사우물갈비 대전점", "offer": "식사권 5만 원", "announce_date": "2026-12-13", "applicants": "35/3", "visit": "", "note": "소고기 5만 원 이상 · 모집 3명에 신청 35명(약 12:1)", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false, "menuType": "소갈비·갈비"}, {"id": "k03", "region": "대전·세종", "platform": "강남맛집", "name": "최가네한우정육식당", "offer": "5만 원 체험권 (2인)", "apply_until": "2026-12-08", "applicants": "", "visit": "", "note": "소고기 5만 원 이상 · 12/8 마감", "link": "https://xn--939au0g4vj8sq.net/", "selected": false, "excluded": false, "menuType": "소고기·한우"}, {"id": "k04", "region": "대전·세종", "platform": "포블로그", "name": "한우마실정육식당 관평본점", "offer": "70,000원 이용권", "apply_until": "2026-12-10", "applicants": "", "visit": "", "note": "소고기 5만 원 이상 · 12/10(D-7) 마감", "link": "https://www.4blog.net/", "selected": false, "excluded": false, "menuType": "소고기·한우"}, {"id": "k05", "region": "대전·세종", "platform": "디너의여왕", "name": "금길한우 (세종 나성)", "offer": "특갈비 100g + 갈비살 100g + 된장찌개 (2인 48,000원 상당)", "applicants": "", "visit": "", "note": "소고기 4만 원대 · 클립 버전도 있음", "link": "https://dinnerqueen.net/taste", "selected": false, "excluded": false, "menuType": "소고기·한우"}, {"id": "k06", "region": "대전·세종", "platform": "레뷰", "name": "사리원면옥본점", "offer": "4만 원 이용권", "applicants": "", "visit": "", "note": "4만 원대", "link": "https://www.revu.net/", "selected": false, "excluded": false, "menuType": "냉면·면옥"}, {"id": "k07", "region": "대전·세종", "platform": "레뷰", "name": "교동면옥 대전관평점", "offer": "석갈비 2인 + 된장찌개 2인", "applicants": "", "visit": "평일 17~20시만", "note": "금액 표기 없음(4만 원대 추정)", "link": "https://www.revu.net/", "selected": false, "excluded": false, "menuType": "냉면·석갈비"}, {"id": "k08", "region": "대전·세종", "platform": "리뷰노트", "name": "아호정 어진점 (세종)", "offer": "4만 원권", "applicants": "", "visit": "", "note": "4만 원대", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false, "menuType": "중식"}, {"id": "k09", "region": "대전·세종", "platform": "강남맛집", "name": "연화섬 (세종 어진동)", "offer": "4만 원 체험권 (2인)", "applicants": "11/10", "visit": "", "note": "4만 원대 · 모집 10명에 신청 11명", "link": "https://xn--939au0g4vj8sq.net/", "selected": false, "excluded": false, "menuType": "중식·딤섬"}, {"id": "k10", "region": "대전·세종", "platform": "강남맛집", "name": "어시장브라더스 (세종 나성동)", "offer": "2인 식사 (물회 + 회덮밥 + 해담탕)", "applicants": "10/3", "visit": "", "note": "모집 3명에 신청 10명 · 경쟁 낮은 편", "link": "https://xn--939au0g4vj8sq.net/", "selected": false, "excluded": false, "menuType": "횟집·해산물"}, {"id": "k11", "region": "대전·세종", "platform": "포블로그", "name": "청국장이야기 (대전 대사동)", "offer": "4만 원 자유이용권", "apply_until": "2026-12-07", "applicants": "", "visit": "", "note": "12/7(D-4) 마감", "link": "https://www.4blog.net/", "selected": false, "excluded": false, "menuType": "청국장·한식"}, {"id": "k12", "region": "대전·세종", "platform": "리뷰노트", "name": "쪽쪽갈비 (대전 가양동)", "offer": "4만 원 식사권 (갈비)", "applicants": "", "visit": "", "note": "4만 원대", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false, "menuType": "돼지갈비·쪽갈비"}, {"id": "k13", "region": "당진", "platform": "리뷰노트", "name": "태공수산횟집 (왜목마을)", "offer": "모듬회 2인 코스 12만 원 + 5,000P", "apply_until": "2026-12-06", "applicants": "36/4", "visit": "월·목·금·토·일 가능", "distance": "차 36분", "note": "블로그+클립 · 당진시청 기준 차 36분 · 모집 4명에 신청 36명", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false, "menuType": "횟집·해산물"}, {"id": "k14", "region": "당진", "platform": "리뷰노트", "name": "미우한우본점 (아산 인주)", "offer": "한우 살치살 2인 300g + 된장죽밥 (총 102,000원)", "apply_until": "2026-12-08", "applicants": "37/5", "visit": "매일 12~18시", "distance": "차 28분", "note": "소고기 10만 원대 · 모집 5명에 신청 37명", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false, "menuType": "소고기·한우"}, {"id": "k15", "region": "당진", "platform": "디너의여왕", "name": "소들녘 평택점", "offer": "10만 원 식사권", "apply_until": "2026-12-08", "applicants": "1/12", "visit": "평일 13~19시만 · 영수증 리뷰 필수", "distance": "차 31분", "note": "모집 12명에 신청 1명 — 당첨 확률 높음", "link": "https://dinnerqueen.net/taste", "selected": false, "excluded": false, "menuType": "소고기·한우"}, {"id": "k16", "region": "당진", "platform": "리뷰노트", "name": "우리바다수산 (평택 현덕)", "offer": "맷돼지 대방어 + 활어 A 10만 원", "apply_until": "2026-12-11", "applicants": "107/6", "visit": "화~일 가능", "distance": "차 30분", "note": "모집 6명에 신청 107명", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false, "menuType": "횟집·해산물"}, {"id": "k17", "region": "서울", "platform": "리뷰노트", "name": "차이윤 서여의도", "offer": "중식 디너 그랜드 세트 279,000원", "apply_until": "2026-12-06", "applicants": "541/20", "visit": "월~금·일 17~19시 (토 불가)", "weekend": "일 가능", "note": "4~6인 방문 필수 (5~6인 메뉴)", "link": "https://www.reviewnote.co.kr/campaigns/1563551", "selected": false, "excluded": false, "menuType": "중식"}, {"id": "k18", "region": "서울", "platform": "리뷰노트", "name": "이도 여의도", "offer": "이용권 10만 원 (주류 제외)", "apply_until": "2026-12-07", "applicants": "246/15", "visit": "월~일 17:00~20:30", "weekend": "주말 가능", "note": "노키즈존 · 5인 이상 불가 · 6개월 내 이 매장 체험 이력 있으면 신청 불가", "link": "https://www.reviewnote.co.kr/campaigns/1565541", "selected": false, "excluded": false, "menuType": "한식 다이닝"}, {"id": "k19", "region": "서울", "platform": "리뷰노트", "name": "결국돼지 (광화문)", "offer": "10만 원 식사권 (돼지고기 2인 세트)", "apply_until": "2026-12-09", "applicants": "334/30", "visit": "월~일 11:00~21:30", "weekend": "주말 가능", "note": "모집 30명으로 넉넉 · 1인 방문·당일 예약 불가 · 예약은 카카오채널", "link": "https://www.reviewnote.co.kr/campaigns/1567680", "selected": false, "excluded": false, "menuType": "돼지고기·구이"}, {"id": "k20", "region": "서울", "platform": "리뷰노트", "name": "우도옥 (강남 삼성동)", "offer": "체험권 10만 원 (소고기 2인분 주문 필수)", "apply_until": "2026-12-13", "applicants": "27/20", "visit": "월·화·금·토·일 11:30~20:00 (수·목 불가)", "weekend": "금·토·일 가능", "note": "모집 20명에 신청 27명 — 확률 높음", "link": "https://www.reviewnote.co.kr/campaigns/1576525", "selected": false, "excluded": false, "menuType": "소고기·구이"}, {"id": "k21", "region": "서울", "platform": "리뷰노트", "name": "청계숲양대창 강남역점", "offer": "자유식사권 10만 원 (청계숲 세트 필수)", "apply_until": "2026-12-13", "applicants": "10/10", "visit": "매일 16:30~21:00", "weekend": "주말 가능", "note": "모집 10명에 신청 10명 — 경쟁 가장 낮음", "link": "https://www.reviewnote.co.kr/campaigns/1582998", "selected": false, "excluded": false, "menuType": "양대창·곱창"}, {"id": "k22", "region": "서울", "platform": "리뷰노트", "name": "수담한정식 강남점", "offer": "진연상 3인 식사권 186,000원", "apply_until": "2026-12-12", "announce_date": "2026-12-13", "applicants": "109/5", "visit": "월~금·일 17:30~22:00 (토 불가)", "weekend": "일 가능", "note": "3인 식사권 · 블루리본 한정식", "link": "https://www.reviewnote.co.kr/campaigns/1575114", "selected": false, "excluded": false, "menuType": "한정식·백반"}, {"id": "k23", "region": "서울", "platform": "리뷰노트", "name": "구면 (강남 도곡)", "offer": "2인 다이닝 10만 원 (와인·하이볼 2잔 포함)", "apply_until": "2026-12-11", "applicants": "100/10", "visit": "월·화·수·토 17:00~20:00 (목·금·일 불가)", "weekend": "토 가능", "note": "2인 기준", "link": "https://www.reviewnote.co.kr/campaigns/1571718", "selected": false, "excluded": false, "menuType": "퓨전한식·다이닝"}, {"id": "k24", "region": "서울", "platform": "리뷰노트", "name": "선화의고기 방배", "offer": "자유이용권 10만 원 (소고기·황제비살 필수)", "apply_until": "2026-12-12", "applicants": "102/2", "visit": "월~금·일 18:00~20:00 (토 불가)", "weekend": "일 가능", "note": "모집 2명뿐 — 경쟁 51:1", "link": "https://www.reviewnote.co.kr/campaigns/1573697", "selected": false, "excluded": false, "menuType": "소고기·구이"}, {"id": "k25", "region": "서울", "platform": "디너의여왕", "name": "여수댁 (용산 이태원)", "offer": "덕자찜(오리찜) 13만 원 식사권", "apply_until": "2026-12-04", "applicants": "171/1", "visit": "평일 17~23시 (주말 불가)", "weekend": "평일만", "note": "내일(12/4) 마감 · 모집 1명", "link": "https://dinnerqueen.net/taste/1672298", "selected": false, "excluded": false, "menuType": "오리찜·한식"}, {"id": "k26", "region": "서울", "platform": "리뷰노트", "name": "스시키무 (여의도)", "offer": "디너 오마카세 12만 원 + 도쿠리/하이볼 1잔 · 5,000P", "apply_until": "2026-12-07", "applicants": "152/3", "visit": "월~금 18:00~19:00 입장", "weekend": "평일만", "note": "1인 방문 가능 · 블로그+클립", "link": "https://www.reviewnote.co.kr/campaigns/1566351", "selected": false, "excluded": false, "menuType": "초밥·스시"}]};
+const DEFAULT_CANDIDATES = {"updatedAt": "2026-12-03T17:10:00+09:00", "total": 26, "items": [{"id": "k01", "region": "대전·세종", "platform": "강남맛집", "name": "예산소갈비", "offer": "7만 원 체험권", "apply_until": "2026-12-09", "announce_date": "2026-12-10", "applicants": "5/4", "visit": "", "note": "소고기 5만 원 이상 · 모집 4명에 신청 5명", "link": "https://xn--939au0g4vj8sq.net/", "selected": false, "excluded": false, "menuType": "소갈비·갈비"}, {"id": "k02", "region": "대전·세종", "platform": "리뷰노트", "name": "신사우물갈비 대전점", "offer": "식사권 5만 원", "announce_date": "2026-12-13", "applicants": "35/3", "visit": "", "note": "소고기 5만 원 이상 · 모집 3명에 신청 35명(약 12:1)", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false, "menuType": "소갈비·갈비", "visitPeriod": "2026-12-13~2026-12-26"}, {"id": "k03", "region": "대전·세종", "platform": "강남맛집", "name": "최가네한우정육식당", "offer": "5만 원 체험권 (2인)", "apply_until": "2026-12-08", "applicants": "", "visit": "", "note": "소고기 5만 원 이상 · 12/8 마감", "link": "https://xn--939au0g4vj8sq.net/", "selected": false, "excluded": false, "menuType": "소고기·한우"}, {"id": "k04", "region": "대전·세종", "platform": "포블로그", "name": "한우마실정육식당 관평본점", "offer": "70,000원 이용권", "apply_until": "2026-12-10", "applicants": "", "visit": "", "note": "소고기 5만 원 이상 · 12/10(D-7) 마감", "link": "https://www.4blog.net/", "selected": false, "excluded": false, "menuType": "소고기·한우"}, {"id": "k05", "region": "대전·세종", "platform": "디너의여왕", "name": "금길한우 (세종 나성)", "offer": "특갈비 100g + 갈비살 100g + 된장찌개 (2인 48,000원 상당)", "applicants": "", "visit": "", "note": "소고기 4만 원대 · 클립 버전도 있음", "link": "https://dinnerqueen.net/taste", "selected": false, "excluded": false, "menuType": "소고기·한우", "visitPeriod": "2026-12-03~2026-12-17"}, {"id": "k06", "region": "대전·세종", "platform": "레뷰", "name": "사리원면옥본점", "offer": "4만 원 이용권", "applicants": "", "visit": "", "note": "4만 원대", "link": "https://www.revu.net/", "selected": false, "excluded": false, "menuType": "냉면·면옥"}, {"id": "k07", "region": "대전·세종", "platform": "레뷰", "name": "교동면옥 대전관평점", "offer": "석갈비 2인 + 된장찌개 2인", "applicants": "", "visit": "평일 17~20시만", "note": "금액 표기 없음(4만 원대 추정)", "link": "https://www.revu.net/", "selected": false, "excluded": false, "menuType": "냉면·석갈비"}, {"id": "k08", "region": "대전·세종", "platform": "리뷰노트", "name": "아호정 어진점 (세종)", "offer": "4만 원권", "applicants": "", "visit": "", "note": "4만 원대", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false, "menuType": "중식", "visitPeriod": "2026-12-13~2026-12-26"}, {"id": "k09", "region": "대전·세종", "platform": "강남맛집", "name": "연화섬 (세종 어진동)", "offer": "4만 원 체험권 (2인)", "applicants": "11/10", "visit": "", "note": "4만 원대 · 모집 10명에 신청 11명", "link": "https://xn--939au0g4vj8sq.net/", "selected": false, "excluded": false, "menuType": "중식·딤섬"}, {"id": "k10", "region": "대전·세종", "platform": "강남맛집", "name": "어시장브라더스 (세종 나성동)", "offer": "2인 식사 (물회 + 회덮밥 + 해담탕)", "applicants": "10/3", "visit": "", "note": "모집 3명에 신청 10명 · 경쟁 낮은 편", "link": "https://xn--939au0g4vj8sq.net/", "selected": false, "excluded": false, "menuType": "횟집·해산물"}, {"id": "k11", "region": "대전·세종", "platform": "포블로그", "name": "청국장이야기 (대전 대사동)", "offer": "4만 원 자유이용권", "apply_until": "2026-12-07", "applicants": "", "visit": "", "note": "12/7(D-4) 마감", "link": "https://www.4blog.net/", "selected": false, "excluded": false, "menuType": "청국장·한식"}, {"id": "k12", "region": "대전·세종", "platform": "리뷰노트", "name": "쪽쪽갈비 (대전 가양동)", "offer": "4만 원 식사권 (갈비)", "applicants": "", "visit": "", "note": "4만 원대", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false, "menuType": "돼지갈비·쪽갈비", "visitPeriod": "2026-12-11~2026-12-24"}, {"id": "k13", "region": "당진", "platform": "리뷰노트", "name": "태공수산횟집 (왜목마을)", "offer": "모듬회 2인 코스 12만 원 + 5,000P", "apply_until": "2026-12-06", "applicants": "36/4", "visit": "월·목·금·토·일 가능", "distance": "차 36분", "note": "블로그+클립 · 당진시청 기준 차 36분 · 모집 4명에 신청 36명", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false, "menuType": "횟집·해산물"}, {"id": "k14", "region": "당진", "platform": "리뷰노트", "name": "미우한우본점 (아산 인주)", "offer": "한우 살치살 2인 300g + 된장죽밥 (총 102,000원)", "apply_until": "2026-12-08", "applicants": "37/5", "visit": "매일 12~18시", "distance": "차 28분", "note": "소고기 10만 원대 · 모집 5명에 신청 37명", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false, "menuType": "소고기·한우"}, {"id": "k15", "region": "당진", "platform": "디너의여왕", "name": "소들녘 평택점", "offer": "10만 원 식사권", "apply_until": "2026-12-08", "applicants": "1/12", "visit": "평일 13~19시만 · 영수증 리뷰 필수", "distance": "차 31분", "note": "모집 12명에 신청 1명 — 당첨 확률 높음", "link": "https://dinnerqueen.net/taste", "selected": false, "excluded": false, "menuType": "소고기·한우"}, {"id": "k16", "region": "당진", "platform": "리뷰노트", "name": "우리바다수산 (평택 현덕)", "offer": "맷돼지 대방어 + 활어 A 10만 원", "apply_until": "2026-12-11", "applicants": "107/6", "visit": "화~일 가능", "distance": "차 30분", "note": "모집 6명에 신청 107명", "link": "https://www.reviewnote.co.kr/", "selected": false, "excluded": false, "menuType": "횟집·해산물"}, {"id": "k17", "region": "서울", "platform": "리뷰노트", "name": "차이윤 서여의도", "offer": "중식 디너 그랜드 세트 279,000원", "apply_until": "2026-12-06", "applicants": "541/20", "visit": "월~금·일 17~19시 (토 불가)", "weekend": "일 가능", "note": "4~6인 방문 필수 (5~6인 메뉴)", "link": "https://www.reviewnote.co.kr/campaigns/1563551", "selected": false, "excluded": false, "menuType": "중식", "visitPeriod": "2026-12-07~2026-12-20"}, {"id": "k18", "region": "서울", "platform": "리뷰노트", "name": "이도 여의도", "offer": "이용권 10만 원 (주류 제외)", "apply_until": "2026-12-07", "applicants": "246/15", "visit": "월~일 17:00~20:30", "weekend": "주말 가능", "note": "노키즈존 · 5인 이상 불가 · 6개월 내 이 매장 체험 이력 있으면 신청 불가", "link": "https://www.reviewnote.co.kr/campaigns/1565541", "selected": false, "excluded": false, "menuType": "한식 다이닝", "visitPeriod": "2026-12-08~2026-12-21"}, {"id": "k19", "region": "서울", "platform": "리뷰노트", "name": "결국돼지 (광화문)", "offer": "10만 원 식사권 (돼지고기 2인 세트)", "apply_until": "2026-12-09", "applicants": "334/30", "visit": "월~일 11:00~21:30", "weekend": "주말 가능", "note": "모집 30명으로 넉넉 · 1인 방문·당일 예약 불가 · 예약은 카카오채널", "link": "https://www.reviewnote.co.kr/campaigns/1567680", "selected": false, "excluded": false, "menuType": "돼지고기·구이", "visitPeriod": "2026-12-10~2026-12-23"}, {"id": "k20", "region": "서울", "platform": "리뷰노트", "name": "우도옥 (강남 삼성동)", "offer": "체험권 10만 원 (소고기 2인분 주문 필수)", "apply_until": "2026-12-13", "applicants": "27/20", "visit": "월·화·금·토·일 11:30~20:00 (수·목 불가)", "weekend": "금·토·일 가능", "note": "모집 20명에 신청 27명 — 확률 높음", "link": "https://www.reviewnote.co.kr/campaigns/1576525", "selected": false, "excluded": false, "menuType": "소고기·구이"}, {"id": "k21", "region": "서울", "platform": "리뷰노트", "name": "청계숲양대창 강남역점", "offer": "자유식사권 10만 원 (청계숲 세트 필수)", "apply_until": "2026-12-13", "applicants": "10/10", "visit": "매일 16:30~21:00", "weekend": "주말 가능", "note": "모집 10명에 신청 10명 — 경쟁 가장 낮음", "link": "https://www.reviewnote.co.kr/campaigns/1582998", "selected": false, "excluded": false, "menuType": "양대창·곱창"}, {"id": "k22", "region": "서울", "platform": "리뷰노트", "name": "수담한정식 강남점", "offer": "진연상 3인 식사권 186,000원", "apply_until": "2026-12-12", "announce_date": "2026-12-13", "applicants": "109/5", "visit": "월~금·일 17:30~22:00 (토 불가)", "weekend": "일 가능", "note": "3인 식사권 · 블루리본 한정식", "link": "https://www.reviewnote.co.kr/campaigns/1575114", "selected": false, "excluded": false, "menuType": "한정식·백반", "visitPeriod": "2026-12-13~2026-12-26"}, {"id": "k23", "region": "서울", "platform": "리뷰노트", "name": "구면 (강남 도곡)", "offer": "2인 다이닝 10만 원 (와인·하이볼 2잔 포함)", "apply_until": "2026-12-11", "applicants": "100/10", "visit": "월·화·수·토 17:00~20:00 (목·금·일 불가)", "weekend": "토 가능", "note": "2인 기준", "link": "https://www.reviewnote.co.kr/campaigns/1571718", "selected": false, "excluded": false, "menuType": "퓨전한식·다이닝"}, {"id": "k24", "region": "서울", "platform": "리뷰노트", "name": "선화의고기 방배", "offer": "자유이용권 10만 원 (소고기·황제비살 필수)", "apply_until": "2026-12-12", "applicants": "102/2", "visit": "월~금·일 18:00~20:00 (토 불가)", "weekend": "일 가능", "note": "모집 2명뿐 — 경쟁 51:1", "link": "https://www.reviewnote.co.kr/campaigns/1573697", "selected": false, "excluded": false, "menuType": "소고기·구이", "visitPeriod": "2026-12-13~2026-12-26"}, {"id": "k25", "region": "서울", "platform": "디너의여왕", "name": "여수댁 (용산 이태원)", "offer": "덕자찜(오리찜) 13만 원 식사권", "apply_until": "2026-12-04", "applicants": "171/1", "visit": "평일 17~23시 (주말 불가)", "weekend": "평일만", "note": "내일(12/4) 마감 · 모집 1명", "link": "https://dinnerqueen.net/taste/1672298", "selected": false, "excluded": false, "menuType": "오리찜·한식", "visitPeriod": "2026-12-05~2026-12-19"}, {"id": "k26", "region": "서울", "platform": "리뷰노트", "name": "스시키무 (여의도)", "offer": "디너 오마카세 12만 원 + 도쿠리/하이볼 1잔 · 5,000P", "apply_until": "2026-12-07", "applicants": "152/3", "visit": "월~금 18:00~19:00 입장", "weekend": "평일만", "note": "1인 방문 가능 · 블로그+클립", "link": "https://www.reviewnote.co.kr/campaigns/1566351", "selected": false, "excluded": false, "menuType": "초밥·스시", "visitPeriod": "2026-12-08~2026-12-21"}]};
 
 const DEFAULT_ITEMS = [
   {
-    id:'c1', name:'황금복집', platform:'레뷰', deadline:'2026-12-10', status:'미예약',
+    id:'c1', visitPeriod:'2026-12-01~2026-12-10', name:'황금복집', platform:'레뷰', deadline:'2026-12-10', status:'미예약',
     region:'대전 유성구 관평동', distance:'차 30분', companyDriveMin:17,
     address:'대전 유성구 테크노4로 98-10',
     lat:36.4265951, lng:127.3889255,
@@ -821,7 +827,7 @@ const DEFAULT_ITEMS = [
     note:'연장 불가 · 콘텐츠 등록 12/1~12/10 · 결과 발표 12/14 · 추가 주문은 현장 결제'
   },
   {
-    id:'c2', name:'어부네', platform:'레뷰', deadline:'2026-12-14', status:'미예약',
+    id:'c2', visitPeriod:'2026-12-01~2026-12-14', name:'어부네', platform:'레뷰', deadline:'2026-12-14', status:'미예약',
     region:'대전 유성구 장대동', distance:'차 23분',
     address:'대전 유성구 유성대로 737',
     lat:36.3590754, lng:127.3330417,
@@ -833,7 +839,7 @@ const DEFAULT_ITEMS = [
     note:'등록 12/1~12/14 · 결과 발표 12/17 · 옆 하루카페 음료 할인 · 넓은 주차장'
   },
   {
-    id:'c3', name:'홀인원가든', platform:'레뷰', deadline:'2026-12-14', effective:'2026-12-13', status:'미예약',
+    id:'c3', visitPeriod:'2026-12-01~2026-12-14', name:'홀인원가든', platform:'레뷰', deadline:'2026-12-14', effective:'2026-12-13', status:'미예약',
     region:'세종 전의면', distance:'차 55분',
     address:'세종특별자치시 전의면 거제길 16',
     lat:36.6871994, lng:127.1708531,
@@ -845,7 +851,7 @@ const DEFAULT_ITEMS = [
     note:'12/14은 2·4번째 월요일 정기휴무 → 실질 마지막 방문일 12/13(일) · 왕복 2시간 · 결과 발표 12/17'
   },
   {
-    id:'c4', name:'가락식당', platform:'레뷰', deadline:'2026-12-15', status:'예약완료',
+    id:'c4', visitPeriod:'2026-12-02~2026-12-15', name:'가락식당', platform:'레뷰', deadline:'2026-12-15', status:'예약완료',
     visitDate:'2026-12-02', visitTime:'',
     region:'대전 유성구 궁동', distance:'차 19분',
     address:'대전 유성구 문화원로 45',
@@ -858,7 +864,7 @@ const DEFAULT_ITEMS = [
     note:'등록 12/2~12/15 · 결과 발표 12/18 · 포장 불가(홀 체험) · 매일 바뀌는 5첩 밑반찬'
   },
   {
-    id:'c5', name:'교동면옥 대전중리점', platform:'리뷰노트', deadline:'2026-12-17', status:'미예약',
+    id:'c5', visitPeriod:'2026-12-02~2026-12-17', name:'교동면옥 대전중리점', platform:'리뷰노트', deadline:'2026-12-17', status:'미예약',
     region:'대전 대덕구 중리동', distance:'차 38분', companyDriveMin:8,
     address:'대전 대덕구 한밭대로 1100',
     lat:36.3582401, lng:127.4207148,
@@ -870,7 +876,7 @@ const DEFAULT_ITEMS = [
     note:'대화동 직장 인근 · 체험 12/2~12/17 · 대리 체험 불가 · 예약 시 매장명·이름·명수 필수 · 당일 취소 불가 · 입구 육전 굽는 장면 필수 촬영'
   },
   {
-    id:'c6', name:'토리키치 대전노은반석점', platform:'강남맛집', deadline:'2026-12-21', status:'완료',
+    id:'c6', visitPeriod:'2026-12-01~2026-12-21', name:'토리키치 대전노은반석점', platform:'강남맛집', deadline:'2026-12-21', status:'완료',
     visitDate:'2026-12-01', visitTime:'19:20',
     region:'대전 유성구 지족동', distance:'차 15분',
     address:'대전 유성구 은구비서로3번길 35',
@@ -885,7 +891,7 @@ const DEFAULT_ITEMS = [
     savings:40000, used:43000, extra:3000
   },
   {
-    id:'c7', name:'상백', platform:'디너의여왕', deadline:'2026-12-17', status:'미예약',
+    id:'c7', visitPeriod:'2026-12-03~2026-12-17', name:'상백', platform:'디너의여왕', deadline:'2026-12-17', status:'미예약',
     region:'대전 유성구 봉명동', distance:'유성 홈플러스 옆',
     address:'대전 유성구 한밭대로492번길 20',
     lat:36.3586325, lng:127.3526779,
@@ -897,7 +903,7 @@ const DEFAULT_ITEMS = [
     note:'구 애월장흥한우 · 12차 · 체험 기간 12/3~12/17 · 추가 주문은 현장 결제'
   },
   {
-    id:'c8', name:'혼술바 복잡미묘 봉명본점', platform:'강남맛집', deadline:'2026-12-22', status:'미예약',
+    id:'c8', visitPeriod:'2026-12-02~2026-12-22', name:'혼술바 복잡미묘 봉명본점', platform:'강남맛집', deadline:'2026-12-22', status:'미예약',
     region:'대전 유성구 봉명동', distance:'차 18분',
     address:'대전 유성구 온천북로33번길 36-28',
     lat:36.358009, lng:127.348680,
@@ -909,7 +915,7 @@ const DEFAULT_ITEMS = [
     note:'캠페인 2368062 · 발표 12/1 · 리뷰 등록 12/2~12/22 · 결과 발표 12/23 · 여성 고객 칵테일 1+1(11월 이벤트) · 리뷰어인 것 조용히 · 콘텐츠 6개월 유지'
   },
   {
-    id:'c9', name:'생마차 대전봉명점', platform:'디너의여왕', deadline:'2026-12-17', status:'미예약',
+    id:'c9', visitPeriod:'2026-12-03~2026-12-17', name:'생마차 대전봉명점', platform:'디너의여왕', deadline:'2026-12-17', status:'미예약',
     region:'대전 유성구 봉명동', distance:'차 18분',
     address:'대전 유성구 문화원로 94 (봉명동 621-2)',
     lat:36.3587423, lng:127.3461962,
@@ -1099,7 +1105,7 @@ function launchNavi(app){
 }
 
 /* ── 저장 ── */
-const MERGE_FIELDS = ['address','lat','lng','naver','visitDate','visitTime','companyDriveMin'];
+const MERGE_FIELDS = ['address','lat','lng','naver','visitDate','visitTime','companyDriveMin','visitPeriod'];
 /* 방문 일시를 실수로 지웠을 때 한 번만 되돌린다. 이후 사용자가 고친 값은 건드리지 않는다. */
 const RESTORE_KEY = 'daye-campaign-restored_c6_1920';
 function restoreC6Once(){
@@ -1687,6 +1693,18 @@ function visitText(it){
   return `${fmtMD(it.visitDate)}${it.visitTime ? ' ' + it.visitTime : ''} 방문 ${done ? '완료' : '예정'}${who ? ' · ' + who : ''}`;
 }
 
+/* ── 방문기간(체험기간) ─────────────────────────────────
+   '2026-12-01~2026-12-17' 로 저장하고 화면에는 '12.01~12.17' 로 보여 준다.
+   확인된 기간이 없으면 아무것도 그리지 않는다. */
+function fmtPeriod(v){
+  const s = String(v == null ? '' : v).trim();
+  if(!s) return '';
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})\s*[~\u2013-]\s*(\d{4})-(\d{2})-(\d{2})$/);
+  if(m) return `${m[2]}.${m[3]}~${m[5]}.${m[6]}`;
+  return s;
+}
+const periodText = it => (it && it.visitPeriod) ? fmtPeriod(it.visitPeriod) : '';
+
 /* ── 집/회사 거리 ───────────────────────────────────────
    distance 는 지금까지처럼 집(노은동) 출발 차 기준,
    companyDriveMin 은 집 근처가 아닌 곳만 회사(대덕구 대화로 160) 출발 차 기준(분). */
@@ -1763,6 +1781,7 @@ function card(it){
       <span class="sep">·</span><span class="dim">${esc(it.region)}${it.distance?` · ${esc(distHome(it))}`:''}</span>
       ${distCompany(it)?`<span class="co" title="${esc(COMPANY_FROM)} 출발 자동차 기준">${esc(distCompany(it))}</span>`:''}
     </p>
+    ${periodText(it)?`<div class="vperiod" title="캠페인 체험(방문) 기간 — 이 기간 안에 방문해야 해요">📅 방문기간 <b>${esc(periodText(it))}</b></div>`:''}
     <div class="place">
       <div class="pline">
         ${cx
@@ -1801,6 +1820,7 @@ function card(it){
       </div></div>
       <div class="drow"><div class="k">지역</div><div class="v">${esc(it.region)}${it.distance?` · <b>${esc(distHome(it))}</b>`:''}${it.companyDriveMin?` · <b>🏢 회사에서 차 ${Number(it.companyDriveMin)}분</b> <span style="color:var(--muted)">(${esc(COMPANY_FROM)} 출발)</span>`:''}</div></div>
       ${it.address?`<div class="drow"><div class="k">주소</div><div class="v">${esc(it.address)} · <a class="lnk" href="${mapUrl}" target="_blank" rel="noopener">지도</a> · <a class="lnk" href="${naviWebUrl(it)}" target="_blank" rel="noopener">길찾기</a></div></div>`:''}
+      ${periodText(it)?`<div class="drow"><div class="k">방문기간</div><div class="v"><b>${esc(periodText(it))}</b> <span style="color:var(--muted)">(캠페인 체험·리뷰 기간)</span></div></div>`:''}
       <div class="drow"><div class="k">예약일</div><div class="v">${vt || '미설정'}${cx?'':` · <a class="lnk" href="#" data-visit="${it.id}">${vt?'변경':'설정'}</a>`}</div></div>
       <div class="drow"><div class="k">누구랑</div><div class="v">${esc(compText(it)) || '미정'}${cx?'':` · <a class="lnk" href="#" data-visit="${it.id}">${compText(it)?'변경':'설정'}</a>`}</div></div>
       <div class="drow"><div class="k">방문</div><div class="v">${esc(it.visit||'-')}</div></div>
@@ -1950,6 +1970,7 @@ function candCard(x){
       ${x.applicants?`<span>${rateText(x)}</span>`:''}
       ${x.announce_date?`<span class="pstat">발표 ${fmtMD(x.announce_date)}</span>`:''}
     </div>
+    ${x.visitPeriod?`<div class="cvisit vp" title="캠페인 체험(방문) 기간 — 선정되면 이 기간 안에 방문해야 해요">📅 방문기간 <b>${esc(fmtPeriod(x.visitPeriod))}</b></div>`:''}
     ${x.visit?`<div class="cvisit">🕘 ${esc(x.visit)}</div>`:''}
     ${x.note?`<p class="pmemo">${esc(x.note)}</p>`:''}
     <div class="pacts maps">
@@ -1995,7 +2016,7 @@ function candidatePanel(){
   const view = inScope.filter(x=>{
     if(!candViewMatch(x, candView)) return false;
     if(!q) return true;
-    return [x.name,x.platform,x.region,x.offer,x.note,x.visit,x.menuType].join(' ').toLowerCase().replace(/\s+/g,'').includes(q);
+    return [x.name,x.platform,x.region,x.offer,x.note,x.visit,x.visitPeriod,x.menuType].join(' ').toLowerCase().replace(/\s+/g,'').includes(q);
   }).sort(candCompare);
   const nearHome = inScope.map(x=>[candHomeMin(x), x]).filter(o=>o[0] !== null).sort((a,b)=>a[0]-b[0])[0];
   const emptyH = candRegion==='__out' ? '뺀 후보가 없어요'
