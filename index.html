@@ -360,6 +360,7 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .cnewseg button.on b{color:#275B43}
 .cnewseg button:active{background:#F5F3EA}
 .cnewseg button.on:active{background:#fff}
+.cnewseg .lb{display:inline-flex;align-items:center;padding:0 6px 0 9px;font-size:11px;font-weight:800;color:#A9A79B;letter-spacing:-.02em}
 .cnhint{margin:6px 2px 0;font-size:11px;font-weight:700;color:#BE5230;letter-spacing:-.03em;line-height:1.5}
 /* 신청 후보 정렬 바 */
 .csort{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:9px 0 0}
@@ -1922,7 +1923,7 @@ function candidatePanel(){
   const scopeN = inScope.length;
   const scopeNew = inScope.filter(candIsNew).length;
   const newAll = candActive().filter(candIsNew).length;   /* 지역과 상관없이 새 후보가 있는지 */
-  const newSeg = `<div class="cnewseg" role="group" aria-label="신청 후보 보기 전환">
+  const newSeg = `<div class="cnewseg" role="group" aria-label="신청 후보 보기 전환"><span class="lb">보기</span>
       <button type="button" class="${candNewOnly?'':'on'}" data-cn="all" aria-pressed="${candNewOnly?'false':'true'}" title="신청하지 않은 후보 전체">전체 <b>${scopeN}</b></button>
       <button type="button" class="${candNewOnly?'on':''}" data-cn="new" aria-pressed="${candNewOnly?'true':'false'}" title="오늘·어제 새로 추가된 후보만 보기">🆕 NEW <b>${scopeNew}</b></button>
     </div>`;
