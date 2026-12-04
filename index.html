@@ -350,6 +350,17 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .pfchip b{font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink-2)}
 .pfchip.on{background:var(--green);border-color:var(--green);color:#fff}
 .pfchip.on b{color:#fff}
+/* 신청 후보 전체 / 🆕 NEW 전환 탭 */
+.cnewseg{display:inline-flex;gap:2px;margin:11px 0 0;background:#EFEDE3;border-radius:100px;padding:3px;max-width:100%}
+.cnewseg button{flex:none;display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#6F6C61;
+  font-size:12.5px;font-weight:800;letter-spacing:-.03em;padding:7px 13px;border-radius:100px;white-space:nowrap;
+  transition:background .15s,color .15s,box-shadow .15s}
+.cnewseg button b{font-weight:800;font-variant-numeric:tabular-nums;color:#6F6C61}
+.cnewseg button.on{background:#fff;color:#275B43;box-shadow:0 1px 4px rgba(40,38,28,.10)}
+.cnewseg button.on b{color:#275B43}
+.cnewseg button:active{background:#F5F3EA}
+.cnewseg button.on:active{background:#fff}
+.cnhint{margin:6px 2px 0;font-size:11px;font-weight:700;color:#BE5230;letter-spacing:-.03em;line-height:1.5}
 /* 신청 후보 정렬 바 */
 .csort{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:9px 0 0}
 .csort .lb{flex:none;font-size:11px;font-weight:800;color:#A9A79B;letter-spacing:-.02em;margin-right:1px}
@@ -914,6 +925,7 @@ let pendingPlatform = 'all';
 let pendingShow = 'active';   /* active | cancel — 신청 현황 안에서 취소 표시만 보기 */
 let candRegion = 'all';       /* all | 대전·세종 | 당진 | 서울 | __out */
 let candSort = 'deadline';    /* deadline(기본) | amount | ratio — 신청 후보 전용 정렬 */
+let candNewOnly = false;      /* true면 오늘·어제 새로 추가된 후보(candIsNew)만 모아 본다 */
 let metaHoldUntil = 0;        /* 방금 내가 저장한 meta 행을 서버의 옛 값으로 덮지 않는다 */
 let filter = 'all';
 let query = '';
@@ -1902,15 +1914,29 @@ function candidatePanel(){
     .concat(out ? [`<button class="pfchip${candRegion==='__out'?' on':''}" data-cr="__out">뺀 후보 <b>${out}</b></button>`] : [])
     .join('');
   const q = query.trim().toLowerCase().replace(/\s+/g,'');
-  const view = list.filter(x=>{
-    if(candRegion === '__out'){ if(!x.excluded) return false; }
-    else {
-      if(x.excluded) return false;
-      if(candRegion !== 'all' && x.region !== candRegion) return false;
-    }
+  /* 지역·뺀 후보 조건만 먼저 통과시킨 목록 — 전체/NEW 탭 건수는 지금 보고 있는 지역 범위로 센다 */
+  const inScope = list.filter(x=>{
+    if(candRegion === '__out') return !!x.excluded;
+    return !x.excluded && (candRegion === 'all' || x.region === candRegion);
+  });
+  const scopeN = inScope.length;
+  const scopeNew = inScope.filter(candIsNew).length;
+  const newAll = candActive().filter(candIsNew).length;   /* 지역과 상관없이 새 후보가 있는지 */
+  const newSeg = `<div class="cnewseg" role="group" aria-label="신청 후보 보기 전환">
+      <button type="button" class="${candNewOnly?'':'on'}" data-cn="all" aria-pressed="${candNewOnly?'false':'true'}" title="신청하지 않은 후보 전체">전체 <b>${scopeN}</b></button>
+      <button type="button" class="${candNewOnly?'on':''}" data-cn="new" aria-pressed="${candNewOnly?'true':'false'}" title="오늘·어제 새로 추가된 후보만 보기">🆕 NEW <b>${scopeNew}</b></button>
+    </div>`;
+  const view = inScope.filter(x=>{
+    if(candNewOnly && !candIsNew(x)) return false;
     if(!q) return true;
     return [x.name,x.platform,x.region,x.offer,x.note,x.visit,x.menuType].join(' ').toLowerCase().replace(/\s+/g,'').includes(q);
   }).sort(candCompare);
+  const emptyH = candRegion==='__out' ? '뺀 후보가 없어요'
+    : candNewOnly ? (newAll ? '이 지역에는 새로 추가된 후보가 없어요' : '오늘·어제 새로 추가된 후보가 없어요')
+    : '조건에 맞는 후보가 없어요';
+  const emptyP = candRegion==='__out' ? '카드의 취소를 누르면 여기 모여요. 되돌리기는 언제든 가능해요.'
+    : candNewOnly ? (newAll ? '지역 칩을 바꾸거나 전체를 눌러 모든 후보를 보세요.' : '전체를 눌러 모든 후보를 보세요. 새 후보가 추가되면 여기 모여요.')
+    : '지역 칩을 눌러 다른 지역을 보거나 검색을 지워 보세요.';
   const sortOpts = [['deadline','마감일순'],['amount','금액 높은순'],['ratio','경쟁률 낮은순']];
   const sortBar = `<div class="csort" role="group" aria-label="신청 후보 정렬"><span class="lb">정렬</span>${sortOpts.map(([k,l])=>`<button class="sfchip${candSort===k?' on':''}" type="button" data-cs="${k}" aria-pressed="${candSort===k?'true':'false'}">${l}</button>`).join('')}</div>`;
   const sortHint = candSort === 'amount' ? '제공 금액이 큰 후보부터예요. 금액 표기가 없는 후보는 맨 뒤로 보냈어요.'
@@ -1921,13 +1947,15 @@ function candidatePanel(){
     <h2>신청 후보 <span>${sel}/${total}</span></h2>
     ${upd?`<span class="pupd">${upd} 기준</span>`:''}
   </div>
-  <p class="pnote">아직 신청하지 않은 후보예요. <b>NEW</b> 배지는 오늘·어제 새로 추가된 후보예요. <b>신청 희망</b>을 눌러 두면 마감 순서대로 신청을 도와드려요. (실제 신청은 피클에게 말씀해 주세요!) 맞지 않는 곳은 <b>취소</b>로 후보에서 빼 두세요.</p>
+  <p class="pnote">아직 신청하지 않은 후보예요. <b>NEW</b> 배지는 오늘·어제 새로 추가된 후보이고, <b>🆕 NEW</b> 탭을 누르면 그 후보만 모아 볼 수 있어요. <b>신청 희망</b>을 눌러 두면 마감 순서대로 신청을 도와드려요. (실제 신청은 피클에게 말씀해 주세요!) 맞지 않는 곳은 <b>취소</b>로 후보에서 빼 두세요.</p>
+  ${newSeg}
+  ${candNewOnly?`<p class="cnhint">오늘·어제 새로 추가된 후보만 모았어요 · ${scopeNew}건</p>`:''}
   <div class="pfilter">${chips}</div>
   ${sortBar}
   ${sortHint?`<p class="cshint">${sortHint}</p>`:''}
   <div class="plist">${view.length ? view.map(candCard).join('') : `<div class="empty slim">
       <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg></div>
-      <h4>${candRegion==='__out' ? '뺀 후보가 없어요' : '조건에 맞는 후보가 없어요'}</h4><p>지역 칩을 눌러 다른 지역을 보거나 검색을 지워 보세요.</p>
+      <h4>${emptyH}</h4><p>${emptyP}</p>
     </div>`}</div>`;
 }
 
@@ -2191,6 +2219,8 @@ $('.app').addEventListener('click', e=>{
   if(pxc){ setPendingCancel(pxc.dataset.pxcx, true); return; }
   const pxr = e.target.closest('[data-pxrst]');
   if(pxr){ setPendingCancel(pxr.dataset.pxrst, false); return; }
+  const cnw = e.target.closest('[data-cn]');
+  if(cnw){ candNewOnly = cnw.dataset.cn === 'new'; render(); return; }
   const cr = e.target.closest('[data-cr]');
   if(cr){ candRegion = cr.dataset.cr; render(); return; }
   const cst = e.target.closest('[data-cs]');
@@ -2460,7 +2490,7 @@ $('#saveAdd').addEventListener('click', ()=>{
   if(who.length) item.companion = who;
   items.push(item);
   save(); enqueueSave(item); syncNow(); closeSheet();
-  filter='all'; $('#q').value=''; query=''; sortMode='deadline'; $('#sort').value='deadline'; candSort='deadline';
+  filter='all'; $('#q').value=''; query=''; sortMode='deadline'; $('#sort').value='deadline'; candSort='deadline'; candNewOnly=false;
   if(view === 'calendar' && vd){
     const dd = toDate(vd); calY = dd.getFullYear(); calM = dd.getMonth(); calSel = vd;
   }
