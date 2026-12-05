@@ -34,9 +34,12 @@
 
 ## 내려받는 파일 (PC용 도구)
 
-- **`pickle-photo-helper.zip`** (2026-12-04) — 네이버 블로그 사진·원고 도우미. 윈도우 PC에서 `0_설치하기.bat` 한 번 실행하고 `1_사진_도우미_실행.bat` 으로 켭니다.
+- **`pickle-photo-helper.zip`** (2026-12-05) — 네이버 블로그 사진·원고 도우미. 윈도우 PC에서 `0_설치하기.bat` 한 번 실행하고 `1_사진_도우미_실행.bat` 으로 켭니다.
   - 탭1 `원고 서식 복사`: 마크다운/HTML 원고를 굵게·제목·형광펜·글자색·표·줄바꿈 그대로 `CF_HTML` 로 복사 → 네이버 본문에 Ctrl+V. `[사진1]` 자리는 글자로 남김.
+  - **`[📂 HTML 파일 열기]` (2026-12-05)**: 어사이드가 만들어 준 `.html`/`.htm`/`.txt`/`.md` 파일을 바로 엽니다(UTF-8·CP949 자동). HTML 안의 `<style>` 규칙(body·p·hr 같은 태그 선택자, `.sub`·`.h`·`.hl` 같은 클래스 선택자)을 **`<style>` 을 지우기 전에 각 요소의 `style="..."` 로 인라인 변환**해서, 글씨 크기·굵기·색·형광펜·가운데 정렬이 네이버 에디터에서 그대로 살아납니다(이전 버전은 `<style>` 이 통째로 날아가 서식이 빠졌습니다).
+  - **안내문·제목 분리**: `<div class="guide">` 사용법 박스는 본문에서 빼고(넣고 싶으면 `안내문도 넣기` 체크), `<p class="title">제목: ...</p>` 은 제목만 뽑아 상단 제목 칸 + `[제목 복사]` 버튼으로 보여 줍니다(본문에 넣으려면 `제목도 넣기` 체크).
+  - **`[📋 클립보드 글 가져오기]` 서식 보존**: 클립보드에 `CF_HTML`(HTML Format)이 있으면 그 HTML 조각을 그대로 보관했다가 `[✨ 서식 유지 복사]` 때 다시 내보냅니다. 글 상자에는 미리보기 글만 보이고, 글을 고치면 보관한 서식은 풀립니다.
   - 탭2 `사진 순서 Ctrl+V`: 사진을 파일명 숫자 순서(1,2,…,10)로 클립보드에 담고, 네이버에서 Ctrl+V 하면 0.45초 뒤 다음 사진이 자동으로 담김. `◀ 이전`·`다음 ▶`·`↻ 다시 복사` 버튼, 항상 위에 표시, 소리 on/off.
   - 브라우저 자동 조작 없음(Playwright 등 미사용). 클립보드 `CF_DIB`/`CF_HTML` 은 순수 `ctypes` 로 처리.
   - 바로 내려받기: https://raw.githubusercontent.com/dayea90-byte/glowing-carnival/main/pickle-photo-helper.zip
-  - 원본 소스: `work/windows-photo-helper/` · 자체 점검: `python tests\test_clipboard.py` (CF_DIB·CF_HTML 바이트 오프셋), `python tests\test_markdown.py`
+  - 원본 소스: `work/pickle-photo-helper/` (2026-12-05 기준, 이전 `work/windows-photo-helper/` 와 같은 내용) · 자체 점검: `python tests\test_clipboard.py` (CF_DIB·CF_HTML 바이트 오프셋, 클립보드 CF_HTML 읽기), `python tests\test_html_style.py` (어사이드 `.html` 샘플 `<style>` 인라인 변환), `python tests\test_markdown.py`, `python tests\test_gui_logic.py`
