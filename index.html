@@ -2219,6 +2219,15 @@ function render(){
     $('#pendWrap').innerHTML = pendingPanel();
   }else if(isCand){
     $('#pendWrap').innerHTML = candidatePanel();
+    /* 보기 탭이 오른쪽 끝에 잘려 보이지 않게 선택된 탭을 가로로 굴려 둔다 */
+    const cvOn = document.querySelector('.cnewseg button.on');
+    const cvBar = cvOn && cvOn.parentElement;
+    if(cvOn && cvBar && cvOn.scrollIntoView){
+      const br = cvOn.getBoundingClientRect(), sr = cvBar.getBoundingClientRect();
+      if(br.left < sr.left - 1 || br.right > sr.right + 1){
+        try{ cvOn.scrollIntoView({block:'nearest', inline:'center', behavior:'smooth'}); }catch(e){}
+      }
+    }
   }else{
     const list = visible();
     $('#list').innerHTML = list.length ? list.map(card).join('') : emptyBlock();
