@@ -1492,11 +1492,32 @@ function candBigHour(x){
   const mn = candHomeMin(x);
   return mn !== null && mn <= BIG_DRIVE_MAX;
 }
+/* ☕ 카페 탭: 카페·커피·디저트·베이커리·브런치 업종 후보만 모은다.
+   category:'cafe' 이거나, menuType(업종) 또는 매장명이 카페 업종이면 포함한다.
+   고기집·술집이 '디저트 서비스'만 주는 오탐은 업종·이름에 카페 단어가 없으므로 빠지고,
+   제공 내역으로만 판단할 때는 '음료 2잔 + 디저트/베이커리'처럼 음료가 함께 있어야 넣는다. */
+const CAFE_STRONG = /카페|커피|디저트|베이커리|제과|빵집|티하우스|찻집|케이크|크로플|도넛|와플|마카롱|빙수|스콘|라떼|에스프레소/;
+const CAFE_BRUNCH = /브런치/;
+const RESTAURANT_WORD = /고기|갈비|삼겹|곱창|막창|횟집|회덮밥|해산물|초밥|스시|국수|냉면|칼국수|찌개|탕|주점|술집|이자카야|호프|포차|안주|중식|딤섬|한정식|백반|분식|떡볶이|치킨|피자|파스타|양식|정육|족발|보쌈|샤브|훠궈|무한리필|뷔페|덮밥|김밥|돈까스|우동|소바|마라|육회|순대|만두/;
+function candIsCafe(x){
+  if(!x) return false;
+  if(x.category === 'cafe') return true;
+  const mt = String(x.menuType || '');
+  const nm = String(x.name || '');
+  if(CAFE_STRONG.test(mt)) return true;
+  if(CAFE_STRONG.test(nm)) return true;
+  if(CAFE_BRUNCH.test(mt) && !RESTAURANT_WORD.test(mt)) return true;
+  if(CAFE_BRUNCH.test(nm) && !RESTAURANT_WORD.test(mt)) return true;
+  const of = String(x.offer || '');
+  if(/음료|커피|라떼|에스프레소|아메리카노/.test(of) && /디저트|베이커리|빵|케이크|크로플|와플|마카롱|도넛|빙수/.test(of)) return true;
+  return false;
+}
 function candViewMatch(x, v){
   if(v === 'new') return candIsNew(x);
   if(v === 'home') return candNearHome(x);
   if(v === 'dana') return candNearDana(x);
   if(v === 'big') return candBigHour(x);
+  if(v === 'cafe') return candIsCafe(x);
   return true;
 }
 /* 카드에 붙는 다나네 거리 배지 (다나네 탭에서만) */
@@ -2025,13 +2046,14 @@ function candidatePanel(){
   });
   const scopeN = inScope.length;
   const cnt = { all: scopeN };
-  ['new','home','dana','big'].forEach(v=>{ cnt[v] = inScope.filter(x=>candViewMatch(x, v)).length; });
+  ['new','home','dana','big','cafe'].forEach(v=>{ cnt[v] = inScope.filter(x=>candViewMatch(x, v)).length; });
   /* 지역과 상관없이 그 탭에 후보가 있는지 (지역 칩 때문에 빈 것인지 구분) */
   const gcnt = { new: candActive().filter(candIsNew).length
     , home: candActive().filter(candNearHome).length
     , dana: candActive().filter(candNearDana).length
-    , big: candActive().filter(candBigHour).length };
-  const views = [['all','전체'],['new','🆕 NEW'],['home','🏠 지족·노은·반석'],['dana',`🏡 ${DANA_HOME.label}`],['big','🚗 1시간·7만+']];
+    , big: candActive().filter(candBigHour).length
+    , cafe: candActive().filter(candIsCafe).length };
+  const views = [['all','전체'],['new','🆕 NEW'],['home','🏠 지족·노은·반석'],['dana',`🏡 ${DANA_HOME.label}`],['big','🚗 1시간·7만+'],['cafe','☕ 카페']];
   const newSeg = `<div class="cnewseg" role="group" aria-label="신청 후보 모아보기"><span class="lb">보기</span>
       ${views.map(([k,l])=>`<button type="button" class="${candView===k?'on':''}" data-cv="${k}" aria-pressed="${candView===k?'true':'false'}">${l} <b>${cnt[k]}</b></button>`).join('')}
     </div>`;
@@ -2046,6 +2068,7 @@ function candidatePanel(){
     : candView==='home' ? (gcnt.home ? '이 지역에는 집 주변 후보가 없어요' : '집 주변(지족·노은·반석) 후보가 아직 없어요')
     : candView==='dana' ? (gcnt.dana ? '이 지역에는 다나네 근처 후보가 없어요' : '다나네(둔산) 근처 후보가 없어요')
     : candView==='big' ? (gcnt.big ? '이 지역에는 1시간·7만+ 후보가 없어요' : '집에서 1시간 이내·7만 원 이상 후보가 아직 없어요')
+    : candView==='cafe' ? (gcnt.cafe ? '이 지역에는 카페 후보가 없어요' : '카페·베이커리·디저트 후보가 아직 없어요')
     : '조건에 맞는 후보가 없어요';
   const emptyP = candRegion==='__out' ? '카드의 취소를 누르면 여기 모여요. 되돌리기는 언제든 가능해요.'
     : candView==='new' ? (gcnt.new ? '지역 칩을 바꾸거나 전체를 눌러 모든 후보를 보세요.' : '전체를 눌러 모든 후보를 보세요. 새 후보가 추가되면 여기 모여요.')
@@ -2053,6 +2076,7 @@ function candidatePanel(){
         : (nearHome ? `지금 집에서 가장 가까운 후보는 ${nearHome[1].name} · 차 ${nearHome[0]}분이에요.` : '거리 표기가 있는 후보가 아직 없어요.'))
     : candView==='dana' ? (gcnt.dana ? '지역 칩을 바꾸거나 전체를 눌러 모든 후보를 보세요.' : '전체 탭에서 다나네 근처 후보가 추가되면 여기 모여요.')
     : candView==='big' ? (gcnt.big ? '지역 칩을 바꾸거나 전체를 눌러 모든 후보를 보세요.' : '전체 탭에서 7만 원 이상·1시간 이내 후보가 추가되면 여기 모여요.')
+    : candView==='cafe' ? (gcnt.cafe ? '지역 칩을 바꾸거나 전체를 눌러 모든 후보를 보세요.' : '전체 탭에서 카페·디저트 후보가 추가되면 여기 모여요.')
     : '지역 칩을 눌러 다른 지역을 보거나 검색을 지워 보세요.';
   const sortOpts = candView==='big'
     ? [['amount','금액 높은순'],['near','집 가까운 순'],['deadline','마감일순'],['ratio','경쟁률 낮은순']]
@@ -2066,14 +2090,15 @@ function candidatePanel(){
   const viewHint = candView==='new' ? `오늘·어제 새로 추가된 후보만 모았어요 · ${cnt.new}건`
     : candView==='home' ? `집에서 차 ${CAND_HOME_MIN}분 이내이거나 지족·노은·반석인 후보만 모았어요 · ${cnt.home}건`
     : candView==='dana' ? `다나네(서구 둔산)에서 ${DANA_HOME.km}km 이내 후보만 모았어요 · ${cnt.dana}건`
-    : candView==='big' ? `집(노은동)에서 차 ${BIG_DRIVE_MAX}분 이내이면서 제공 금액 ${Math.round(BIG_OFFER_MIN/10000)}만 원 이상인 후보만 모았어요 · ${cnt.big}건` : '';
+    : candView==='big' ? `집(노은동)에서 차 ${BIG_DRIVE_MAX}분 이내이면서 제공 금액 ${Math.round(BIG_OFFER_MIN/10000)}만 원 이상인 후보만 모았어요 · ${cnt.big}건`
+    : candView==='cafe' ? `카페·커피·베이커리·디저트·브런치 업종 후보만 모았어요 · ${cnt.cafe}건` : '';
   const upd = fmtUpd(candidates.updatedAt);
   return `
   <div class="phead">
     <h2>신청 후보 <span>${sel}/${total}</span></h2>
     ${upd?`<span class="pupd">${upd} 기준</span>`:''}
   </div>
-  <p class="pnote">아직 신청하지 않은 후보예요. <b>보기</b> 탭으로 <b>🆕 NEW</b>(오늘·어제 추가분), <b>🏠 지족·노은·반석</b>(집 근처), <b>🏡 다나네(둔산)</b>(동생네 근처), <b>🚗 1시간·7만+</b>(차 1시간 이내·7만 원 이상 고액)만 모아 볼 수 있어요. <b>신청 희망</b>을 눌러 두면 마감 순서대로 신청을 도와드려요. (실제 신청은 피클에게 말씀해 주세요!) 맞지 않는 곳은 <b>취소</b>로 후보에서 빼 두세요.</p>
+  <p class="pnote">아직 신청하지 않은 후보예요. <b>보기</b> 탭으로 <b>🆕 NEW</b>(오늘·어제 추가분), <b>🏠 지족·노은·반석</b>(집 근처), <b>🏡 다나네(둔산)</b>(동생네 근처), <b>🚗 1시간·7만+</b>(차 1시간 이내·7만 원 이상 고액), <b>☕ 카페</b>(카페·베이커리·디저트·브런치)만 모아 볼 수 있어요. <b>신청 희망</b>을 눌러 두면 마감 순서대로 신청을 도와드려요. (실제 신청은 피클에게 말씀해 주세요!) 맞지 않는 곳은 <b>취소</b>로 후보에서 빼 두세요.</p>
   ${newSeg}
   ${viewHint?`<p class="cnhint">${viewHint}</p>`:''}
   <div class="pfilter">${chips}</div>
@@ -2363,6 +2388,7 @@ $('.app').addEventListener('click', e=>{
     candView = v;
     if(goesNear) candSort = 'near';                 /* 집·다나네 탭은 가까운 순으로 시작 */
     else if(v === 'big') candSort = 'amount';       /* 1시간·7만+ 탭은 금액 높은 순으로 시작 */
+    else if(v === 'cafe') candSort = 'deadline';    /* 카페 탭은 마감일순으로 시작 */
     else if((wasNear && candSort === 'near') || (wasBig && candSort === 'amount')) candSort = 'deadline';
     render(); return;
   }
