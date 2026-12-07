@@ -418,6 +418,18 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
   color:#2A6249;background:#F6F8F1;border:1px solid #E7EEE2;border-radius:9px;padding:5px 9px;
   letter-spacing:-.03em;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
 .vperiod b{font-weight:800}
+/* ── 예약 연락처(진행중·예약완료 카드 본문) ───────────── */
+.reserve-line{margin:7px 0 0;display:flex;align-items:flex-start;gap:6px;font-size:12px;font-weight:700;
+  color:#2A6249;background:#F2F7EE;border:1px solid #DDE8D6;border-radius:11px;padding:6px 10px;
+  letter-spacing:-.03em;line-height:1.5;word-break:keep-all}
+.reserve-line .ic{flex:none;font-size:12.5px;line-height:1.45}
+.reserve-line .tx{flex:1;min-width:0}
+.reserve-line a.reserve-tel{color:#1E5B3F;font-weight:800;text-decoration:underline;text-underline-offset:2px;
+  font-variant-numeric:tabular-nums;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.reserve-line a.reserve-tel:active{background:#E3EFDC;border-radius:4px}
+@media (max-width:380px){
+  .reserve-line{font-size:11.5px;padding:6px 9px;gap:5px}
+}
 .cvisit.vp{color:#2A6249;font-weight:700;font-variant-numeric:tabular-nums}
 .cvisit.vp b{font-weight:800}
 .pcard h3{margin:8px 0 0;font-size:16.5px;font-weight:800;letter-spacing:-.04em;line-height:1.3;word-break:keep-all}
@@ -1744,6 +1756,22 @@ function fmtPeriod(v){
 }
 const periodText = it => (it && it.visitPeriod) ? fmtPeriod(it.visitPeriod) : '';
 
+/* ── 예약 연락처 ────────────────────────────────────────
+   진행중·예약완료 카드 본문에 it.reserve 를 한 줄로 보여 주고,
+   안에 든 전화번호는 눌러서 바로 걸 수 있게 tel: 링크로 만든다.
+   esc() 로 먼저 이스케이프한 뒤 전화번호 모양만 링크로 바꾼다(XSS 방지). */
+function telLink(s){
+  return esc(s).replace(/(0\d{1,2}-\d{3,4}-\d{4})/g, m =>
+    `<a class="reserve-tel" href="tel:${m.replace(/-/g, '')}" title="눌러서 전화 걸기">${m}</a>`);
+}
+function reserveLine(it){
+  const st = stageOf(it);
+  if(st !== 'ing' && st !== 'booked') return '';
+  const r = String((it && it.reserve) || '').trim();
+  if(!r || r === '-') return '';
+  return `<div class="reserve-line"><span class="ic">📞</span><span class="tx">${telLink(r)}</span></div>`;
+}
+
 /* ── 집/회사 거리 ───────────────────────────────────────
    distance 는 지금까지처럼 집(노은동) 출발 차 기준,
    companyDriveMin 은 집 근처가 아닌 곳만 회사(대덕구 대화로 160) 출발 차 기준(분). */
@@ -1821,6 +1849,7 @@ function card(it){
       ${distCompany(it)?`<span class="co" title="${esc(COMPANY_FROM)} 출발 자동차 기준">${esc(distCompany(it))}</span>`:''}
     </p>
     ${periodText(it)?`<div class="vperiod" title="캠페인 체험(방문) 기간 — 이 기간 안에 방문해야 해요">📅 방문기간 <b>${esc(periodText(it))}</b></div>`:''}
+    ${reserveLine(it)}
     <div class="place">
       <div class="pline">
         ${cx
@@ -1863,7 +1892,7 @@ function card(it){
       <div class="drow"><div class="k">예약일</div><div class="v">${vt || '미설정'}${cx?'':` · <a class="lnk" href="#" data-visit="${it.id}">${vt?'변경':'설정'}</a>`}</div></div>
       <div class="drow"><div class="k">누구랑</div><div class="v">${esc(compText(it)) || '미정'}${cx?'':` · <a class="lnk" href="#" data-visit="${it.id}">${compText(it)?'변경':'설정'}</a>`}</div></div>
       <div class="drow"><div class="k">방문</div><div class="v">${esc(it.visit||'-')}</div></div>
-      <div class="drow"><div class="k">예약</div><div class="v">${esc(it.reserve||'-')}</div></div>
+      <div class="drow"><div class="k">예약</div><div class="v">${telLink(it.reserve||'-')}</div></div>
       <div class="drow"><div class="k">미션</div><div class="v">${esc(it.mission||'-')}</div></div>
       <div class="drow"><div class="k">키워드</div><div class="v"><div class="kwrow">${(it.keywords||[]).map(k=>`<span class="kw">#${esc(k)}</span>`).join('')||'-'}</div></div></div>
       <div class="drow"><div class="k">메모</div><div class="v">${esc(it.note||'-')}</div></div>
