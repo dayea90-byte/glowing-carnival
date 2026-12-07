@@ -1761,8 +1761,8 @@ const periodText = it => (it && it.visitPeriod) ? fmtPeriod(it.visitPeriod) : ''
    안에 든 전화번호는 눌러서 바로 걸 수 있게 tel: 링크로 만든다.
    esc() 로 먼저 이스케이프한 뒤 전화번호 모양만 링크로 바꾼다(XSS 방지). */
 function telLink(s){
-  return esc(s).replace(/(0\d{1,2}-\d{3,4}-\d{4})/g, m =>
-    `<a class="reserve-tel" href="tel:${m.replace(/-/g, '')}" title="눌러서 전화 걸기">${m}</a>`);
+  return esc(s).replace(/(^|[^\d-])(0\d{1,3}-\d{3,4}-\d{4})(?![\d-])/g, (m, pre, tel) =>
+    `${pre}<a class="reserve-tel" href="tel:${tel.replace(/-/g, '')}" title="눌러서 전화 걸기">${tel}</a>`);
 }
 function reserveLine(it){
   const st = stageOf(it);
