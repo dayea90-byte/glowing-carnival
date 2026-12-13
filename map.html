@@ -162,8 +162,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 /* ── map pins ─────────────────────────── */
 .pinwrap{background:none;border:0}
 .pin{width:31px;height:31px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);
-  display:flex;align-items:center;justify-content:center;background:#17243D;
-  border:3px solid var(--pc,#F59E0B);box-shadow:0 2px 7px rgba(0,0,0,.6), 0 0 0 1.5px rgba(255,255,255,.18)}
+  display:flex;align-items:center;justify-content:center;background:#FFFFFF;
+  border:3px solid var(--pc,#F59E0B);box-shadow:0 2px 8px rgba(15,23,42,.45)}
 .pin span{transform:rotate(45deg);font-size:16px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 .pin.big{width:34px;height:34px}
 .basepin{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
@@ -509,7 +509,7 @@ async function sync(quiet){
     if(!(now < (holdUntil['__items']||0)) && fresh.length) items = fresh;
     lastSync = new Date();
     badge('ok', `🟢 ${pad(lastSync.getHours())}:${pad(lastSync.getMinutes())} 동기화`);
-    render();
+    if(sigOfData() !== lastDataSig) render();
   }catch(err){
     failNote = err.message || '';
     badge('error', '⚠️ 연결 안 됨');
@@ -939,6 +939,7 @@ function drawChips(rows, base){
 }
 
 /* ── 전체 렌더 ────────────────────────────────────────── */
+function sigOfData(){ return JSON.stringify([candidates, pending, items]); }
 let ROWS = [];
 function render(){
   const base = baseOf(S.base);
@@ -991,6 +992,7 @@ function render(){
 
   $('#bulkCnt').innerHTML = `체크 ${S.checks.size}곳 · 신청 희망 <b id="selVal">${selN}</b>곳`;
   paintMap(shown);
+  lastDataSig = sigOfData();
   if(mapReady) map.invalidateSize();
 }
 
