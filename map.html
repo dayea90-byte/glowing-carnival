@@ -687,7 +687,8 @@ function distOf(r, base){
 function passBase(r, base){
   if(S.all) return true;
   const d = distOf(r, base);
-  if(d == null) return false;
+  /* 좌표가 없는 항목(새로 들어온 후보 등)은 거리를 잴 수 없으니 목록에는 남긴다 */
+  if(d == null) return true;
   return d <= S.radius;
 }
 function passStatus(r){ return S.statuses.has(r.status); }
@@ -845,7 +846,7 @@ function rowHtml(r, base){
         <span class="badge ${meta.badge}">${meta.label}</span>
         <span class="r-sub">${esc(sub)}</span>
       </div>
-      <div class="r-km" title="${r.approx ? '동 중심 좌표(근사)' : '직선 거리'}">${r.approx && d != null ? '<span class="ap">≈</span>' : ''}${km}<small>km</small>${drive ? `<span>${esc(drive)}</span>` : ''}</div>
+      <div class="r-km" title="${d == null ? '좌표 미확인' : r.approx ? '동 중심 좌표(근사)' : '직선 거리'}">${d == null ? '—' : `${r.approx ? '<span class="ap">≈</span>' : ''}${km}<small>km</small>`}${drive ? `<span>${esc(drive)}</span>` : d == null ? '<span>위치 미확인</span>' : ''}</div>
       <div class="r-rate">${rate}</div>
       <div class="r-offer">${esc(r.offer || '—')}</div>
       ${flagCell(r.weekend)}
