@@ -596,7 +596,7 @@ const S = {
   newOnly: false,
   weekendOnly: false,
   lunchOnly: false,
-  amount: 'all',       /* all | high | low | unknown */
+  amount: 'all',       /* all | over30 | high | low | unknown */
   sort: 'near',
   q: '',
   open: null,
@@ -697,6 +697,7 @@ function passNew(r){ return !S.newOnly || r.isNew; }
 function passCond(r){
   if(S.weekendOnly && r.weekend !== true) return false;
   if(S.lunchOnly && r.lunch !== true) return false;
+  if(S.amount === 'over30' && !(r.amount >= 30000)) return false;
   if(S.amount === 'high' && !(r.amount >= 50000)) return false;
   if(S.amount === 'low' && !(r.amount > 0 && r.amount < 50000)) return false;
   if(S.amount === 'unknown' && r.amount !== 0) return false;
@@ -929,7 +930,7 @@ function drawChips(rows, base){
     CATS.map(c => `<button class="chip${S.cat === c.id ? ' on' : ''}" data-cat="${escAttr(c.id)}">${c.label} <b>${cc[c.id]||0}</b></button>`).join('');
 
   /* 조건 칩 */
-  const amtChips = [['all','협찬 전체'],['high','5만 원 이상'],['low','5만 원 미만'],['unknown','금액 모름']];
+  const amtChips = [['all','협찬 전체'],['over30','3만 원 이상'],['high','5만 원 이상'],['low','5만 원 미만'],['unknown','금액 모름']];
   $('#condRow').innerHTML = `<span class="lbl">조건</span>` +
     `<button class="chip${S.weekendOnly ? ' on' : ''}" data-weekend="1">주말 가능만</button>` +
     `<button class="chip${S.lunchOnly ? ' on' : ''}" data-lunch="1">평일 낮 가능만</button>` +
