@@ -48,6 +48,14 @@ a{color:inherit;text-decoration:none}
 
 /* ── header ───────────────────────────── */
 .head-top{display:flex;align-items:center;gap:12px}
+.head-top h1{min-width:0}
+.maplink{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;
+  height:32px;padding:0 12px;border-radius:100px;background:var(--green-soft);color:var(--green);
+  font-size:13px;font-weight:800;letter-spacing:-.03em;text-decoration:none;white-space:nowrap;
+  border:1px solid rgba(39,91,67,.13);box-shadow:var(--shadow-s);
+  transition:background .15s ease, transform .15s ease}
+.maplink:active{transform:scale(.96);background:#DCE8DE}
+@media (max-width:359px){.maplink{height:30px;padding:0 10px;font-size:12.5px}}
 .dot{width:13px;height:13px;border-radius:50%;background:var(--green);flex:none;
   box-shadow:0 0 0 5px rgba(39,91,67,.13)}
 h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin:0}
@@ -546,6 +554,7 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
     <div class="head-top">
       <span class="dot" aria-hidden="true"></span>
       <h1>체험단 선정 관리</h1>
+      <a class="maplink" href="./map.html" title="체험단 지도에서 보기">🗺️ 지도</a>
     </div>
     <div class="head-sub">
       <span class="head-date" id="todayLabel">2026년 12월 2일 수요일</span>
