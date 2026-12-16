@@ -201,6 +201,18 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .mini{margin-left:auto;flex:none;font-size:11.5px;font-weight:700;color:#7C7A6F;background:#fff;
   border:1px solid #E7E2D4;border-radius:9px;padding:4px 8px;-webkit-appearance:none}
 .mini.green{color:var(--green);border-color:#D5E2D2}
+.mini.purple{color:#6D28D9;border-color:#E3D8FA}
+/* 업로드 예정일 · 내 메모 (다예 님이 직접 적는 스케줄) */
+.utag{display:flex;align-items:center;gap:5px;min-width:0;font-size:12.5px;font-weight:700;color:#6D28D9;
+  letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.utag.past{color:#8A887D}
+.setu{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:#7A5AA8;
+  letter-spacing:-.03em;padding:1px 0}
+.setu .plus{font-weight:600}
+.umemo{margin:7px 0 0;display:block;width:100%;text-align:left;font-size:12.5px;font-weight:600;
+  color:#5B4A8A;background:#F7F3FF;border:1px solid #EBE2FB;border-radius:10px;padding:6px 8px;
+  letter-spacing:-.03em;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.card.done .umemo{color:#6F6C61;background:#F7F5EE;border-color:#EDE9DC}
 .plegal{flex:none;display:flex;gap:6px;margin-left:auto;justify-content:flex-end}
 .plink{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;letter-spacing:-.03em;
   padding:6px 9px;border-radius:9px;background:#fff;border:1px solid #DCE7D9;color:#2A6249;white-space:nowrap}
@@ -299,6 +311,8 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .cev.dl em{color:#C4703F}
 .cev.dn{background:#F0EFE6;color:#8A887D}
 .cev.dn em{color:#A9A79B}
+.cev.up{background:#F3E8FF;color:#6D28D9}
+.cev.up em{color:#7C3AED}
 .cday .more{font-size:8.5px;font-weight:700;color:var(--muted-2);padding-left:3px;letter-spacing:-.02em}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin:11px 2px 0;padding-top:10px;border-top:1px solid #F2EFE4}
 .legend span{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--muted);
@@ -307,6 +321,7 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .legend i.v{background:#CFE0D2}
 .legend i.dl{background:#F4D3C6}
 .legend i.dn{background:#E4E2D7}
+.legend i.up{background:#E9D5FF}
 .dayhead{display:flex;align-items:center;gap:7px;margin:20px 2px 0;min-width:0}
 .dayhead b{font-size:15px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dayhead .todaytag{flex:none;font-size:10.5px;font-weight:800;color:#fff;background:var(--green);
@@ -647,6 +662,7 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
       <div class="cgrid" id="calGrid"></div>
       <div class="legend">
         <span><i class="v"></i>방문 예약</span>
+        <span><i class="up"></i>업로드 예정</span>
         <span><i class="dl"></i>리뷰 마감</span>
         <span><i class="dn"></i>방문 완료</span>
       </div>
@@ -739,6 +755,30 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
     <div class="sheet-foot">
       <button class="cancel" id="vClear">지우기</button>
       <button class="ok" id="vSave">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="uscrim" role="dialog" aria-modal="true" aria-label="업로드 예정일 · 메모">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2>📝 업로드 예정일 · 메모</h2>
+    <p class="hint" id="uHint">매장</p>
+    <div class="sheet-body">
+      <div class="field"><label for="u-date">업로드 예정일</label><input id="u-date" type="date"></div>
+      <div class="quicks" id="uQuicks">
+        <button data-uq="today">오늘</button>
+        <button data-uq="tomorrow">내일</button>
+        <button data-uq="day2">모레</button>
+        <button data-uq="week">일주일 뒤</button>
+      </div>
+      <div class="field"><label for="u-memo">메모</label><textarea id="u-memo" placeholder="예) 목요일 오후 4시 반 예약 발행 · 사진 보정 먼저"></textarea></div>
+      <div class="addhint">날짜를 넣으면 캘린더에 <b>업로드</b> 칩으로 표시돼요. 메모만 적어도 저장됩니다.</div>
+    </div>
+    <div class="sheet-foot">
+      <button class="cancel" id="uClear">비우기</button>
+      <button class="cancel" id="uClose">닫기</button>
+      <button class="ok" id="uSave">저장</button>
     </div>
   </div>
 </div>
@@ -1336,8 +1376,8 @@ function enqueueDelete(id){
   saveOutbox();
 }
 function sheetsOpen(){
-  const a = $('#scrim'), b = $('#vscrim'), c = $('#sscrim'), d = $('#nscrim');
-  return !!(a && a.classList.contains('show')) || !!(b && b.classList.contains('show')) || !!(c && c.classList.contains('show')) || !!(d && d.classList.contains('show'));
+  const a = $('#scrim'), b = $('#vscrim'), c = $('#sscrim'), d = $('#nscrim'), e = $('#uscrim');
+  return !!(a && a.classList.contains('show')) || !!(b && b.classList.contains('show')) || !!(c && c.classList.contains('show')) || !!(d && d.classList.contains('show')) || !!(e && e.classList.contains('show'));
 }
 
 /* 못 올린 변경을 서버로 보낸다 */
@@ -1825,6 +1865,21 @@ function visitText(it){
   return `${fmtMD(it.visitDate)}${it.visitTime ? ' ' + it.visitTime : ''} 방문 ${done ? '완료' : '예정'}${who ? ' · ' + who : ''}`;
 }
 
+/* ── 업로드 예정일 · 내 메모 ─────────────────────────────
+   다예 님이 직접 적는 스케줄 메모. 캠페인 안내문(it.note)을 덮지 않도록
+   uploadPlanDate / userMemo 에 따로 저장한다. */
+function uploadPlanRow(it){
+  const done = stageOf(it) === 'upload';
+  const head = it.uploadPlanDate
+    ? `<span class="utag${done ? ' past' : ''}">📝 ${fmtMD(it.uploadPlanDate)} 업로드 예정</span>
+       <button class="mini purple" data-uploadplan="${it.id}">변경</button>`
+    : `<button class="setu" data-uploadplan="${it.id}"><span class="plus">＋</span> 업로드 예정일 · 메모</button>`;
+  const memo = it.userMemo
+    ? `<button class="umemo" data-uploadplan="${it.id}" title="눌러서 수정">💬 ${esc(it.userMemo)}</button>`
+    : '';
+  return `<div class="pline">${head}</div>${memo}`;
+}
+
 /* ── 방문기간(체험기간) ─────────────────────────────────
    '2026-12-01~2026-12-17' 로 저장하고 화면에는 '12.01~12.17' 로 보여 준다.
    확인된 기간이 없으면 아무것도 그리지 않는다. */
@@ -1941,6 +1996,7 @@ function card(it){
           : `<button class="setv" data-visit="${it.id}"><span class="plus">＋</span> 방문일 설정</button>
              <span class="vhint">예약하면 캘린더에 표시</span>`}
       </div>
+      ${cx ? '' : uploadPlanRow(it)}
       <div class="pline">
         <a class="plink" href="${mapUrl}" target="_blank" rel="noopener">📍 네이버 지도</a>
         <button class="plink navi" data-navi="${it.id}">🚗 네비 연결</button>
@@ -1972,6 +2028,8 @@ function card(it){
       ${periodText(it)?`<div class="drow"><div class="k">방문기간</div><div class="v"><b>${esc(periodText(it))}</b> <span style="color:var(--muted)">(캠페인 체험·리뷰 기간)</span></div></div>`:''}
       <div class="drow"><div class="k">예약일</div><div class="v">${vt || '미설정'}${cx?'':` · <a class="lnk" href="#" data-visit="${it.id}">${vt?'변경':'설정'}</a>`}</div></div>
       <div class="drow"><div class="k">누구랑</div><div class="v">${esc(compText(it)) || '미정'}${cx?'':` · <a class="lnk" href="#" data-visit="${it.id}">${compText(it)?'변경':'설정'}</a>`}</div></div>
+      <div class="drow"><div class="k">업로드</div><div class="v">${it.uploadPlanDate ? `<b>${fmtMD(it.uploadPlanDate)}</b> 업로드 예정` : '미정'}${cx?'':` · <a class="lnk" href="#" data-uploadplan="${it.id}">${it.uploadPlanDate?'변경':'설정'}</a>`}</div></div>
+      <div class="drow"><div class="k">내 메모</div><div class="v">${it.userMemo?`<span style="white-space:pre-wrap">${esc(it.userMemo)}</span>`:'-'}${cx?'':` · <a class="lnk" href="#" data-uploadplan="${it.id}">${it.userMemo?'수정':'추가'}</a>`}</div></div>
       <div class="drow"><div class="k">방문</div><div class="v">${esc(it.visit||'-')}</div></div>
       <div class="drow"><div class="k">예약</div><div class="v">${telLink(it.reserve||'-')}</div></div>
       <div class="drow"><div class="k">미션</div><div class="v">${esc(it.mission||'-')}</div></div>
@@ -2262,10 +2320,11 @@ function eventsFor(iso){
     if(it.visitDate === iso){
       out.push({type: (st === 'visited' || st === 'upload') ? 'visited' : 'visit', it});
     }
+    if(it.uploadPlanDate === iso) out.push({type:'uploadplan', it});
     const dl = it.effective || it.deadline;
     if((st === 'ing' || st === 'booked') && dl === iso) out.push({type:'deadline', it});
   });
-  const rank = x => x.type === 'visit' ? 0 : x.type === 'visited' ? 1 : 2;
+  const rank = x => x.type === 'visit' ? 0 : x.type === 'visited' ? 1 : x.type === 'uploadplan' ? 2 : 3;
   out.sort((a,b)=>{
     if(rank(a) !== rank(b)) return rank(a) - rank(b);
     return (a.it.visitTime||'').localeCompare(b.it.visitTime||'');
@@ -2281,6 +2340,9 @@ function shortName(it){
 }
 function calChip(e){
   const it = e.it;
+  if(e.type === 'uploadplan'){
+    return `<span class="cev up" title="${esc(it.name)} 업로드 예정"><em>업로드</em><i>${esc(shortName(it))}</i></span>`;
+  }
   if(e.type === 'deadline'){
     return `<span class="cev dl"><em>마감</em><i>${esc(shortName(it))}</i></span>`;
   }
@@ -2305,7 +2367,7 @@ function renderCalendar(){
       const ev = eventsFor(iso);
       const chips = ev.slice(0,2).map(calChip).join('');
       const more = ev.length > 2 ? `<span class="more">+${ev.length-2}</span>` : '';
-      const tip = ev.length ? ev.map(e=>`${e.type==='deadline'?'마감':'방문'} ${e.it.name}${compText(e.it)?'('+compText(e.it)+')':''}`).join(' · ') : '';
+      const tip = ev.length ? ev.map(e=>`${e.type==='deadline'?'마감':e.type==='uploadplan'?'업로드':'방문'} ${e.it.name}${compText(e.it)?'('+compText(e.it)+')':''}`).join(' · ') : '';
       h += `<button class="cday${c===0?' sun':''}${iso===todayIso?' today':''}${iso===calSel?' sel':''}"
               data-day="${iso}" title="${esc(tip)}"
               aria-label="${calM+1}월 ${n}일${ev.length?' 일정 '+ev.length+'건':''}">
@@ -2321,11 +2383,13 @@ function renderDay(){
   const ev = eventsFor(calSel);
   const seen = new Set(), list = [];
   ev.forEach(e=>{ if(!seen.has(e.it.id)){ seen.add(e.it.id); list.push(e.it); } });
-  const vc = ev.filter(e=>e.type!=='deadline').length;
-  const dc = ev.filter(e=>e.type==='deadline').length;
+  const vc = ev.filter(e=>e.type === 'visit' || e.type === 'visited').length;
+  const uc = ev.filter(e=>e.type === 'uploadplan').length;
+  const dc = ev.filter(e=>e.type === 'deadline').length;
+  const cnt = [vc ? `방문 ${vc}` : '', uc ? `업로드 ${uc}` : '', dc ? `마감 ${dc}` : ''].filter(Boolean).join(' · ');
   const todayIso = isoOf(startOfToday());
   $('#dayHead').innerHTML = `<b>${fmtMD(calSel)}</b>${calSel===todayIso?'<span class="todaytag">오늘</span>':''}
-    <span class="dcnt">${list.length ? `방문 ${vc} · 마감 ${dc}` : '일정 없음'}</span>`;
+    <span class="dcnt">${list.length ? cnt : '일정 없음'}</span>`;
   $('#calList').innerHTML = list.length ? list.map(card).join('') : `<div class="empty slim">
       <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg></div>
       <h4>이 날은 일정이 없어요</h4>
@@ -2449,6 +2513,12 @@ function onCardClick(e){
   if(vis){
     e.preventDefault();
     openVisitSheet(vis.dataset.visit);
+    return;
+  }
+  const up = e.target.closest('[data-uploadplan]');
+  if(up){
+    e.preventDefault();
+    openUploadSheet(up.dataset.uploadplan);
     return;
   }
   const nav = e.target.closest('[data-navi]');
@@ -2653,6 +2723,53 @@ $('#vSave').addEventListener('click', ()=>{
   toast(`${it.name} · ${fmtMD(d)}${t?' '+t:''} 방문 예약 저장${who.length?' · '+who.join('·'):''}`);
 });
 
+/* ── 업로드 예정일 · 내 메모 시트 ── */
+const uscrim = $('#uscrim');
+let uploadTargetId = null;
+function openUploadSheet(id, hint){
+  const it = items.find(i=>i.id===id); if(!it) return;
+  uploadTargetId = id;
+  $('#uHint').textContent = hint || `${it.name} · ${stageLabel(stageOf(it))}`;
+  $('#u-date').value = it.uploadPlanDate || '';
+  $('#u-memo').value = it.userMemo || '';
+  $('#uClear').style.display = (it.uploadPlanDate || it.userMemo) ? '' : 'none';
+  uscrim.classList.add('show');
+}
+function closeUploadSheet(){
+  uscrim.classList.remove('show'); uploadTargetId = null;
+  if(pendingRender){ pendingRender = false; render(); }
+}
+uscrim.addEventListener('click', e=>{ if(e.target === uscrim) closeUploadSheet(); });
+$('#uClose').addEventListener('click', closeUploadSheet);
+$('#uQuicks').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const q = b.dataset.uq;
+  const t = startOfToday();
+  const plus = q === 'today' ? 0 : q === 'tomorrow' ? 1 : q === 'day2' ? 2 : 7;
+  const d = new Date(t.getFullYear(), t.getMonth(), t.getDate()+plus);
+  $('#u-date').value = isoOf(d);
+});
+$('#uClear').addEventListener('click', ()=>{
+  const it = items.find(i=>i.id===uploadTargetId); if(!it) return;
+  delete it.uploadPlanDate; delete it.userMemo;
+  save(); enqueueSave(it); syncNow(); closeUploadSheet(); render();
+  toast('업로드 예정일·메모를 지웠어요');
+});
+$('#uSave').addEventListener('click', ()=>{
+  const it = items.find(i=>i.id===uploadTargetId); if(!it) return;
+  const d = $('#u-date').value, m = $('#u-memo').value.trim();
+  if(!d && !m){ toast('예정일이나 메모를 적어 주세요'); $('#u-date').focus(); return; }
+  if(d) it.uploadPlanDate = d; else delete it.uploadPlanDate;
+  if(m) it.userMemo = m; else delete it.userMemo;
+  save(); enqueueSave(it); syncNow(); closeUploadSheet();
+  if(view === 'calendar' && d){
+    const dd = toDate(d);
+    calY = dd.getFullYear(); calM = dd.getMonth(); calSel = d;
+  }
+  render();
+  toast(d ? `${it.name} · ${fmtMD(d)} 업로드 예정 저장${m?' · 메모 남김':''}` : `${it.name} · 메모 저장`);
+});
+
 /* ── 절약액(업로드 완료) 시트 ── */
 const sscrim = $('#sscrim');
 let savingsTargetId = null;
@@ -2741,7 +2858,7 @@ $('#closeAdd').addEventListener('click', closeSheet);
 scrim.addEventListener('click', e=>{ if(e.target === scrim) closeSheet(); });
 ['f-name','f-region','f-addr'].forEach(id=>$('#'+id).addEventListener('input', updateMapPrev));
 document.addEventListener('keydown', e=>{
-  if(e.key === 'Escape'){ closeSheet(); closeVisitSheet(); closeSavingsSheet(); }
+  if(e.key === 'Escape'){ closeSheet(); closeVisitSheet(); closeSavingsSheet(); closeUploadSheet(); }
 });
 
 $('#saveAdd').addEventListener('click', ()=>{
