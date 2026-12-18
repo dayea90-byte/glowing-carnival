@@ -22,6 +22,8 @@
   --muted-2:#A9A79B;
   --line:#EDE9DC;
   --seg:#EBE6D8;
+  --ratio:#2F4F8A;
+  --ratio-soft:#EAF0FB;
   --shadow-s:0 1px 2px rgba(40,38,28,.045);
   --shadow-m:0 2px 6px rgba(40,38,28,.05), 0 12px 28px rgba(40,38,28,.055);
   --radius:22px;
@@ -184,6 +186,13 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .meta .dim{color:var(--muted);font-weight:500}
 .meta .sep{color:#D3CFC1}
 .meta .co{margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--green-soft);color:var(--green);font-weight:800;font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* 선정 카드 경쟁률 배지 — 신청/모집이 기록된 선정 건에만 표시 */
+.cratio{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:4px 10px;border-radius:10px;
+  background:var(--ratio-soft);color:var(--ratio);font-size:12.5px;font-weight:700;letter-spacing:-.02em;
+  white-space:nowrap;font-variant-numeric:tabular-nums}
+.cratio b{font-weight:800}
+.cratio .rsub{font-weight:600;opacity:.85}
+.card.cancelled .cratio{opacity:.75}
 
 /* ── place / schedule block ───────────── */
 .place{margin:10px 0 0;background:#F6F8F1;border:1px solid #E7EEE2;border-radius:14px;padding:9px 10px}
@@ -925,7 +934,7 @@ const DEFAULT_ITEMS = [
     note:'등록 12/2~12/15 · 결과 발표 12/18 · 포장 불가(홀 체험) · 매일 바뀌는 5첩 밑반찬'
   },
   {
-    id:'c5', visitPeriod:'2026-12-02~2026-12-17', name:'교동면옥 대전중리점', platform:'리뷰노트', deadline:'2026-12-17', status:'미예약',
+    id:'c5', visitPeriod:'2026-12-02~2026-12-17', name:'교동면옥 대전중리점', platform:'리뷰노트', deadline:'2026-12-17', status:'미예약', applicants:'49/15',
     region:'대전 대덕구 중리동', distance:'차 38분', companyDriveMin:8,
     address:'대전 대덕구 한밭대로 1100',
     lat:36.3582401, lng:127.4207148,
@@ -952,7 +961,7 @@ const DEFAULT_ITEMS = [
     savings:40000, used:43000, extra:3000
   },
   {
-    id:'c7', visitPeriod:'2026-12-03~2026-12-17', name:'상백', platform:'디너의여왕', deadline:'2026-12-17', status:'미예약',
+    id:'c7', visitPeriod:'2026-12-03~2026-12-17', name:'상백', platform:'디너의여왕', deadline:'2026-12-17', status:'미예약', applicants:'27/8',
     region:'대전 유성구 봉명동', distance:'유성 홈플러스 옆',
     address:'대전 유성구 한밭대로492번길 20',
     lat:36.3586325, lng:127.3526779,
@@ -988,7 +997,7 @@ const DEFAULT_ITEMS = [
     note:'28차 · 초대권 http://diq.kr/i/ZVv01kP7 · 체험 12/3~12/17 · 챗GPT 리뷰·플레이스 사진 사용 금지'
   },
   {
-    id:'c13', visitPeriod:'2026-12-05~2026-12-19', name:'음매꿀꿀관평동한우정육식당', platform:'디너의여왕', deadline:'2026-12-19', status:'미예약',
+    id:'c13', visitPeriod:'2026-12-05~2026-12-19', name:'음매꿀꿀관평동한우정육식당', platform:'디너의여왕', deadline:'2026-12-19', status:'미예약', applicants:'18/2',
     region:'대전 유성구 관평동', distance:'차 40분', companyDriveMin:26,
     address:'대전 유성구 관들2길 36 (관평동 1106) 1층',
     lat:36.42492366186025, lng:127.39134915048963,
@@ -1000,7 +1009,7 @@ const DEFAULT_ITEMS = [
     note:'캠페인 1672558 · 5차 · 12/4 발표(신청 18 / 모집 2) · 리뷰 등록 12/5~12/19(9일 남음) · 초대권 https://dinnerqueen.net/i2/RS4FHmUg'
   },
   {
-    id:'c14', visitPeriod:'2026-12-13~2026-12-18', name:'울엄마해장 탄방점 (낙곱새)', platform:'레뷰', deadline:'2026-12-18', status:'미예약',
+    id:'c14', visitPeriod:'2026-12-13~2026-12-18', name:'울엄마해장 탄방점 (낙곱새)', platform:'레뷰', deadline:'2026-12-18', status:'미예약', applicants:'92/6',
     region:'대전 서구 탄방동', distance:'차 25분', companyDriveMin:15,
     address:'대전 서구 문정로 22 (탄방동)',
     lat:36.3459256, lng:127.3823072,
@@ -1012,7 +1021,7 @@ const DEFAULT_ITEMS = [
     note:'캠페인 1449404 · 12/11 발표(신청 92 / 모집 6) · 콘텐츠 등록 12/13~12/18 · 결과 발표 12/21 · 동일 캠페인 선정자와 동반 체험 불가 · 생성형 AI 작성 불가'
   },
   {
-    id:'c15', visitPeriod:'2026-12-15~2026-12-29', name:'미스터보쌈엔족발 대전유성점', platform:'레뷰', deadline:'2026-12-29', status:'미예약',
+    id:'c15', visitPeriod:'2026-12-15~2026-12-29', name:'미스터보쌈엔족발 대전유성점', platform:'레뷰', deadline:'2026-12-29', status:'미예약', applicants:'112/5',
     region:'대전 유성구 봉명동', distance:'차 22분',
     address:'대전 유성구 문화원로 41-1 (봉명동)',
     lat:36.3603781, lng:127.3408376,
@@ -1024,7 +1033,7 @@ const DEFAULT_ITEMS = [
     note:'캠페인 1448437 · 12/14 발표(신청 112 / 모집 5) · 콘텐츠 등록 12/15~12/29 · 결과 발표 01/04 · 동일 캠페인 선정자와 동반 체험 불가 · 생성형 AI 작성 불가'
   },
   {
-    id:'c16', visitPeriod:'2026-12-15~2026-12-29', name:'흑백삼겹살 대전봉명본점', platform:'디너의여왕', deadline:'2026-12-29', status:'미예약',
+    id:'c16', visitPeriod:'2026-12-15~2026-12-29', name:'흑백삼겹살 대전봉명본점', platform:'디너의여왕', deadline:'2026-12-29', status:'미예약', applicants:'144/6',
     region:'대전 유성구 봉명동', distance:'차 17분',
     address:'대전 유성구 온천북로33번길 21-8 1층',
     lat:36.3580293, lng:127.3465021,
@@ -1036,7 +1045,7 @@ const DEFAULT_ITEMS = [
     note:'캠페인 1671990 · 19차 · 12/14 발표(신청 144 / 모집 6) · 리뷰 등록 12/15~12/29 · 예약 문의번호는 초대권 링크에서 확인 · 매장 네이버 플레이스 https://naver.me/FytH6ta9'
   },
   {
-    id:'c17', visitPeriod:'2026-12-16~2026-12-30', name:'홀리데이세븐펍 은행동본점', platform:'디너의여왕', deadline:'2026-12-30', status:'미예약',
+    id:'c17', visitPeriod:'2026-12-16~2026-12-30', name:'홀리데이세븐펍 은행동본점', platform:'디너의여왕', deadline:'2026-12-30', status:'미예약', applicants:'68/4',
     region:'대전 중구 은행동', distance:'차 35분', companyDriveMin:13,
     address:'대전 중구 목척7길 11 (은행동) 1~3층',
     lat:36.3302426, lng:127.4270304,
@@ -1048,7 +1057,7 @@ const DEFAULT_ITEMS = [
     note:'캠페인 1673154 · 11차(블로그) · 12/15 발표(신청 68 / 모집 4) · 리뷰 등록 12/16~12/30 · 클립 회차는 12차 1673156(모집 1명, 동일 조건·20초↑ 클립) · 미션: 페퍼로니 100장 피자 비주얼·3층 단체석(공간 전체 사진 1장↑)·대전역 도보 10분 강조 · 연말모임·데이트 컨셉 · 네이버 플레이스 https://naver.me/GkR3b0LC'
   },
   {
-    id:'c18', visitPeriod:'2026-12-16~2026-12-30', name:'히요리 둔산점', platform:'디너의여왕', deadline:'2026-12-30', status:'미예약',
+    id:'c18', visitPeriod:'2026-12-16~2026-12-30', name:'히요리 둔산점', platform:'디너의여왕', deadline:'2026-12-30', status:'미예약', applicants:'56/1',
     region:'대전 서구 둔산동', distance:'차 22분', companyDriveMin:10,
     address:'대전 서구 둔산로51번길 66 1층 104호 (둔산동 1353)',
     lat:36.354203, lng:127.3804818,
@@ -1060,7 +1069,7 @@ const DEFAULT_ITEMS = [
     note:'캠페인 1687075 · 14차(블로그) · 12/15 발표(신청 56 / 모집 1) · 리뷰 등록 12/16~12/30 · 같은 매장 13차 1675397(발표 12/08·리뷰 12/09~12/23), 15차 1698882(신청 12/15~12/21·발표 12/22) · 둔산동 전자랜드 뒤편, 1정부청사역 2번 출구 462m · 네이버 플레이스 https://naver.me/F0z2pLAM'
   },
   {
-    id:'c19', visitPeriod:'2026-12-19~2027-01-08', name:'피제리아614 죽동점', platform:'강남맛집', deadline:'2027-01-08', status:'미예약',
+    id:'c19', visitPeriod:'2026-12-19~2027-01-08', name:'피제리아614 죽동점', platform:'강남맛집', deadline:'2027-01-08', status:'미예약', applicants:'143/5',
     region:'대전 유성구 죽동', distance:'차 9분', cat:'그 밖의 식당',
     address:'대전 유성구 은구비로 145 (죽동 614-7)',
     lat:36.3809022, lng:127.326381,
@@ -1253,7 +1262,7 @@ function launchNavi(app){
 }
 
 /* ── 저장 ── */
-const MERGE_FIELDS = ['address','lat','lng','naver','visitDate','visitTime','companyDriveMin','visitPeriod'];
+const MERGE_FIELDS = ['address','lat','lng','naver','visitDate','visitTime','companyDriveMin','visitPeriod','applicants'];
 /* 방문 일시를 실수로 지웠을 때 한 번만 되돌린다. 이후 사용자가 고친 값은 건드리지 않는다. */
 const RESTORE_KEY = 'daye-campaign-restored_c6_1920';
 function restoreC6Once(){
@@ -1997,6 +2006,7 @@ function card(it){
       <span class="sep">·</span><span class="dim">${esc(it.region)}${it.distance?` · ${esc(distHome(it))}`:''}</span>
       ${distCompany(it)?`<span class="co" title="${esc(COMPANY_FROM)} 출발 자동차 기준">${esc(distCompany(it))}</span>`:''}
     </p>
+    ${ratioBadge(it)}
     ${periodText(it)?`<div class="vperiod" title="캠페인 체험(방문) 기간 — 이 기간 안에 방문해야 해요">📅 방문기간 <b>${esc(periodText(it))}</b></div>`:''}
     ${reserveLine(it)}
     <div class="place">
@@ -2039,6 +2049,7 @@ function card(it){
       <div class="drow"><div class="k">지역</div><div class="v">${esc(it.region)}${it.distance?` · <b>${esc(distHome(it))}</b>`:''}${it.companyDriveMin?` · <b>🏢 회사에서 차 ${Number(it.companyDriveMin)}분</b> <span style="color:var(--muted)">(${esc(COMPANY_FROM)} 출발)</span>`:''}</div></div>
       ${it.address?`<div class="drow"><div class="k">주소</div><div class="v">${esc(it.address)} · <a class="lnk" href="${mapUrl}" target="_blank" rel="noopener">지도</a> · <a class="lnk" href="${naviWebUrl(it)}" target="_blank" rel="noopener">길찾기</a></div></div>`:''}
       ${periodText(it)?`<div class="drow"><div class="k">방문기간</div><div class="v"><b>${esc(periodText(it))}</b> <span style="color:var(--muted)">(캠페인 체험·리뷰 기간)</span></div></div>`:''}
+      <div class="drow"><div class="k">경쟁률</div><div class="v">${ratioDetail(it)}</div></div>
       <div class="drow"><div class="k">예약일</div><div class="v">${vt || '미설정'}${cx?'':` · <a class="lnk" href="#" data-visit="${it.id}">${vt?'변경':'설정'}</a>`}</div></div>
       <div class="drow"><div class="k">누구랑</div><div class="v">${esc(compText(it)) || '미정'}${cx?'':` · <a class="lnk" href="#" data-visit="${it.id}">${compText(it)?'변경':'설정'}</a>`}</div></div>
       <div class="drow"><div class="k">업로드</div><div class="v">${it.uploadPlanDate ? `<b>${fmtMD(it.uploadPlanDate)}</b> 업로드 예정` : '미정'}${cx?'':` · <a class="lnk" href="#" data-uploadplan="${it.id}">${it.uploadPlanDate?'변경':'설정'}</a>`}</div></div>
@@ -2077,6 +2088,26 @@ function fmtUpd(s){
   const m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
   if(!m) return '';
   return `${Number(m[2])}/${Number(m[3])} ${m[4]}:${m[5]}`;
+}
+/* 선정 카드 경쟁률 — Supabase 선정 행의 applicants("신청/모집")가 있을 때만 계산한다.
+   기록이 없는 초기 건은 지어내지 않고 비워 두며, 상세에는 '미기록'으로 보여 준다. */
+function ratioPair(x){
+  const raw = x && x.applicants != null ? String(x.applicants).trim() : '';
+  const m = raw.match(/^(\d+)\s*\/\s*(\d+)$/);
+  if(!m) return null;
+  const n = Number(m[1]), pick = Number(m[2]);
+  if(!pick) return {n, pick, text:''};
+  return {n, pick, text:(n/pick).toFixed(1) + ':1'};
+}
+function ratioBadge(x){
+  const p = ratioPair(x);
+  if(!p || !p.text) return '';
+  return `<div class="cratio" title="신청 ${p.n}명 · 모집 ${p.pick}명 기준 경쟁률">📊 경쟁률 <b>${p.text}</b> <span class="rsub">(${p.n}/${p.pick})</span></div>`;
+}
+function ratioDetail(x){
+  const p = ratioPair(x);
+  if(!p || !p.text) return '미기록';
+  return `<b>${p.text}</b> <span style="color:var(--muted)">(신청 ${p.n}명 / 모집 ${p.pick}명)</span>`;
 }
 function rateText(x){
   const a = x && x.applicants;
