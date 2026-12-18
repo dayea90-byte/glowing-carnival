@@ -705,7 +705,7 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
     </div>
     <div class="two">
       <div class="field"><label for="f-vdate">방문 날짜 (선택)</label><input id="f-vdate" type="date"></div>
-      <div class="field"><label for="f-vtime">방문 시간 (선택)</label><input id="f-vtime" type="time"></div>
+      <div class="field"><label for="f-vtime">방문 시간 (선택)</label><select id="f-vtime"></select></div>
     </div>
     <div class="field">
       <label>누구랑 <span style="font-weight:600;color:#A9A79B">(여러 명 선택 가능)</span></label>
@@ -743,7 +743,7 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
     <div class="sheet-body">
       <div class="two">
         <div class="field"><label for="v-date">방문 날짜</label><input id="v-date" type="date"></div>
-        <div class="field"><label for="v-time">방문 시간</label><input id="v-time" type="time"></div>
+        <div class="field"><label for="v-time">방문 시간</label><select id="v-time"></select></div>
       </div>
       <div class="quicks">
         <button data-q="today">오늘</button>
@@ -1880,12 +1880,63 @@ document.querySelectorAll('#v-comp, #f-comp').forEach(box=>{
   });
 });
 
+/* ── 방문 시간: 30분 단위 12시간제 선택 ─────────────────────
+   저장 형식은 지금처럼 24시간 "HH:MM"(예: 13:00) 그대로 두고 화면에는 "오후 1:00"처럼 보여 준다.
+   기존에 "오후 1:00" 같은 12시간제나 30분 단위가 아닌 값(예: 19:20)이 저장돼 있어도 그대로 읽고 고를 수 있다. */
+const VISIT_TIME_STEP = 30;
+function visitMinutes(raw){
+  const s = String(raw == null ? '' : raw).trim();
+  if(!s) return null;
+  let m = s.match(/^(오전|오후|낮|밤|새벽)\s*(\d{1,2})\s*[:시]\s*(\d{1,2})?\s*분?$/);
+  if(m){
+    let h = Number(m[2]); const mi = Number(m[3] || 0);
+    if(h > 23 || mi > 59) return null;
+    if(m[1] === '오후' || m[1] === '밤' || m[1] === '낮'){ if(h < 12) h += 12; }
+    else if((m[1] === '오전' || m[1] === '새벽') && h === 12) h = 0;
+    if(h > 23) return null;
+    return h * 60 + mi;
+  }
+  m = s.match(/^(\d{1,2})\s*[:시]\s*(\d{1,2})?\s*분?$/);
+  if(m){
+    const h = Number(m[1]), mi = Number(m[2] || 0);
+    if(h > 23 || mi > 59) return null;
+    return h * 60 + mi;
+  }
+  return null;
+}
+function visitTimeIso(raw){
+  const v = visitMinutes(raw);
+  if(v === null) return '';
+  return String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0');
+}
+function fmtVisitTime(raw){
+  const v = visitMinutes(raw);
+  if(v === null) return String(raw == null ? '' : raw).trim();
+  const h = Math.floor(v / 60), mi = v % 60;
+  return (h < 12 ? '오전 ' : '오후 ') + (h % 12 === 0 ? 12 : h % 12) + ':' + String(mi).padStart(2, '0');
+}
+function visitTimeOptionsHtml(selectedRaw){
+  const sel = visitTimeIso(selectedRaw);
+  const list = [{ val: '', label: '시간 선택 안 함' }];
+  for(let v = 0; v < 24 * 60; v += VISIT_TIME_STEP){
+    const val = String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0');
+    list.push({ val, label: fmtVisitTime(val) });
+  }
+  if(sel && !list.some(o => o.val === sel)) list.push({ val: sel, label: fmtVisitTime(sel) });
+  return list.map(o => `<option value="${o.val}"${o.val === sel ? ' selected' : ''}>${esc(o.label)}</option>`).join('');
+}
+function fillVisitTimeSelect(el, raw){
+  if(!el) return;
+  el.innerHTML = visitTimeOptionsHtml(raw);
+  el.value = visitTimeIso(raw);
+}
+
 function visitText(it){
   if(!it.visitDate) return '';
   const st = stageOf(it);
   const done = st === 'visited' || st === 'upload';
   const who = compText(it);
-  return `${fmtMD(it.visitDate)}${it.visitTime ? ' ' + it.visitTime : ''} 방문 ${done ? '완료' : '예정'}${who ? ' · ' + who : ''}`;
+  return `${fmtMD(it.visitDate)}${it.visitTime ? ' ' + fmtVisitTime(it.visitTime) : ''} 방문 ${done ? '완료' : '예정'}${who ? ' · ' + who : ''}`;
 }
 
 /* ── 업로드 예정일 · 내 메모 ─────────────────────────────
@@ -2372,7 +2423,7 @@ function eventsFor(iso){
   const rank = x => x.type === 'visit' ? 0 : x.type === 'visited' ? 1 : x.type === 'uploadplan' ? 2 : 3;
   out.sort((a,b)=>{
     if(rank(a) !== rank(b)) return rank(a) - rank(b);
-    return (a.it.visitTime||'').localeCompare(b.it.visitTime||'');
+    return (visitTimeIso(a.it.visitTime)||'').localeCompare(visitTimeIso(b.it.visitTime)||'');
   });
   return out;
 }
@@ -2393,7 +2444,7 @@ function calChip(e){
   }
   const done = e.type === 'visited';
   const who = compText(it);
-  const meta = done ? '완료' : (it.visitTime || '방문');
+  const meta = done ? '완료' : (it.visitTime ? fmtVisitTime(it.visitTime) : '방문');
   return `<span class="cev ${done?'dn':'v'}" title="${esc(it.name)}${who?' · '+esc(who):''}"><em>${meta}</em><i>${esc(shortName(it))}${who?' · '+esc(who):''}</i></span>`;
 }
 
@@ -2721,7 +2772,7 @@ function openVisitSheet(id, hint){
   visitTargetId = id;
   $('#vHint').textContent = hint || `${it.name} · ${stageLabel(stageOf(it))}`;
   $('#v-date').value = it.visitDate || '';
-  $('#v-time').value = it.visitTime || '';
+  fillVisitTimeSelect($('#v-time'), it.visitTime || '');
   renderCompChips($('#v-comp'), $('#v-comp-custom'), compOf(it));
   $('#vClear').style.display = it.visitDate ? '' : 'none';
   vscrim.classList.add('show');
@@ -2751,7 +2802,7 @@ document.querySelector('.quicks').addEventListener('click', e=>{
 });
 $('#vSave').addEventListener('click', ()=>{
   const it = items.find(i=>i.id===visitTargetId); if(!it) return;
-  const d = $('#v-date').value, t = $('#v-time').value;
+  const d = $('#v-date').value, t = visitTimeIso($('#v-time').value);
   if(!d){ toast('방문 날짜를 골라 주세요'); $('#v-date').focus(); return; }
   it.visitDate = d;
   it.visitTime = t || '';
@@ -2765,7 +2816,7 @@ $('#vSave').addEventListener('click', ()=>{
     calY = dd.getFullYear(); calM = dd.getMonth(); calSel = d;
   }
   render();
-  toast(`${it.name} · ${fmtMD(d)}${t?' '+t:''} 방문 예약 저장${who.length?' · '+who.join('·'):''}`);
+  toast(`${it.name} · ${fmtMD(d)}${t?' '+fmtVisitTime(t):''} 방문 예약 저장${who.length?' · '+who.join('·'):''}`);
 });
 
 /* ── 업로드 예정일 · 내 메모 시트 ── */
@@ -2886,7 +2937,7 @@ function updateMapPrev(){
 function openSheet(){
   $('#f-deadline').value = '';
   $('#f-vdate').value = '';
-  $('#f-vtime').value = '';
+  fillVisitTimeSelect($('#f-vtime'), '');
   ['f-name','f-region','f-addr','f-co','f-offer','f-visit','f-reserve','f-mission','f-kw','f-note'].forEach(id=>$('#'+id).value='');
   renderCompChips($('#f-comp'), $('#f-comp-custom'), []);
   $('#f-platform').value = '레뷰';
@@ -2912,7 +2963,7 @@ $('#saveAdd').addEventListener('click', ()=>{
   if(!name){ toast('매장명을 적어 주세요'); $('#f-name').focus(); return; }
   if(!deadline){ toast('마감일을 골라 주세요'); $('#f-deadline').focus(); return; }
   const kws = $('#f-kw').value.split(',').map(s=>s.trim()).filter(Boolean);
-  const vd = $('#f-vdate').value, vt = $('#f-vtime').value;
+  const vd = $('#f-vdate').value, vt = visitTimeIso($('#f-vtime').value);
   const item = {
     id:'u'+Date.now(), custom:true, name, platform:$('#f-platform').value,
     deadline, status: vd ? '예약완료' : '진행중',
