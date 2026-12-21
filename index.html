@@ -164,6 +164,8 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .p-강남맛집{background:#FBEAE3;color:#BE5230}
 .p-디너의여왕{background:#F0E9F1;color:#7A4E80}
 .p-포블로그{background:#E7EEF3;color:#3F627D}
+.p-미블{background:#E1F2EF;color:#1C6B65}
+.p-슈퍼멤버스{background:#E8EAF6;color:#3949AB}
 .p-초청{background:#FBE8EF;color:#A63E63}
 .p-기타{background:#EFEDE6;color:#6F6C61}
 .dday{font-size:11.5px;font-weight:700;color:#7C7A6F;background:#F3F1E8;padding:4px 8px;border-radius:8px;
@@ -415,7 +417,7 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .dchip.dana{background:#FBF2E4;color:#7A5A2E}
 .pdot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.6}
 .pdot.p-레뷰{background:#2A6249}.pdot.p-리뷰노트{background:#7B6A3F}.pdot.p-디너의여왕{background:#7A4E80}
-.pdot.p-포블로그{background:#3F627D}.pdot.p-강남맛집{background:#BE5230}.pdot.p-초청{background:#A63E63}
+.pdot.p-포블로그{background:#3F627D}.pdot.p-강남맛집{background:#BE5230}.pdot.p-미블{background:#1C6B65}.pdot.p-슈퍼멤버스{background:#3949AB}.pdot.p-초청{background:#A63E63}
 .plist{display:flex;flex-direction:column;gap:9px;margin:12px 0 0}
 .pcard{background:var(--paper);border-radius:18px;padding:14px 15px 12px;box-shadow:var(--shadow-s);
   border:1px solid rgba(255,255,255,.8);animation:rise .3s cubic-bezier(.22,.7,.3,1) both}
@@ -698,7 +700,7 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
       <div class="field"><label for="f-platform">플랫폼</label>
         <select id="f-platform">
           <option>레뷰</option><option>리뷰노트</option><option>강남맛집</option>
-          <option>디너의여왕</option><option>포블로그</option><option>초청</option><option>기타</option>
+          <option>디너의여왕</option><option>포블로그</option><option>미블</option><option>슈퍼멤버스</option><option>초청</option><option>기타</option>
         </select>
       </div>
       <div class="field"><label for="f-deadline">마감일 *</label><input id="f-deadline" type="date"></div>
@@ -1858,7 +1860,7 @@ function visible(){
     });
   }
   if(sortMode === 'platform'){
-    const order = ['레뷰','리뷰노트','강남맛집','디너의여왕','포블로그','초청','기타'];
+    const order = ['레뷰','리뷰노트','강남맛집','디너의여왕','포블로그','미블','슈퍼멤버스','초청','기타'];
     out.sort((a,b)=>{
       const pa = order.indexOf(a.platform), pb = order.indexOf(b.platform);
       if(pa !== pb) return pa - pb;
@@ -2256,7 +2258,7 @@ function pendingPanel(){
   const total = pendingCount();
   const cxN = pendingCancelCount();
   const counts = pendingCounts();
-  const plats = ['레뷰','리뷰노트','디너의여왕','포블로그','강남맛집','초청'];
+  const plats = ['레뷰','리뷰노트','디너의여왕','포블로그','강남맛집','미블','슈퍼멤버스','초청'];
   const chips = [`<button class="pfchip${pendingShow==='active' && pendingPlatform==='all'?' on':''}" data-pf="all">전체 <b>${total}</b></button>`]
     .concat(plats.filter(p=>counts[p] != null).map(p=>
       `<button class="pfchip${pendingShow==='active' && pendingPlatform===p?' on':''}" data-pf="${p}"><span class="pdot p-${p}"></span>${p} <b>${counts[p]}</b></button>`
