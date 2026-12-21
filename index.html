@@ -1090,7 +1090,7 @@ let candidates = JSON.parse(JSON.stringify(DEFAULT_CANDIDATES));
 let pendingPlatform = 'all';
 let pendingShow = 'active';   /* active | cancel — 신청 현황 안에서 취소 표시만 보기 */
 let candRegion = 'all';       /* all | 대전·세종 | 당진 | 서울 | __out */
-let candSort = 'deadline';    /* deadline(기본) | amount | ratio — 신청 후보 전용 정렬 */
+let candSort = 'deadline';    /* deadline(기본) | amount | ratio | ratioHigh — 신청 후보 전용 정렬 */
 let candView = 'all';         /* all | new | home | dana — 신청 후보 모아보기 탭 */
 const CAND_HOME_MIN = 12;     /* 집(노은동)에서 차로 이 분 이내면 '지족·노은·반석' 탭에 포함 */
 const BIG_OFFER_MIN = 70000;  /* '🚗 1시간·7만+' 탭: 제공 금액 7만 원 이상 */
@@ -1754,6 +1754,13 @@ function candCompare(a, b){
     if(ra !== rb) return ra - rb;                /* 경쟁률 낮은순, 정보 없음은 뒤 */
     return candByDeadline(a, b);
   }
+  if(candSort === 'ratioHigh'){
+    const ra = offerRatio(a), rb = offerRatio(b);
+    const fa = Number.isFinite(ra), fb = Number.isFinite(rb);
+    if(fa !== fb) return fa ? -1 : 1;            /* 경쟁률 높은순, 정보 없음은 뒤 */
+    if(fa && ra !== rb) return rb - ra;
+    return candByDeadline(a, b);
+  }
   return candByDeadline(a, b);
 }
 function regCls(r){ return r === '대전·세종' ? 'r1' : r === '당진' ? 'r2' : r === '서울' ? 'r3' : ''; }
@@ -2343,13 +2350,14 @@ function candidatePanel(){
     : candView==='cafe' ? (gcnt.cafe ? '지역 칩을 바꾸거나 전체를 눌러 모든 후보를 보세요.' : '전체 탭에서 카페·디저트 후보가 추가되면 여기 모여요.')
     : '지역 칩을 눌러 다른 지역을 보거나 검색을 지워 보세요.';
   const sortOpts = candView==='big'
-    ? [['amount','금액 높은순'],['near','집 가까운 순'],['deadline','마감일순'],['ratio','경쟁률 낮은순']]
+    ? [['amount','금액 높은순'],['near','집 가까운 순'],['deadline','마감일순'],['ratio','경쟁률 낮은순'],['ratioHigh','경쟁률 높은순']]
     : (candView==='home' || candView==='dana')
-    ? [['near', candView==='home' ? '집 가까운 순' : '다나네 가까운 순'],['deadline','마감일순'],['amount','금액 높은순'],['ratio','경쟁률 낮은순']]
-    : [['deadline','마감일순'],['amount','금액 높은순'],['ratio','경쟁률 낮은순']];
+    ? [['near', candView==='home' ? '집 가까운 순' : '다나네 가까운 순'],['deadline','마감일순'],['amount','금액 높은순'],['ratio','경쟁률 낮은순'],['ratioHigh','경쟁률 높은순']]
+    : [['deadline','마감일순'],['amount','금액 높은순'],['ratio','경쟁률 낮은순'],['ratioHigh','경쟁률 높은순']];
   const sortBar = `<div class="csort" role="group" aria-label="신청 후보 정렬"><span class="lb">정렬</span>${sortOpts.map(([k,l])=>`<button class="sfchip${candSort===k?' on':''}" type="button" data-cs="${k}" aria-pressed="${candSort===k?'true':'false'}">${l}</button>`).join('')}</div>`;
   const sortHint = candSort === 'amount' ? '제공 금액이 큰 후보부터예요. 금액 표기가 없는 후보는 맨 뒤로 보냈어요.'
     : candSort === 'ratio' ? '경쟁률(신청÷모집)이 낮아 당첨 확률이 높은 후보부터예요. 경쟁률 정보가 없는 후보는 맨 뒤로 보냈어요.'
+    : candSort === 'ratioHigh' ? '경쟁률(신청÷모집)이 높은 후보부터예요. 경쟁률 정보가 없는 후보는 맨 뒤로 보냈어요.'
     : candSort === 'near' ? (candView==='dana' ? `다나네(서구 둔산)에서 직선거리로 가까운 후보부터예요. 좌표가 없는 후보는 맨 뒤로 보냈어요.` : `집(노은동)에서 차로 가까운 후보부터예요. 거리 표기가 없는 후보는 맨 뒤로 보냈어요.`) : '';
   const viewHint = candView==='new' ? `오늘·어제 새로 추가된 후보만 모았어요 · ${cnt.new}건`
     : candView==='home' ? `집에서 차 ${CAND_HOME_MIN}분 이내이거나 지족·노은·반석인 후보만 모았어요 · ${cnt.home}건`

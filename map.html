@@ -721,6 +721,9 @@ function cmp(a, b, base){
     if(x !== y) return x - y;
   } else if(S.sort === 'ratio'){
     if(a.ratio !== b.ratio) return a.ratio - b.ratio;
+  } else if(S.sort === 'ratio-desc'){
+    const x = isFinite(a.ratio) ? a.ratio : -Infinity, y = isFinite(b.ratio) ? b.ratio : -Infinity;
+    if(x !== y) return y - x;                    /* 경쟁률 높은 순, 정보 없음은 뒤 */
   } else if(S.sort === 'deadline'){
     const x = a.deadline || '9999-99-99', y = b.deadline || '9999-99-99';
     if(x !== y) return x.localeCompare(y);
@@ -938,7 +941,7 @@ function drawChips(rows, base){
     amtChips.map(([v,l]) => `<button class="chip${S.amount === v ? ' on' : ''}" data-amount="${v}">${l}</button>`).join('');
 
   /* 정렬 칩 */
-  const sorts = [['near','가까운 순'],['amount-desc','금액 높은 순'],['amount-asc','금액 낮은 순'],['ratio','경쟁률 낮은 순'],['deadline','마감 임박 순']];
+  const sorts = [['near','가까운 순'],['amount-desc','금액 높은 순'],['amount-asc','금액 낮은 순'],['ratio','경쟁률 낮은 순'],['ratio-desc','경쟁률 높은 순'],['deadline','마감 임박 순']];
   $('#sortRow').innerHTML = `<span class="lbl">정렬</span>` + sorts.map(([k,l]) =>
     `<button class="chip${S.sort === k ? ' on' : ''}" data-sort="${k}" aria-pressed="${S.sort === k}">${l}</button>`).join('');
 }
