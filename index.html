@@ -62,12 +62,15 @@ a{color:inherit;text-decoration:none}
   box-shadow:0 0 0 5px rgba(39,91,67,.13)}
 h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin:0}
 .head-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  margin:9px 0 0 25px;padding-right:1px}
+  flex-wrap:wrap;row-gap:4px;margin:9px 0 0 25px;padding-right:1px}
 .head-date{font-size:14.5px;font-weight:500;color:var(--muted);letter-spacing:-.022em}
 .saving{display:inline-flex;align-items:center;gap:5px;flex:none;
   background:var(--peach);color:var(--peach-ink);
   font-size:12.5px;font-weight:700;padding:6px 10px 6px 8px;border-radius:100px;letter-spacing:-.02em}
 .saving b{font-weight:800;font-variant-numeric:tabular-nums}
+button.saving{border:0;cursor:pointer;font-family:inherit;letter-spacing:inherit;transition:transform .12s ease}
+button.saving:active{transform:scale(.96)}
+.saving-more{font-size:13px;font-weight:800;opacity:.65;margin-left:1px;line-height:1}
 .syncbar{display:flex;align-items:center;gap:6px;margin:8px 0 0 25px;min-height:20px}
 .syncbadge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;letter-spacing:-.015em;
   color:#7a857c;background:rgba(39,91,67,.06);padding:4px 9px;border-radius:100px;
@@ -385,6 +388,35 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
 .pfchip b{font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink-2)}
 .pfchip.on{background:var(--green);border-color:var(--green);color:#fff}
 .pfchip.on b{color:#fff}
+/* ── 월별 절약 (업로드완료 월별 칩 · 월별 내역 시트) ── */
+.umonths{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0 0;padding:1px 2px 2px}
+.umchip{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#6F6C61;
+  background:var(--paper);border:1px solid var(--line);border-radius:100px;padding:7px 11px;letter-spacing:-.03em;white-space:nowrap}
+.umchip b{font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.umchip.on{background:var(--green);border-color:var(--green);color:#fff}
+.umchip.on b{color:#fff}
+.umchip.zero{color:var(--muted-2)}
+.msum{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;border-radius:16px;
+  background:var(--green);color:#fff;margin:2px 0 12px;box-shadow:0 4px 14px rgba(39,91,67,.18)}
+.msum-l{font-size:12.5px;font-weight:700;opacity:.9;white-space:nowrap}
+.msum-r{text-align:right;min-width:0}
+.msum-r b{display:block;font-size:22px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.msum-r span{display:block;margin-top:3px;font-size:11px;font-weight:600;opacity:.85;letter-spacing:-.02em}
+.mlist{display:flex;flex-direction:column;gap:9px;padding-bottom:4px}
+.mcard{padding:13px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-s)}
+.mcard.cur{border-color:#C9D8C9;background:#F6FAF5}
+.mhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.mtitle{font-size:15px;font-weight:800;letter-spacing:-.04em;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.mcur{font-size:10.5px;font-weight:800;color:var(--green);background:var(--green-soft);border-radius:100px;padding:3px 7px;letter-spacing:-.02em}
+.mamount{font-size:16.5px;font-weight:800;color:var(--peach-ink);font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
+.mmeta{margin-top:4px;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:-.02em;line-height:1.5}
+.mshops{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.mshop{display:inline-flex;align-items:baseline;gap:4px;font-size:11.5px;font-weight:600;color:var(--ink-2);
+  background:#F5F3EA;border-radius:8px;padding:4px 7px;letter-spacing:-.03em;max-width:100%}
+.mshop b{font-weight:800;color:var(--peach-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mempty{margin-top:8px;font-size:11.5px;font-weight:600;color:var(--muted-2);letter-spacing:-.03em}
+.mlink{margin-top:9px;display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;color:var(--green);
+  text-decoration:underline;text-underline-offset:2px;padding:2px 0}
 /* 신청 후보 전체 / 🆕 NEW 전환 탭 */
 .cnewseg{display:inline-flex;gap:2px;margin:11px 0 0;background:#EFEDE3;border-radius:100px;padding:3px;max-width:100%;
   overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -572,6 +604,8 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
   .viewbtn{padding:0 8px;font-size:11.5px}
   .sortsel select{padding:0 22px 0 9px;font-size:12.5px}
   .cday{min-height:52px}
+  .msum{flex-direction:column;align-items:flex-start;gap:4px}
+  .msum-r{text-align:left}
 }
 </style>
 </head>
@@ -585,7 +619,7 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
     </div>
     <div class="head-sub">
       <span class="head-date" id="todayLabel">2026년 12월 2일 수요일</span>
-      <span class="saving" id="savingPill">누적 절약 <b id="savingVal">40,000원</b></span>
+      <button class="saving" id="savingPill" type="button" title="월별 절약 내역 보기" aria-haspopup="dialog" aria-controls="mscrim" aria-expanded="false"><span id="savingLabel">12월 절약</span> <b id="savingVal">40,000원</b><span class="saving-more" aria-hidden="true">›</span></button>
     </div>
     <div class="syncbar">
       <span class="syncbadge" id="syncBadge" data-state="loading" title="아이폰·갤럭시·PC 공용 저장소">동기화 확인 중…</span>
@@ -653,6 +687,8 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
       목록
     </button>
   </div>
+
+  <section class="umonths" id="uploadMonths" hidden aria-label="업로드 완료 월별 절약 요약"></section>
 
   <main class="list" id="list" aria-live="polite"></main>
 
@@ -812,6 +848,18 @@ h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.045em;margin
     <div class="sheet-foot">
       <button class="cancel" id="sClose">취소</button>
       <button class="ok" id="sSave">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="mscrim" role="dialog" aria-modal="true" aria-label="월별 절약 내역">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2>월별 절약 내역</h2>
+    <p class="hint" id="mHint">업로드완료 항목의 순수 절약액을 달별로 모았어요.</p>
+    <div class="sheet-body" id="mBody"></div>
+    <div class="sheet-foot">
+      <button class="ok" id="mClose" type="button">닫기</button>
     </div>
   </div>
 </div>
@@ -1150,6 +1198,7 @@ const BIG_DRIVE_MAX = 60;     /* '🚗 1시간·7만+' 탭: 집에서 차로 60�
 const DANA_HOME = { lat: 36.342675, lng: 127.393540, km: 3.5, label: '다나네(둔산)' };  /* e편한세상둔산 */
 let metaHoldUntil = 0;        /* 방금 내가 저장한 meta 행을 서버의 옛 값으로 덮지 않는다 */
 let filter = 'all';
+let uploadMonth = 'all';      /* 업로드완료 탭 월별 필터: 'all' | 'YYYY-MM' */
 let query = '';
 let sortMode = 'deadline';
 let view = 'list';
@@ -1166,6 +1215,80 @@ const fmtMD = iso => { const d = toDate(iso); return `${d.getMonth()+1}/${d.getD
 const daysLeft = it => { const dl = it.effective || it.deadline; return dl ? Math.round((toDate(dl) - startOfToday()) / 86400000) : null; };
 const daysUntil = iso => Math.round((toDate(iso) - startOfToday()) / 86400000);
 const money = n => Number(n||0).toLocaleString('ko-KR');
+
+/* ── 월별 절약 ────────────────────────────────────────────
+   업로드완료 항목의 순수 절약액을 실제로 발생한 달(YYYY-MM)로 묶는다.
+   우선순위: 명시 저장 savingMonth → 방문일 → 업로드·완료일 → 마감일 → 이번 달.
+   기존 자료는 visitDate(2026-12)가 있어 그대로 2026-12로 잡힌다. */
+function monthKeyOf(raw){
+  if(raw == null) return '';
+  const s = String(raw).trim();
+  if(!s) return '';
+  let m = s.match(/(\d{4})\s*[-./]\s*(\d{1,2})/);
+  if(!m) m = s.match(/^(\d{4})(\d{2})$/);
+  if(m){
+    const mo = Number(m[2]);
+    if(mo >= 1 && mo <= 12) return `${m[1]}-${String(mo).padStart(2,'0')}`;
+  }
+  const d = new Date(s);
+  if(!isNaN(d.getTime())) return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  return '';
+}
+function currentMonthKey(d){
+  const t = d || new Date();
+  return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`;
+}
+function savingMonthOf(it, now){
+  if(!it) return currentMonthKey(now);
+  const explicit = monthKeyOf(it.savingMonth);
+  if(explicit) return explicit;
+  const fields = [it.visitDate, it.visitedAt, it.uploadDate, it.doneDate, it.reviewDoneDate, it.savingsUpdatedAt, it.due, it.deadline, it.effective, it.visitPeriod];
+  for(const f of fields){
+    const mk = monthKeyOf(f);
+    if(mk) return mk;
+  }
+  return currentMonthKey(now);
+}
+const savingOf = it => Number(it && it.savings) || 0;
+const usedOf = it => Number(it && it.used) || 0;
+const extraOf = it => Number(it && it.extra) || 0;
+function monthTitle(mk){
+  const m = String(mk||'').match(/^(\d{4})-(\d{2})$/);
+  return m ? `${m[1]}년 ${Number(m[2])}월` : (mk || '');
+}
+function monthShort(mk){
+  const m = String(mk||'').match(/^(\d{4})-(\d{2})$/);
+  if(!m) return mk || '';
+  const cur = currentMonthKey();
+  return m[1] === cur.slice(0,4) ? `${Number(m[2])}월` : `${m[1].slice(2)}년 ${Number(m[2])}월`;
+}
+function monthlySavings(now){
+  const cur = currentMonthKey(now);
+  const map = new Map();
+  items.forEach(it=>{
+    if(stageOf(it) !== 'upload') return;
+    const mk = savingMonthOf(it, now);
+    let g = map.get(mk);
+    if(!g){ g = {month: mk, count: 0, savings: 0, used: 0, extra: 0, items: []}; map.set(mk, g); }
+    g.count++;
+    g.savings += savingOf(it);
+    g.used += usedOf(it);
+    g.extra += extraOf(it);
+    g.items.push(it);
+  });
+  if(!map.has(cur)) map.set(cur, {month: cur, count: 0, savings: 0, used: 0, extra: 0, items: []});
+  const months = Array.from(map.values()).sort((a,b)=> b.month.localeCompare(a.month));
+  const total = months.reduce((a,g)=>({count:a.count+g.count, savings:a.savings+g.savings, used:a.used+g.used, extra:a.extra+g.extra}), {count:0, savings:0, used:0, extra:0});
+  return {current: cur, months, total};
+}
+function uploadMonthsHtml(){
+  const ms = monthlySavings();
+  const parts = [`<button class="umchip${uploadMonth==='all'?' on':''}" type="button" data-umonth="all">전체 <b>${ms.total.count}건 · ${money(ms.total.savings)}원</b></button>`];
+  ms.months.forEach(g=>{
+    parts.push(`<button class="umchip${uploadMonth===g.month?' on':''}${g.count?'':' zero'}" type="button" data-umonth="${g.month}">${esc(monthShort(g.month))} <b>${g.count}건 · ${money(g.savings)}원</b></button>`);
+  });
+  return parts.join('');
+}
 /* 취소는 '취소'로 저장하고, 예전 값 'cancelled'도 같이 취소로 읽는다 */
 const isCancelled = it => !!it && (it.status === '취소' || it.status === 'cancelled');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1451,8 +1574,8 @@ function enqueueDelete(id){
   saveOutbox();
 }
 function sheetsOpen(){
-  const a = $('#scrim'), b = $('#vscrim'), c = $('#sscrim'), d = $('#nscrim'), e = $('#uscrim');
-  return !!(a && a.classList.contains('show')) || !!(b && b.classList.contains('show')) || !!(c && c.classList.contains('show')) || !!(d && d.classList.contains('show')) || !!(e && e.classList.contains('show'));
+  const a = $('#scrim'), b = $('#vscrim'), c = $('#sscrim'), d = $('#nscrim'), e = $('#uscrim'), f = $('#mscrim');
+  return !!(a && a.classList.contains('show')) || !!(b && b.classList.contains('show')) || !!(c && c.classList.contains('show')) || !!(d && d.classList.contains('show')) || !!(e && e.classList.contains('show')) || !!(f && f.classList.contains('show'));
 }
 
 /* 못 올린 변경을 서버로 보낸다 */
@@ -1824,7 +1947,10 @@ function renderStats(){
   live.forEach(i=>{ const s = stageOf(i); if(cnt[s] != null) cnt[s]++; });
   const cancel = items.length - live.length;
   const soon = live.filter(i=>{ const d = daysLeft(i); return stageOf(i)!=='upload' && d !== null && d>=0 && d<=7; }).length;
-  const saving = live.filter(i=>stageOf(i)==='upload').reduce((a,i)=>a + (Number(i.savings)||0), 0);
+  const ms = monthlySavings();
+  const saving = ms.total.savings;
+  const curGroup = ms.months.find(g=>g.month === ms.current) || {savings:0, count:0};
+  const curMonth = Number(String(ms.current).slice(5)) || (new Date().getMonth()+1);
   const pend = pendingCount();
 
   const candSel = candSelCount(), candTotal = candActive().length;
@@ -1847,8 +1973,12 @@ function renderStats(){
     if(el) el.textContent = ` (${tabs[k]})`;
   });
 
-  $('#savingVal').textContent = money(saving) + '원';
-  $('#footCnt').textContent = `신청 현황 ${pend}건 · 진행중 ${cnt.ing} · 예약완료 ${cnt.booked} · 방문완료 ${cnt.visited} · 업로드완료 ${cnt.upload}${cancel?` · 취소 ${cancel}`:''} · 누적 절약 ${money(saving)}원`;
+  const savingLbl = $('#savingLabel');
+  if(savingLbl) savingLbl.textContent = `${curMonth}월 절약`;
+  $('#savingVal').textContent = money(curGroup.savings) + '원';
+  const savingPill = $('#savingPill');
+  if(savingPill) savingPill.title = `월별 절약 내역 보기 · 이번 달 ${money(curGroup.savings)}원 · 전체 누적 ${money(saving)}원`;
+  $('#footCnt').textContent = `신청 현황 ${pend}건 · 진행중 ${cnt.ing} · 예약완료 ${cnt.booked} · 방문완료 ${cnt.visited} · 업로드완료 ${cnt.upload}${cancel?` · 취소 ${cancel}`:''} · ${curMonth}월 절약 ${money(curGroup.savings)}원 · 누적 ${money(saving)}원`;
 
   document.querySelectorAll('.stat').forEach(b=>{
     b.classList.toggle('on', b.dataset.filter === filter);
@@ -1874,6 +2004,7 @@ function visible(){
   else out = out.filter(i=>!isCancelled(i));
   if(filter === 'ing' || filter === 'booked' || filter === 'visited' || filter === 'upload'){
     out = out.filter(i=>stageOf(i) === filter);
+    if(filter === 'upload' && uploadMonth !== 'all') out = out.filter(i=>savingMonthOf(i) === uploadMonth);
   }
   else if(filter === 'soon') out = out.filter(i=>{ const d = daysLeft(i); return stageOf(i)!=='upload' && d !== null && d>=0 && d<=7; });
   if(query.trim()){
@@ -2560,9 +2691,15 @@ function render(){
   const isCal = view === 'calendar';
   const isPend = !isCal && filter === 'pending';
   const isCand = !isCal && filter === 'candidates';
+  const isUpload = !isCal && filter === 'upload';
   $('#tabsRow').hidden = isCal;
   $('#toolRow').hidden = isCal;
   $('#calBar').hidden = !isCal;
+  const umBox = $('#uploadMonths');
+  if(umBox){
+    umBox.hidden = !isUpload;
+    if(isUpload) umBox.innerHTML = uploadMonthsHtml();
+  }
   $('#list').hidden = isCal || isPend || isCand;
   $('#pendWrap').hidden = !(isPend || isCand);
   $('#calWrap').hidden = !isCal;
@@ -2703,6 +2840,8 @@ function onCardClick(e){
 }
 
 $('.app').addEventListener('click', e=>{
+  const um = e.target.closest('[data-umonth]');
+  if(um){ uploadMonth = um.dataset.umonth; render(); return; }
   const jump = e.target.closest('[data-jump]');
   if(jump){
     filter = jump.dataset.jump;
@@ -2785,6 +2924,7 @@ $('.app').addEventListener('click', e=>{
 $('#stats').addEventListener('click', e=>{
   const b = e.target.closest('.stat'); if(!b) return;
   filter = b.dataset.filter;
+  if(filter === 'upload') uploadMonth = 'all';
   if(filter === 'pending'){ pendingShow = 'active'; pendingPlatform = 'all'; }
   if(view !== 'list'){ view = 'list'; }
   render();
@@ -2793,6 +2933,7 @@ $('#stats').addEventListener('click', e=>{
 $('#seg').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
   filter = b.dataset.tab;
+  if(filter === 'upload') uploadMonth = 'all';
   if(filter === 'pending'){ pendingShow = 'active'; pendingPlatform = 'all'; }
   render();
 });
@@ -2975,9 +3116,74 @@ $('#sSave').addEventListener('click', ()=>{
   if(link) it.reviewUrl = link; else delete it.reviewUrl;
   it.status = '완료';
   delete it.prevStatus; delete it.cancelledAt;
+  /* 월별 귀속: 방문·완료·마감 날짜가 비어 있으면 지금 달을 savingMonth에 명시 저장해
+     달이 바뀌어도 이 항목이 다른 달로 옮겨 가지 않게 한다. 처음 저장한 달은 편집해도 유지된다. */
+  if(!monthKeyOf(it.savingMonth)){
+    const hasDate = [it.visitDate, it.visitedAt, it.uploadDate, it.doneDate, it.reviewDoneDate, it.due, it.deadline, it.effective, it.visitPeriod].some(x=>monthKeyOf(x));
+    if(!hasDate) it.savingMonth = currentMonthKey();
+  }
+  if(!it.savingsUpdatedAt) it.savingsUpdatedAt = new Date().toISOString();
   save(); enqueueSave(it); syncNow(); closeSavingsSheet(); render();
   toast(`${it.name} · 업로드완료 · 순수 절약 ${money(v)}원`);
 });
+
+/* ── 월별 절약 내역 시트 ── */
+const mscrim = $('#mscrim');
+function monthlySheetHtml(){
+  const ms = monthlySavings();
+  const t = ms.total;
+  const head = `<div class="msum">
+    <div class="msum-l">전체 누적</div>
+    <div class="msum-r"><b>${money(t.savings)}원</b><span>${t.count}건 · 이용 ${money(t.used)}원 · 추가 ${money(t.extra)}원</span></div>
+  </div>`;
+  const cards = ms.months.map(g=>{
+    const isCur = g.month === ms.current;
+    const list = g.items.slice().sort((a,b)=> savingOf(b) - savingOf(a) || String(a.name||'').localeCompare(String(b.name||''),'ko'));
+    const shops = list.map(it=>`<span class="mshop">${esc(it.name)} <b>${money(savingOf(it))}원</b></span>`).join('');
+    return `<section class="mcard${isCur?' cur':''}">
+      <div class="mhead">
+        <div class="mtitle">${esc(monthTitle(g.month))}${isCur?'<span class="mcur">이번 달</span>':''}</div>
+        <div class="mamount">${money(g.savings)}원</div>
+      </div>
+      <div class="mmeta">${g.count}건 · 이용 ${money(g.used)}원 · 추가 ${money(g.extra)}원 · 순수 절약 ${money(g.savings)}원</div>
+      ${g.count ? `<div class="mshops">${shops}</div>` : `<div class="mempty">이 달에 올린 체험단이 아직 없어요.</div>`}
+      ${g.count ? `<button class="mlink" type="button" data-msmonth="${g.month}">이 달 업로드완료 목록 보기 →</button>` : ''}
+    </section>`;
+  }).join('');
+  return head + `<div class="mlist">${cards}</div>`;
+}
+function openMonthlySheet(){
+  const body = $('#mBody'), sc = $('#mscrim');
+  if(!body || !sc) return;
+  body.innerHTML = monthlySheetHtml();
+  sc.classList.add('show');
+  const pill = $('#savingPill');
+  if(pill) pill.setAttribute('aria-expanded', 'true');
+}
+function closeMonthlySheet(){
+  const sc = $('#mscrim');
+  if(sc) sc.classList.remove('show');
+  const pill = $('#savingPill');
+  if(pill) pill.setAttribute('aria-expanded', 'false');
+}
+if(mscrim){
+  mscrim.addEventListener('click', e=>{
+    if(e.target === mscrim){ closeMonthlySheet(); return; }
+    const ml = e.target.closest('[data-msmonth]');
+    if(ml){
+      uploadMonth = ml.dataset.msmonth;
+      filter = 'upload';
+      if(view !== 'list') view = 'list';
+      closeMonthlySheet();
+      render();
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+  });
+  const mc = $('#mClose');
+  if(mc) mc.addEventListener('click', closeMonthlySheet);
+}
+const savingPillEl = $('#savingPill');
+if(savingPillEl) savingPillEl.addEventListener('click', openMonthlySheet);
 
 /* ── 추가 시트 ── */
 const scrim = $('#scrim');
@@ -3015,7 +3221,7 @@ $('#closeAdd').addEventListener('click', closeSheet);
 scrim.addEventListener('click', e=>{ if(e.target === scrim) closeSheet(); });
 ['f-name','f-region','f-addr'].forEach(id=>$('#'+id).addEventListener('input', updateMapPrev));
 document.addEventListener('keydown', e=>{
-  if(e.key === 'Escape'){ closeSheet(); closeVisitSheet(); closeSavingsSheet(); closeUploadSheet(); }
+  if(e.key === 'Escape'){ closeSheet(); closeVisitSheet(); closeSavingsSheet(); closeUploadSheet(); closeMonthlySheet(); }
 });
 
 $('#saveAdd').addEventListener('click', ()=>{
