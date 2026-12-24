@@ -431,6 +431,25 @@ button.saving:active{transform:scale(.96)}
 .cnewseg button.on:active{background:#fff}
 .cnewseg .lb{display:inline-flex;align-items:center;padding:0 6px 0 9px;font-size:11px;font-weight:800;color:#A9A79B;letter-spacing:-.02em}
 .cnhint{margin:6px 2px 0;font-size:11px;font-weight:700;color:#BE5230;letter-spacing:-.03em;line-height:1.5}
+/* 신청 후보 금액대 추천 바 (보기 탭 바로 아래) + 상단 고액 바로가기 */
+.camtseg{margin-top:8px}
+.camtseg button.on[data-camt="50k"]{color:#7A5A2E;background:#FFF8EA}
+.camtseg button.on[data-camt="70k"]{color:#B4552F;background:#FFF1E8}
+.camtseg button.on[data-camt="100k"]{color:#7A4E80;background:#F8EEF9}
+.camtseg button.on[data-camt="50k"] b{color:#7A5A2E}
+.camtseg button.on[data-camt="70k"] b{color:#B4552F}
+.camtseg button.on[data-camt="100k"] b{color:#7A4E80}
+.amtjump{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:9px 0 0}
+.amtjump button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:0;padding:8px 5px;
+  border-radius:13px;border:1px solid var(--line);box-shadow:var(--shadow-s);font-size:12.5px;font-weight:800;
+  letter-spacing:-.03em;white-space:nowrap;transition:transform .12s ease}
+.amtjump button b{font-weight:800;font-variant-numeric:tabular-nums;font-size:13.5px}
+.amtjump button:active{transform:scale(.97)}
+.amtjump button[data-camtjump="100k"]{background:#F8EEF9;border-color:#E6D2E8;color:#7A4E80}
+.amtjump button[data-camtjump="70k"]{background:#FFF1E8;border-color:#F3D9C6;color:#B4552F}
+.amtjump button[data-camtjump="50k"]{background:#FFF8EA;border-color:#EFE0BE;color:#7A5A2E}
+.amtjump button.on{box-shadow:0 0 0 2px currentColor inset}
+.amtgold{flex:none;font-size:11px;font-weight:800;padding:4px 8px;border-radius:100px;background:#F8EEF9;color:#7A4E80;letter-spacing:-.02em;white-space:nowrap}
 /* 신청 후보 정렬 바 */
 .csort{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:9px 0 0}
 .csort .lb{flex:none;font-size:11px;font-weight:800;color:#A9A79B;letter-spacing:-.02em;margin-right:1px}
@@ -643,6 +662,12 @@ button.saving:active{transform:scale(.96)}
     <button class="quicklink" type="button" data-jump="candidates">
       <b>신청 후보</b><span class="qb zero" id="qlCandN">0/26</span>
     </button>
+  </div>
+
+  <div class="amtjump" role="group" aria-label="고액 후보 바로가기">
+    <button type="button" data-camtjump="100k" title="제공 금액 10만 원 이상(≥ 100,000원) 신청 후보만 보기">💎 10만↑ <b id="qlAmt100">0</b></button>
+    <button type="button" data-camtjump="70k" title="제공 금액 7만 원 이상(≥ 70,000원) 신청 후보만 보기">🔥 7만↑ <b id="qlAmt70">0</b></button>
+    <button type="button" data-camtjump="50k" title="제공 금액 5만 원 이상(≥ 50,000원) 신청 후보만 보기">💰 5만↑ <b id="qlAmt50">0</b></button>
   </div>
 
   <div class="searchrow">
@@ -1203,7 +1228,9 @@ let pendingPlatform = 'all';
 let pendingShow = 'active';   /* active | cancel — 신청 현황 안에서 취소 표시만 보기 */
 let candRegion = 'all';       /* all | 대전·세종 | 당진 | 서울 | __out */
 let candSort = 'deadline';    /* deadline(기본) | amount | ratio | ratioHigh — 신청 후보 전용 정렬 */
-let candView = 'all';         /* all | new | home | dana — 신청 후보 모아보기 탭 */
+let candView = 'all';         /* all | new | home | dana | big | cafe — 신청 후보 모아보기 탭 */
+let candAmt = 'all';          /* all | 50k | 70k | 100k — 신청 후보 금액대 추천(제공 금액 이상 누적) */
+const CAND_AMT_TIERS = [['all','전체',0],['50k','💰 5만↑',50000],['70k','🔥 7만↑',70000],['100k','💎 10만↑',100000]];
 const CAND_HOME_MIN = 12;     /* 집(노은동)에서 차로 이 분 이내면 '지족·노은·반석' 탭에 포함 */
 const BIG_OFFER_MIN = 70000;  /* '🚗 1시간·7만+' 탭: 제공 금액 7만 원 이상 */
 const BIG_DRIVE_MAX = 60;     /* '🚗 1시간·7만+' 탭: 집에서 차로 60분 이내 */
@@ -1863,6 +1890,12 @@ function candViewMatch(x, v){
   if(v === 'cafe') return candIsCafe(x);
   return true;
 }
+/* 금액대 추천(💰 5만↑ · 🔥 7만↑ · 💎 10만↑): 각 기준금액 이상(>=)으로 겹쳐서 센다.
+   5만↑ = 50,000원 이상, 7만↑ = 70,000원 이상, 10만↑ = 100,000원 이상. */
+function candAmtMin(a){ const t = CAND_AMT_TIERS.find(o=>o[0] === a); return t ? t[2] : 0; }
+function candAmtLabel(a){ const t = CAND_AMT_TIERS.find(o=>o[0] === a); return t ? t[1] : '전체'; }
+function candAmtText(a){ return a === '50k' ? '5만 원 이상' : a === '70k' ? '7만 원 이상' : a === '100k' ? '10만 원 이상' : ''; }
+function candAmtMatch(x, a){ const mn = candAmtMin(a); return !mn || offerAmount(x) >= mn; }
 /* 카드에 붙는 다나네 거리 배지 (다나네 탭에서만) */
 function candDanaChip(x){
   if(candView !== 'dana') return '';
@@ -1888,6 +1921,12 @@ function offerAmount(x){
   }
   const won = /(^|[^\d,.])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*원/g;
   while((m = won.exec(raw))){
+    const v = Math.round(parseFloat(m[2].replace(/,/g, '')));
+    if(v > best) best = v;
+  }
+  /* '35,000 매장이용권'처럼 '원'이 붙지 않은 쉼표 금액도 잡는다 (포인트 5,000P 등은 제외) */
+  const loose = /(^|[^\d,.])(\d{1,3}(?:,\d{3})+)(?!\d|\s*(?:P|p|포인트))/g;
+  while((m = loose.exec(raw))){
     const v = Math.round(parseFloat(m[2].replace(/,/g, '')));
     if(v > best) best = v;
   }
@@ -1971,6 +2010,14 @@ function renderStats(){
   if(qp) qp.textContent = pend;
   if(qc){ qc.textContent = `${candSel}/${candTotal}`; qc.classList.toggle('zero', candSel === 0); }
   document.querySelectorAll('.quicklink').forEach(b=>b.classList.toggle('on', b.dataset.jump === filter));
+  /* 고액 후보 바로가기(💰 5만↑·🔥 7만↑·💎 10만↑) 건수 — 제공 금액 기준금액 이상(겹쳐 셈) */
+  const amtPool = candActive();
+  [['#qlAmt50',50000],['#qlAmt70',70000],['#qlAmt100',100000]].forEach(([sel,mn])=>{
+    const el = $(sel); if(el) el.textContent = amtPool.filter(x=>offerAmount(x) >= mn).length;
+  });
+  document.querySelectorAll('.amtjump button').forEach(b=>{
+    b.classList.toggle('on', filter === 'candidates' && view !== 'calendar' && candAmt === b.dataset.camtjump);
+  });
   const tcand = $('#tabCandN');
   if(tcand) tcand.textContent = ` (${candSel}/${candTotal})`;
   $('#sIng').textContent = cnt.ing;
@@ -2461,6 +2508,7 @@ function candCard(x){
       ${candIsNew(x)?`<span class="newbadge" title="새로 추가된 후보">NEW</span>`:''}
       <span class="pchip p-${esc(x.platform)}">${esc(x.platform)}</span>
       <span class="regchip ${regCls(x.region)}">${esc(x.region)}</span>
+      ${offerAmount(x) >= 100000 ? `<span class="amtgold" title="제공 금액 10만 원 이상">💎 10만↑</span>` : ''}
       ${x.weekend?`<span class="wtag${wkndY?' y':''}">${esc(x.weekend)}</span>`:''}
       ${fac?`<span class="ann${dd !== null && dd <= 3 && dd >= 0 ? ' today' : ''}">${esc(fac)}</span>`:''}
     </div>
@@ -2512,25 +2560,39 @@ function candidatePanel(){
     return !x.excluded && (candRegion === 'all' || x.region === candRegion);
   });
   const scopeN = inScope.length;
-  const cnt = { all: scopeN };
-  ['new','home','dana','big','cafe'].forEach(v=>{ cnt[v] = inScope.filter(x=>candViewMatch(x, v)).length; });
+  const amtOn = candAmt !== 'all';
+  /* 보기 탭 건수: 금액대 필터가 켜져 있으면 그 금액대 안에서 센다(금액 '전체'일 때는 예전과 같다) */
+  const cnt = { all: inScope.filter(x=>candAmtMatch(x, candAmt)).length };
+  ['new','home','dana','big','cafe'].forEach(v=>{ cnt[v] = inScope.filter(x=>candViewMatch(x, v) && candAmtMatch(x, candAmt)).length; });
+  /* 금액대 추천 건수: 지금 보고 있는 지역·보기 안에서 센다 (5만↑·7만↑·10만↑은 이상 기준으로 겹쳐 셈) */
+  const cntAmt = {};
+  CAND_AMT_TIERS.forEach(([k])=>{ cntAmt[k] = inScope.filter(x=>candViewMatch(x, candView) && candAmtMatch(x, k)).length; });
   /* 지역과 상관없이 그 탭에 후보가 있는지 (지역 칩 때문에 빈 것인지 구분) */
   const gcnt = { new: candActive().filter(candIsNew).length
     , home: candActive().filter(candNearHome).length
     , dana: candActive().filter(candNearDana).length
     , big: candActive().filter(candBigHour).length
     , cafe: candActive().filter(candIsCafe).length };
+  const gcntAmt = candActive().filter(x=>candAmtMatch(x, candAmt)).length;
+  const gcntViewAmt = candActive().filter(x=>candViewMatch(x, candView) && candAmtMatch(x, candAmt)).length;
   const views = [['all','전체'],['new','🆕 NEW'],['home','🏠 지족·노은·반석'],['dana',`🏡 ${DANA_HOME.label}`],['big','🚗 1시간·7만+'],['cafe','☕ 카페']];
   const newSeg = `<div class="cnewseg" role="group" aria-label="신청 후보 모아보기"><span class="lb">보기</span>
       ${views.map(([k,l])=>`<button type="button" class="${candView===k?'on':''}" data-cv="${k}" aria-pressed="${candView===k?'true':'false'}">${l} <b>${cnt[k]}</b></button>`).join('')}
     </div>`;
+  const amtSeg = `<div class="cnewseg camtseg" role="group" aria-label="신청 후보 금액대 추천"><span class="lb">금액</span>
+      ${CAND_AMT_TIERS.map(([k,l])=>`<button type="button" class="${candAmt===k?'on':''}" data-camt="${k}" aria-pressed="${candAmt===k?'true':'false'}" title="${k==='all'?'금액 제한 없이 모든 후보':`제공 금액 ${candAmtText(k)} (≥ ${money(candAmtMin(k))}원) 후보만 보기`}">${l} <b>${cntAmt[k]}</b></button>`).join('')}
+    </div>`;
   const view = inScope.filter(x=>{
     if(!candViewMatch(x, candView)) return false;
+    if(!candAmtMatch(x, candAmt)) return false;
     if(!q) return true;
     return [x.name,x.platform,x.region,x.offer,x.note,x.visit,x.visitPeriod,x.menuType].join(' ').toLowerCase().replace(/\s+/g,'').includes(q);
   }).sort(candCompare);
   const nearHome = inScope.map(x=>[candHomeMin(x), x]).filter(o=>o[0] !== null).sort((a,b)=>a[0]-b[0])[0];
   const emptyH = candRegion==='__out' ? '뺀 후보가 없어요'
+    : amtOn && !gcntAmt ? `제공 금액 ${candAmtText(candAmt)} 후보가 아직 없어요`
+    : amtOn && !gcntViewAmt ? `${candAmtLabel(candAmt)} 후보는 있지만 지금 보기에는 없어요`
+    : amtOn ? (candRegion !== 'all' ? `이 지역에는 ${candAmtLabel(candAmt)} 후보가 없어요` : `조건에 맞는 ${candAmtLabel(candAmt)} 후보가 없어요`)
     : candView==='new' ? (gcnt.new ? '이 지역에는 새로 추가된 후보가 없어요' : '오늘·어제 새로 추가된 후보가 없어요')
     : candView==='home' ? (gcnt.home ? '이 지역에는 집 주변 후보가 없어요' : '집 주변(지족·노은·반석) 후보가 아직 없어요')
     : candView==='dana' ? (gcnt.dana ? '이 지역에는 다나네 근처 후보가 없어요' : '다나네(둔산) 근처 후보가 없어요')
@@ -2538,6 +2600,7 @@ function candidatePanel(){
     : candView==='cafe' ? (gcnt.cafe ? '이 지역에는 카페 후보가 없어요' : '카페·베이커리·디저트 후보가 아직 없어요')
     : '조건에 맞는 후보가 없어요';
   const emptyP = candRegion==='__out' ? '카드의 취소를 누르면 여기 모여요. 되돌리기는 언제든 가능해요.'
+    : amtOn ? '금액 칩의 전체를 누르거나 다른 보기·지역 칩을 바꿔 보세요. 💰 5만↑·🔥 7만↑·💎 10만↑은 각각 제공 금액 50,000원·70,000원·100,000원 이상(겹쳐 셈) 기준이에요.'
     : candView==='new' ? (gcnt.new ? '지역 칩을 바꾸거나 전체를 눌러 모든 후보를 보세요.' : '전체를 눌러 모든 후보를 보세요. 새 후보가 추가되면 여기 모여요.')
     : candView==='home' ? (gcnt.home ? '지역 칩을 바꾸거나 전체를 눌러 모든 후보를 보세요.'
         : (nearHome ? `지금 집에서 가장 가까운 후보는 ${nearHome[1].name} · 차 ${nearHome[0]}분이에요.` : '거리 표기가 있는 후보가 아직 없어요.'))
@@ -2549,6 +2612,8 @@ function candidatePanel(){
     ? [['amount','금액 높은순'],['near','집 가까운 순'],['deadline','마감일순'],['ratio','경쟁률 낮은순'],['ratioHigh','경쟁률 높은순']]
     : (candView==='home' || candView==='dana')
     ? [['near', candView==='home' ? '집 가까운 순' : '다나네 가까운 순'],['deadline','마감일순'],['amount','금액 높은순'],['ratio','경쟁률 낮은순'],['ratioHigh','경쟁률 높은순']]
+    : amtOn
+    ? [['amount','금액 높은순'],['deadline','마감일순'],['ratio','경쟁률 낮은순'],['ratioHigh','경쟁률 높은순']]
     : [['deadline','마감일순'],['amount','금액 높은순'],['ratio','경쟁률 낮은순'],['ratioHigh','경쟁률 높은순']];
   const sortBar = `<div class="csort" role="group" aria-label="신청 후보 정렬"><span class="lb">정렬</span>${sortOpts.map(([k,l])=>`<button class="sfchip${candSort===k?' on':''}" type="button" data-cs="${k}" aria-pressed="${candSort===k?'true':'false'}">${l}</button>`).join('')}</div>`;
   const sortHint = candSort === 'amount' ? '제공 금액이 큰 후보부터예요. 금액 표기가 없는 후보는 맨 뒤로 보냈어요.'
@@ -2560,15 +2625,18 @@ function candidatePanel(){
     : candView==='dana' ? `다나네(서구 둔산)에서 ${DANA_HOME.km}km 이내 후보만 모았어요 · ${cnt.dana}건`
     : candView==='big' ? `집(노은동)에서 차 ${BIG_DRIVE_MAX}분 이내이면서 제공 금액 ${Math.round(BIG_OFFER_MIN/10000)}만 원 이상인 후보만 모았어요 · ${cnt.big}건`
     : candView==='cafe' ? `카페·커피·베이커리·디저트·브런치 업종 후보만 모았어요 · ${cnt.cafe}건` : '';
+  const amtHint = amtOn ? `제공 금액 ${candAmtText(candAmt)}(≥ ${money(candAmtMin(candAmt))}원) 후보만 모았어요 · ${cntAmt[candAmt]}건 · 💰 5만↑·🔥 7만↑·💎 10만↑은 이상(≥) 기준으로 겹쳐서 세요.` : '';
   const upd = fmtUpd(candidates.updatedAt);
   return `
   <div class="phead">
     <h2>신청 후보 <span>${sel}/${total}</span></h2>
     ${upd?`<span class="pupd">${upd} 기준</span>`:''}
   </div>
-  <p class="pnote">아직 신청하지 않은 후보예요. <b>보기</b> 탭으로 <b>🆕 NEW</b>(오늘·어제 추가분), <b>🏠 지족·노은·반석</b>(집 근처), <b>🏡 다나네(둔산)</b>(동생네 근처), <b>🚗 1시간·7만+</b>(차 1시간 이내·7만 원 이상 고액), <b>☕ 카페</b>(카페·베이커리·디저트·브런치)만 모아 볼 수 있어요. <b>신청 희망</b>을 눌러 두면 마감 순서대로 신청을 도와드려요. (실제 신청은 피클에게 말씀해 주세요!) 맞지 않는 곳은 <b>취소</b>로 후보에서 빼 두세요.</p>
+  <p class="pnote">아직 신청하지 않은 후보예요. <b>보기</b> 탭으로 <b>🆕 NEW</b>(오늘·어제 추가분), <b>🏠 지족·노은·반석</b>(집 근처), <b>🏡 다나네(둔산)</b>(동생네 근처), <b>🚗 1시간·7만+</b>(차 1시간 이내·7만 원 이상 고액), <b>☕ 카페</b>(카페·베이커리·디저트·브런치)만 모아 볼 수 있어요. <b>금액</b> 칩으로는 <b>💰 5만↑</b>·<b>🔥 7만↑</b>·<b>💎 10만↑</b>(각각 5만·7만·10만 원 이상 누적) 고액 추천만 따로 모아 볼 수 있어요. <b>신청 희망</b>을 눌러 두면 마감 순서대로 신청을 도와드려요. (실제 신청은 피클에게 말씀해 주세요!) 맞지 않는 곳은 <b>취소</b>로 후보에서 빼 두세요.</p>
   ${newSeg}
   ${viewHint?`<p class="cnhint">${viewHint}</p>`:''}
+  ${amtSeg}
+  ${amtHint?`<p class="cnhint">${amtHint}</p>`:''}
   <div class="pfilter">${chips}</div>
   ${sortBar}
   ${sortHint?`<p class="cshint">${sortHint}</p>`:''}
@@ -2867,6 +2935,19 @@ $('.app').addEventListener('click', e=>{
   if(pxc){ setPendingCancel(pxc.dataset.pxcx, true); return; }
   const pxr = e.target.closest('[data-pxrst]');
   if(pxr){ setPendingCancel(pxr.dataset.pxrst, false); return; }
+  /* 상단 고액 바로가기(💎 10만↑·🔥 7만↑·💰 5만↑): 신청 후보 탭으로 바로 이동 + 금액대 필터 + 금액 높은순 */
+  const aj = e.target.closest('[data-camtjump]');
+  if(aj){
+    filter = 'candidates';
+    if(view !== 'list') view = 'list';
+    candRegion = 'all';
+    candView = 'all';
+    candAmt = aj.dataset.camtjump;
+    candSort = 'amount';
+    render();
+    window.scrollTo({top:0, behavior:'smooth'});
+    return;
+  }
   const cnw = e.target.closest('[data-cv]');
   if(cnw){
     const v = cnw.dataset.cv;
@@ -2876,8 +2957,18 @@ $('.app').addEventListener('click', e=>{
     candView = v;
     if(goesNear) candSort = 'near';                 /* 집·다나네 탭은 가까운 순으로 시작 */
     else if(v === 'big') candSort = 'amount';       /* 1시간·7만+ 탭은 금액 높은 순으로 시작 */
+    else if(candAmt !== 'all') candSort = 'amount'; /* 금액대 필터가 켜져 있으면 금액 높은 순 유지 */
     else if(v === 'cafe') candSort = 'deadline';    /* 카페 탭은 마감일순으로 시작 */
     else if((wasNear && candSort === 'near') || (wasBig && candSort === 'amount')) candSort = 'deadline';
+    render(); return;
+  }
+  /* 금액대 추천 칩: 보기·지역·검색과 AND로 겹쳐 보고, 누르면 금액 높은순으로 정렬 */
+  const ca = e.target.closest('[data-camt]');
+  if(ca){
+    const v = ca.dataset.camt, wasAmt = candAmt !== 'all';
+    candAmt = v;
+    if(v !== 'all') candSort = 'amount';
+    else if(wasAmt && candSort === 'amount') candSort = (candView === 'home' || candView === 'dana') ? 'near' : candView === 'big' ? 'amount' : 'deadline';
     render(); return;
   }
   const cr = e.target.closest('[data-cr]');
@@ -3263,7 +3354,7 @@ $('#saveAdd').addEventListener('click', ()=>{
   if(who.length) item.companion = who;
   items.push(item);
   save(); enqueueSave(item); syncNow(); closeSheet();
-  filter='all'; $('#q').value=''; query=''; sortMode='deadline'; $('#sort').value='deadline'; candSort='deadline'; candView='all';
+  filter='all'; $('#q').value=''; query=''; sortMode='deadline'; $('#sort').value='deadline'; candSort='deadline'; candView='all'; candAmt='all';
   if(view === 'calendar' && vd){
     const dd = toDate(vd); calY = dd.getFullYear(); calM = dd.getMonth(); calSel = vd;
   }
