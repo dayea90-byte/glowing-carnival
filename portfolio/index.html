@@ -334,6 +334,95 @@ button{font-family:inherit;}
 .card-more .arrow{display:inline-block;transition:transform .18s ease;}
 .card:hover .card-more .arrow{transform:translate(2px,-2px);}
 
+/* ---------- Exposure Proof ---------- */
+.proof{padding-top:0;}
+.proof-lead{margin:14px 0 0;font-size:15px;line-height:1.75;color:var(--muted);max-width:40em;}
+.proof-lead strong{color:var(--green);font-weight:700;}
+.proof-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;max-width:840px;margin:34px auto 0;}
+.proof-card{
+  display:flex;flex-direction:column;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);
+  overflow:hidden;box-shadow:var(--shadow-sm);
+  transition:transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+}
+.proof-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:#DCD4C3;}
+.proof-shot{
+  position:relative;display:block;width:100%;padding:0;border:0;
+  aspect-ratio:720/1300;overflow:hidden;background:var(--surface-soft);cursor:zoom-in;
+}
+.proof-shot img{width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform .6s cubic-bezier(.2,.7,.2,1);}
+.proof-card:hover .proof-shot img{transform:scale(1.025);}
+.proof-zoom{
+  position:absolute;right:12px;bottom:12px;z-index:1;
+  display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;
+  background:rgba(29,42,35,.74);color:#fff;font-size:12px;font-weight:700;letter-spacing:.02em;
+  pointer-events:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  transition:background .18s ease;
+}
+.proof-card:hover .proof-zoom{background:var(--green);}
+.proof-zoom svg{width:12px;height:12px;}
+.proof-body{display:flex;flex-direction:column;flex:1;padding:18px 20px 20px;}
+.proof-rank{
+  display:inline-flex;align-items:center;gap:6px;align-self:flex-start;
+  padding:5px 11px;border-radius:999px;
+  font-size:12px;font-weight:800;letter-spacing:.01em;line-height:1.4;
+}
+.proof-rank::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.9;}
+.proof-rank-block{background:var(--green);color:#fff;}
+.proof-rank-hot{background:#EAF1F7;color:#2E6389;border:1px solid #CFE0EC;}
+.proof-keyword{margin:11px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-0.03em;color:var(--ink);}
+.proof-caption{margin:6px 0 0;font-size:14px;line-height:1.65;color:var(--muted);letter-spacing:-0.005em;}
+
+/* ---------- Quality Standard ---------- */
+.quality-panel{
+  margin-top:20px;background:var(--green-soft);border:1px solid var(--sage);border-radius:var(--radius-md);
+  padding:26px 28px;box-shadow:var(--shadow-sm);
+}
+.quality-head{display:flex;align-items:baseline;gap:10px;}
+.quality-head h3{margin:0;font-size:20px;font-weight:800;letter-spacing:-0.025em;color:var(--ink);}
+.quality-list{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;}
+.quality-list li{display:flex;align-items:flex-start;gap:10px;font-size:15px;font-weight:700;color:#22372D;line-height:1.5;letter-spacing:-0.01em;}
+.q-check{flex:none;display:grid;place-items:center;width:22px;height:22px;margin-top:1px;border-radius:50%;background:var(--green);color:#fff;font-size:12px;font-weight:800;}
+
+/* ---------- Clips ---------- */
+.clips{padding-top:0;}
+.clip-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px;}
+.clip-card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-sm);transition:transform .24s ease, box-shadow .24s ease, border-color .24s ease;}
+.clip-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:#DCD4C3;}
+.clip-thumb{position:relative;display:block;aspect-ratio:9/16;overflow:hidden;background:#111;}
+.clip-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1);}
+.clip-card:hover .clip-thumb img{transform:scale(1.04);}
+.clip-play{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 8px 20px -6px rgba(0,0,0,.5);display:grid;place-items:center;transition:transform .2s ease;}
+.clip-play::before{content:"";margin-left:3px;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #1D2A23;}
+.clip-card:hover .clip-play{transform:scale(1.08);}
+.clip-body{display:flex;flex-direction:column;gap:4px;padding:14px 15px 16px;}
+.clip-tag{align-self:flex-start;padding:3px 8px;border-radius:999px;background:#EDF6EC;color:#1F7A45;font-size:11px;font-weight:800;letter-spacing:.02em;}
+.clip-title{font-size:14.5px;font-weight:800;line-height:1.4;letter-spacing:-0.02em;color:var(--ink);}
+.clip-desc{font-size:12.5px;line-height:1.55;color:var(--muted);}
+.clips-foot{display:flex;justify-content:center;margin-top:26px;}
+
+/* ---------- Process ---------- */
+.process{padding-top:0;}
+.process-list{list-style:none;padding:0;margin:30px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+.process-step{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:26px 24px 24px;box-shadow:var(--shadow-sm);}
+.process-step:not(:last-child)::after{content:"→";position:absolute;right:-15px;top:50%;transform:translateY(-50%);z-index:1;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--green);color:#fff;font-size:13px;font-weight:800;box-shadow:0 6px 14px -8px rgba(39,91,67,.8);}
+.process-num{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--green);}
+.process-step h3{margin:8px 0 0;font-size:19px;font-weight:800;letter-spacing:-0.025em;line-height:1.35;}
+.process-step p{margin:8px 0 0;font-size:14px;line-height:1.7;color:var(--muted);}
+
+/* ---------- Lightbox ---------- */
+.lightbox{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;}
+.lightbox[hidden]{display:none;}
+.lightbox-backdrop{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:rgba(14,24,19,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:zoom-out;}
+.lightbox-panel{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);max-width:min(100%, 560px);margin:0;}
+.lightbox-media{display:flex;justify-content:center;min-height:0;width:100%;}
+.lightbox-media img{width:auto;height:auto;max-width:100%;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);border-radius:18px;background:#fff;box-shadow:0 30px 70px -20px rgba(0,0,0,.6);}
+.lightbox-close{position:fixed;top:14px;right:14px;z-index:2;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:var(--ink);font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 8px 22px -8px rgba(0,0,0,.55);}
+.lightbox-close:hover{background:#fff;transform:scale(1.04);}
+.lightbox-cap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;color:#fff;font-size:13.5px;line-height:1.5;text-align:center;}
+.lightbox-cap strong{font-size:15px;font-weight:800;letter-spacing:-0.02em;color:#fff;}
+.lightbox-desc{color:rgba(255,255,255,.82);}
+
 /* ---------- Contact ---------- */
 .contact{
   padding:0 0 82px;
@@ -398,6 +487,10 @@ button{font-family:inherit;}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));}
   .contact-box{grid-template-columns:1fr;padding:44px 36px 40px;gap:28px;}
   .contact-actions{max-width:440px;}
+  .proof-grid{max-width:760px;}
+  .clip-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .process-list{grid-template-columns:1fr;gap:14px;}
+  .process-step:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-21px;transform:translateX(-50%);}
 }
 @media (max-width:620px){
   .wrap{width:min(960px, calc(100% - 32px));}
@@ -418,6 +511,21 @@ button{font-family:inherit;}
   .filter{min-height:40px;padding:0 13px;font-size:13.5px;}
   .card-media{aspect-ratio:16/10;}
   .card-title{font-size:17.5px;}
+  .proof-grid{grid-template-columns:1fr;gap:16px;margin-top:26px;}
+  .proof-body{padding:16px 18px 18px;}
+  .proof-keyword{font-size:18px;}
+  .quality-panel{padding:22px 20px;}
+  .quality-list{grid-template-columns:1fr;gap:9px;}
+  .quality-list li{font-size:14.5px;}
+  .clip-grid{gap:10px;}
+  .clip-body{padding:12px 12px 14px;}
+  .clip-title{font-size:13.5px;}
+  .clip-desc{font-size:12px;}
+  .clips-foot{margin-top:20px;}
+  .process-step{padding:22px 20px;}
+  .lightbox{padding:12px;}
+  .lightbox-media img{border-radius:14px;max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px);}
+  .lightbox-close{top:10px;right:10px;width:40px;height:40px;}
   .contact{padding:0 0 60px;}
   .contact-box{padding:36px 24px 32px;border-radius:26px;}
   .mail-row{padding-left:16px;}
@@ -482,7 +590,7 @@ button{font-family:inherit;}
       <div class="quote-grid">
         <figure class="quote-card">
           <blockquote>
-            <p>“숙소 또한 ‘함덕해수욕장 숙소’ 등 상위노출 및 스마트블록 노출 경험이 두루 있습니다.”</p>
+            <p>“‘제주 동쪽 숙소’, ‘함덕해수욕장 숙소’ 등 주요 숙소 키워드로 네이버 검색 상단에 꾸준히 노출해 왔습니다.”</p>
           </blockquote>
         </figure>
         <figure class="quote-card">
@@ -502,7 +610,7 @@ button{font-family:inherit;}
           <ul class="service-list">
             <li>고화질 사진 촬영 및 구성</li>
             <li>꼼꼼한 정보 정리 (위치·가격·주차·메뉴·팁)</li>
-            <li>키워드·스마트블록 최적화</li>
+            <li>통합랭킹·상위노출 최적화</li>
           </ul>
         </article>
         <article class="service-card">
@@ -516,6 +624,108 @@ button{font-family:inherit;}
             <li>더빙 · 자막 · 해시태그 구성</li>
             <li>블로그 포스팅과 동시 진행 가능</li>
           </ul>
+        </article>
+      </div>
+
+      <article class="quality-panel" aria-labelledby="quality-title">
+        <div class="quality-head">
+          <span class="service-num">03</span>
+          <h3 id="quality-title">포스팅 퀄리티 기준</h3>
+        </div>
+        <ul class="quality-list">
+          <li><span class="q-check" aria-hidden="true">✓</span>사진 20~30장+ 직접 촬영</li>
+          <li><span class="q-check" aria-hidden="true">✓</span>지도·주차·예약·가격 총정리</li>
+          <li><span class="q-check" aria-hidden="true">✓</span>가이드라인·발행 마감 엄수</li>
+          <li><span class="q-check" aria-hidden="true">✓</span>인물·개인정보 꼼꼼한 블러 처리</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- EXPOSURE PROOF -->
+  <section class="section proof" id="proof" aria-labelledby="proof-title">
+    <div class="wrap reveal">
+      <div class="section-head">
+        <p class="section-label">Exposure Proof</p>
+        <h2 class="section-title" id="proof-title">네이버 상위노출 인증</h2>
+        <p class="proof-lead">실제 네이버 검색 결과 화면입니다. 경쟁 글의 프로필·제목·본문은 가리고, <strong>‘도토리는 여행중’</strong>이 노출된 위치만 그대로 담았습니다. 이미지를 누르면 크게 볼 수 있습니다.</p>
+      </div>
+
+      <div class="proof-grid">
+        <!-- 통합랭킹 1위 : 제주 동쪽 숙소 -->
+        <article class="proof-card">
+          <button type="button" class="proof-shot" data-proof="lightbox"
+            data-src="./assets/rank-east-jeju.jpg"
+            data-keyword="제주 동쪽 숙소"
+            data-rank="통합랭킹 1위"
+            data-rank-class="proof-rank-block"
+            data-caption="네이버 인플루언서 포스팅보다 상위 노출"
+            aria-label="제주 동쪽 숙소 검색 결과, 통합랭킹 1위 스크린샷 크게 보기">
+            <img src="./assets/rank-east-jeju.jpg" alt="네이버에서 제주 동쪽 숙소를 검색했을 때 도토리는 여행중의 글이 통합랭킹 1위에 노출된 화면" width="720" height="1300" loading="lazy">
+            <span class="proof-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></svg>확대</span>
+          </button>
+          <div class="proof-body">
+            <span class="proof-rank proof-rank-block">통합랭킹 1위</span>
+            <h3 class="proof-keyword">제주 동쪽 숙소</h3>
+            <p class="proof-caption">네이버 인플루언서 포스팅보다 상위 노출</p>
+          </div>
+        </article>
+
+        <!-- 통합랭킹 1위 : 제주 함덕해수욕장 -->
+        <article class="proof-card">
+          <button type="button" class="proof-shot" data-proof="lightbox"
+            data-src="./assets/rank-hamdeok.jpg"
+            data-keyword="제주 함덕해수욕장"
+            data-rank="통합랭킹 1위"
+            data-rank-class="proof-rank-block"
+            data-caption="‘제주 함덕해수욕장 숙소’ 통합랭킹 1위"
+            aria-label="제주 함덕해수욕장 검색 결과, 통합랭킹 1위 스크린샷 크게 보기">
+            <img src="./assets/rank-hamdeok.jpg" alt="네이버에서 제주 함덕해수욕장을 검색했을 때 도토리는 여행중의 글이 통합랭킹 1위에 노출된 화면" width="720" height="1285" loading="lazy">
+            <span class="proof-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></svg>확대</span>
+          </button>
+          <div class="proof-body">
+            <span class="proof-rank proof-rank-block">통합랭킹 1위</span>
+            <h3 class="proof-keyword">제주 함덕해수욕장</h3>
+            <p class="proof-caption">‘제주 함덕해수욕장 숙소’ 통합랭킹 1위</p>
+          </div>
+        </article>
+
+        <!-- 인기글 2위 : 제주 커플스파 -->
+        <article class="proof-card">
+          <button type="button" class="proof-shot" data-proof="lightbox"
+            data-src="./assets/rank-couple-spa.jpg"
+            data-keyword="제주 커플스파"
+            data-rank="인기글 2위"
+            data-rank-class="proof-rank-hot"
+            data-caption="인플루언서와 나란히 인기글 2위 노출"
+            aria-label="제주 커플스파 검색 결과, 국내여행 인기글 2위 스크린샷 크게 보기">
+            <img src="./assets/rank-couple-spa.jpg" alt="네이버에서 제주 커플스파를 검색했을 때 도토리는 여행중의 글이 국내여행 인기글 2위에 노출된 화면" width="720" height="1300" loading="lazy">
+            <span class="proof-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></svg>확대</span>
+          </button>
+          <div class="proof-body">
+            <span class="proof-rank proof-rank-hot">인기글 2위</span>
+            <h3 class="proof-keyword">제주 커플스파</h3>
+            <p class="proof-caption">인플루언서와 나란히 인기글 2위 노출</p>
+          </div>
+        </article>
+
+        <!-- 인기글 2위 : 제주 함덕 감성숙소 -->
+        <article class="proof-card">
+          <button type="button" class="proof-shot" data-proof="lightbox"
+            data-src="./assets/rank-hamdeok-stay.jpg"
+            data-keyword="제주 함덕 감성숙소"
+            data-rank="인기글 2위"
+            data-rank-class="proof-rank-hot"
+            data-caption="인플루언서 1·3위 사이, 인기글 2위 노출"
+            aria-label="제주 함덕 감성숙소 검색 결과, 국내여행 인기글 2위 스크린샷 크게 보기">
+            <img src="./assets/rank-hamdeok-stay.jpg" alt="네이버에서 제주 함덕 감성숙소를 검색했을 때 도토리는 여행중의 글이 인플루언서 글 사이 국내여행 인기글 2위에 노출된 화면" width="720" height="1300" loading="lazy">
+            <span class="proof-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></svg>확대</span>
+          </button>
+          <div class="proof-body">
+            <span class="proof-rank proof-rank-hot">인기글 2위</span>
+            <h3 class="proof-keyword">제주 함덕 감성숙소</h3>
+            <p class="proof-caption">인플루언서 1·3위 사이, 인기글 2위 노출</p>
+          </div>
         </article>
       </div>
     </div>
@@ -543,21 +753,34 @@ button{font-family:inherit;}
 
       <div class="grid" id="grid" role="tabpanel" aria-labelledby="tab-all">
 
-        <!-- 숙소 1 : 마리쏠 -->
+        <!-- 숙소 : 별천지 -->
         <article class="card" data-category="stay">
-          <a class="card-media" href="https://blog.naver.com/dotaeng/223910372125" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-            <img src="./assets/marisol-hotel.jpg?v=2" alt="해운대 호텔 마리쏠 발코니에서 바라본 해운대 야경" width="800" height="600" loading="lazy">
+          <a class="card-media" href="https://blog.naver.com/dotaeng/224219941691" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <img src="./assets/byeolcheonji-jeju.jpg?v=2" alt="제주 함덕 독채 숙소 별천지의 붉은 지붕 목조 건물과 돌담" width="800" height="600" loading="lazy">
             <span class="badge badge-stay">숙소</span>
           </a>
           <div class="card-body">
-            <h3 class="card-title"><a href="https://blog.naver.com/dotaeng/223910372125" target="_blank" rel="noopener">부산 해운대 호텔 마리쏠 10만원대 가성비 오션뷰 추천</a></h3>
-            <p class="card-desc">해운대역 도보 5분, 발코니에서 해운대 백사장이 펼쳐지는 오션뷰 호텔. 10만 원 초반대 가성비와 조식·주차·네이버 예약 혜택을 정리했습니다.</p>
+            <h3 class="card-title"><a href="https://blog.naver.com/dotaeng/224219941691" target="_blank" rel="noopener">제주 함덕해수욕장 독채 넓은 마당이 있는 별천지</a></h3>
+            <p class="card-desc">함덕해수욕장 차로 5분, 재방문으로 다시 찾은 독채 숙소 별천지 — 넓은 정원·복층 침실·분리형 욕실·폴딩도어 데크와 1박 22~27만 원·체크인/주차·주변 맛집까지 꼼꼼히 정리했습니다.</p>
+            <span class="card-more">블로그에서 보기 <span class="arrow" aria-hidden="true">↗</span></span>
+          </div>
+        </article>
+
+        <!-- 숙소 : 시적인순간 스테이 -->
+<article class="card" data-category="stay">
+          <a class="card-media" href="https://blog.naver.com/dotaeng/223488039833" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <img src="./assets/sijeogin-stay.jpg?v=2" alt="제주 조천 독채 숙소 시적인순간 스테이의 동그란 독채와 커피 두 잔" width="800" height="600" loading="lazy">
+            <span class="badge badge-stay">숙소</span>
+          </a>
+          <div class="card-body">
+            <h3 class="card-title"><a href="https://blog.naver.com/dotaeng/223488039833" target="_blank" rel="noopener">제주 동쪽 감성숙소 10만원대 자쿠지 독채 시적인순간 스테이</a></h3>
+            <p class="card-desc">제주 조천 바다 바로 앞, 동그란 독채 7동과 야외 자쿠지·오션뷰·뱅앤올룹슨 스피커를 갖춘 감성 숙소. 체크인부터 조식까지 자세히 담았습니다.</p>
             <span class="card-more">블로그에서 보기 <span class="arrow" aria-hidden="true">↗</span></span>
           </div>
         </article>
 
         <!-- 숙소 : 김녕별장 -->
-        <article class="card" data-category="stay">
+<article class="card" data-category="stay">
           <a class="card-media" href="https://blog.naver.com/dotaeng/223595761125" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
             <img src="./assets/gimnyeong-byeoljang.jpg?v=2" alt="제주 김녕별장의 벽돌 외관과 삼색 스트라이프 선베드" width="800" height="600" loading="lazy">
             <span class="badge badge-stay">숙소</span>
@@ -570,7 +793,7 @@ button{font-family:inherit;}
         </article>
 
         <!-- 숙소 : 그라운드플레이스 -->
-        <article class="card" data-category="stay">
+<article class="card" data-category="stay">
           <a class="card-media" href="https://blog.naver.com/dotaeng/223586966217" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
             <img src="./assets/ground-place-jeju.jpg?v=2" alt="제주 그라운드플레이스 독채 풀빌라의 실내 미온수 수영장" width="800" height="600" loading="lazy">
             <span class="badge badge-stay">숙소</span>
@@ -582,21 +805,21 @@ button{font-family:inherit;}
           </div>
         </article>
 
-        <!-- 숙소 2 : 시적인순간 스테이 -->
-        <article class="card" data-category="stay">
-          <a class="card-media" href="https://blog.naver.com/dotaeng/223488039833" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-            <img src="./assets/sijeogin-stay.jpg?v=2" alt="제주 조천 독채 숙소 시적인순간 스테이의 동그란 독채와 커피 두 잔" width="800" height="600" loading="lazy">
+        <!-- 숙소 : 마리쏠 -->
+<article class="card" data-category="stay">
+          <a class="card-media" href="https://blog.naver.com/dotaeng/223910372125" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <img src="./assets/marisol-hotel.jpg?v=2" alt="해운대 호텔 마리쏠 발코니에서 바라본 해운대 야경" width="800" height="600" loading="lazy">
             <span class="badge badge-stay">숙소</span>
           </a>
           <div class="card-body">
-            <h3 class="card-title"><a href="https://blog.naver.com/dotaeng/223488039833" target="_blank" rel="noopener">제주 동쪽 감성숙소 10만원대 자쿠지 독채 시적인순간 스테이</a></h3>
-            <p class="card-desc">제주 조천 바다 바로 앞, 동그란 독채 7동과 야외 자쿠지·오션뷰·뱅앤올룹슨 스피커를 갖춘 감성 숙소. 체크인부터 조식까지 자세히 담았습니다.</p>
+            <h3 class="card-title"><a href="https://blog.naver.com/dotaeng/223910372125" target="_blank" rel="noopener">부산 해운대 호텔 마리쏠 10만원대 가성비 오션뷰 추천</a></h3>
+            <p class="card-desc">해운대역 도보 5분, 발코니에서 해운대 백사장이 펼쳐지는 오션뷰 호텔. 10만 원 초반대 가성비와 조식·주차·네이버 예약 혜택을 정리했습니다.</p>
             <span class="card-more">블로그에서 보기 <span class="arrow" aria-hidden="true">↗</span></span>
           </div>
         </article>
 
         <!-- 숙소 : 디엠제트 캠프 데이비드 -->
-        <article class="card" data-category="stay">
+<article class="card" data-category="stay">
           <a class="card-media" href="https://blog.naver.com/dotaeng/223485594213" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
             <img src="./assets/dmz-camp-david-sejong.jpg?v=2" alt="세종 디엠제트 캠프 데이비드 야외 미온수 풀과 오렌지 튜브" width="800" height="600" loading="lazy">
             <span class="badge badge-stay">숙소</span>
@@ -609,7 +832,7 @@ button{font-family:inherit;}
         </article>
 
         <!-- 뷰티 : 스파에이르 대전신세계점 -->
-        <article class="card" data-category="beauty">
+<article class="card" data-category="beauty">
           <a class="card-media" href="https://blog.naver.com/dotaeng/223877847609" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
             <img src="./assets/spa-eir-daejeon.jpg?v=2" alt="대전 스파에이르 라운지 테이블의 화이트 난초와 차" width="800" height="600" loading="lazy">
             <span class="badge badge-beauty">뷰티</span>
@@ -621,8 +844,8 @@ button{font-family:inherit;}
           </div>
         </article>
 
-        <!-- 뷰티 1 : 스파에이르 -->
-        <article class="card" data-category="beauty">
+        <!-- 뷰티 : 스파에이르 -->
+<article class="card" data-category="beauty">
           <a class="card-media" href="https://blog.naver.com/dotaeng/223847002134" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
             <img src="./assets/spa-eir.jpg?v=2" alt="대전 신세계 오노마호텔 스파에이르 라운지의 꽃다발과 스파 이벤트 안내" width="800" height="600" loading="lazy">
             <span class="badge badge-beauty">뷰티</span>
@@ -635,7 +858,7 @@ button{font-family:inherit;}
         </article>
 
         <!-- 뷰티 : 엘피지오 청담 -->
-        <article class="card" data-category="beauty">
+<article class="card" data-category="beauty">
           <a class="card-media" href="https://blog.naver.com/dotaeng/223799184269" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
             <img src="./assets/lpgio-cheongdam.jpg?v=2" alt="청담 엘피지오 파우더룸의 세면대와 어메니티" width="800" height="600" loading="lazy">
             <span class="badge badge-beauty">뷰티</span>
@@ -647,8 +870,8 @@ button{font-family:inherit;}
           </div>
         </article>
 
-        <!-- 뷰티 2 : 씨스파 -->
-        <article class="card" data-category="beauty">
+        <!-- 뷰티 : 씨스파 -->
+<article class="card" data-category="beauty">
           <a class="card-media" href="https://blog.naver.com/dotaeng/223488512333" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
             <img src="./assets/cspa-hamdeok.jpg?v=2" alt="함덕 씨스파 오션뷰 자쿠지와 함덕해수욕장 전경" width="800" height="600" loading="lazy">
             <span class="badge badge-beauty">뷰티</span>
@@ -660,8 +883,8 @@ button{font-family:inherit;}
           </div>
         </article>
 
-        <!-- 맛집 1 : 이재모피자 제주점 -->
-        <article class="card" data-category="food">
+        <!-- 맛집 : 이재모피자 제주점 -->
+<article class="card" data-category="food">
           <a class="card-media" href="https://blog.naver.com/dotaeng/224487359931" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
             <img src="./assets/jaemo-pizza-jeju.jpg?v=2" alt="이재모피자 제주점 치즈크러스트 피자" width="800" height="600" loading="lazy">
             <span class="badge badge-food">맛집</span>
@@ -673,8 +896,8 @@ button{font-family:inherit;}
           </div>
         </article>
 
-        <!-- 맛집 2 : 대게촌 -->
-        <article class="card" data-category="food">
+        <!-- 맛집 : 대게촌 -->
+<article class="card" data-category="food">
           <a class="card-media" href="https://blog.naver.com/dotaeng/224323706185" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
             <img src="./assets/daegaechon-yeongdeok.jpg?v=2" alt="영덕 강구항 대게촌 대게 다리살" width="800" height="600" loading="lazy">
             <span class="badge badge-food">맛집</span>
@@ -687,7 +910,7 @@ button{font-family:inherit;}
         </article>
 
         <!-- 맛집 : 비언유주얼 -->
-        <article class="card" data-category="food">
+<article class="card" data-category="food">
           <a class="card-media" href="https://blog.naver.com/dotaeng/223910480443" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
             <img src="./assets/be-unusual-gangnam.jpg?v=2" alt="강남 비언유주얼 미디어아트 레스토랑의 푸른 별빛 공간과 테이블" width="800" height="600" loading="lazy">
             <span class="badge badge-food">맛집</span>
@@ -699,8 +922,8 @@ button{font-family:inherit;}
           </div>
         </article>
 
-        <!-- 맛집 3 : 무까 -->
-        <article class="card" data-category="food">
+        <!-- 맛집 : 무까 -->
+<article class="card" data-category="food">
           <a class="card-media" href="https://blog.naver.com/dotaeng/223901110486" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
             <img src="./assets/moocca-busan.jpg?v=2" alt="부산 광안리 한우 오마카세 무까의 MOOCCA 간판과 붉은 문" width="800" height="600" loading="lazy">
             <span class="badge badge-food">맛집</span>
@@ -712,8 +935,34 @@ button{font-family:inherit;}
           </div>
         </article>
 
+        <!-- 맛집 : 라이프이즈굿 -->
+        <article class="card" data-category="food">
+          <a class="card-media" href="https://blog.naver.com/dotaeng/224527713500" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <img src="./assets/lifeisgood-daejeon.jpg?v=2" alt="대전 둔산동 브런치 카페 라이프이즈굿의 파스타·샌드위치·프렌치토스트" width="800" height="600" loading="lazy">
+            <span class="badge badge-food">맛집</span>
+          </a>
+          <div class="card-body">
+            <h3 class="card-title"><a href="https://blog.naver.com/dotaeng/224527713500" target="_blank" rel="noopener">대전 둔산동 브런치 맛집 라이프이즈굿 파스타부터 프렌치토스트까지</a></h3>
+            <p class="card-desc">대전 둔산동 브런치 카페 라이프이즈굿 — 도피누아즈·트러플 크림 파케리·등심덧살 샌드위치·프렌치 토스트 등 4인 메뉴와 예약·반려견 동반·주차 정보를 깔끔하게 정리했습니다.</p>
+            <span class="card-more">블로그에서 보기 <span class="arrow" aria-hidden="true">↗</span></span>
+          </div>
+        </article>
+
+        <!-- 맛집 : 무명 -->
+        <article class="card" data-category="food">
+          <a class="card-media" href="https://blog.naver.com/dotaeng/224514729652" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <img src="./assets/mumyeong-daejeon.jpg?v=2" alt="대전 대흥동 이자카야 무명의 모듬숙성회 36pcs 플래터" width="800" height="600" loading="lazy">
+            <span class="badge badge-food">맛집</span>
+          </a>
+          <div class="card-body">
+            <h3 class="card-title"><a href="https://blog.naver.com/dotaeng/224514729652" target="_blank" rel="noopener">대흥동맛집 무명 모듬숙성회 솔직 후기 데이트 추천</a></h3>
+            <p class="card-desc">대전 대흥동 블루톤 이자카야 무명 — 모듬숙성회 36pcs(54,000원)·가격표·중구청 주차 팁·네이버 예약까지 꼼꼼하게 정리한 숙성회 데이트 후기입니다.</p>
+            <span class="card-more">블로그에서 보기 <span class="arrow" aria-hidden="true">↗</span></span>
+          </div>
+        </article>
+
         <!-- 여행 : 청주공항 주차 -->
-        <article class="card" data-category="travel">
+<article class="card" data-category="travel">
           <a class="card-media" href="https://blog.naver.com/dotaeng/223497714990" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
             <img src="./assets/cheongju-airport-parking.jpg?v=2" alt="청주공항 주차장 전경이 보이는 공항 창가" width="800" height="600" loading="lazy">
             <span class="badge badge-travel">여행</span>
@@ -725,7 +974,138 @@ button{font-family:inherit;}
           </div>
         </article>
 
+        <!-- 여행 : 거제 외도 보타니아 -->
+<article class="card" data-category="travel">
+          <a class="card-media" href="https://blog.naver.com/dotaeng/224364247917" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <img src="./assets/geoje-oedo-cruise.jpg?v=2" alt="거제 외도 보타니아 정원의 수국 산책로와 붉은 지붕 건물" width="800" height="600" loading="lazy">
+            <span class="badge badge-travel">여행</span>
+          </a>
+          <div class="card-body">
+            <h3 class="card-title"><a href="https://blog.naver.com/dotaeng/224364247917" target="_blank" rel="noopener">거제 가볼만한곳 외도 보타니아 해금강 지세포유람선 후기</a></h3>
+            <p class="card-desc">지세포유람선·해금강 선상관광·외도 보타니아 2시간 코스를 온라인 예약·승선 명부·주차·요금(2인 68,000원, 외도 입장료 포함)까지 깔끔하게 정리했습니다.</p>
+            <span class="card-more">블로그에서 보기 <span class="arrow" aria-hidden="true">↗</span></span>
+          </div>
+        </article>
+
+        <!-- 여행 : 보홀 코리스파 -->
+        <article class="card" data-category="travel">
+          <a class="card-media" href="https://blog.naver.com/dotaeng/224198502778" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <img src="./assets/bohol-korispa.jpg?v=2" alt="보홀 코리스파 리셉션 카운터와 KORI SPA 로고" width="800" height="600" loading="lazy">
+            <span class="badge badge-travel">여행</span>
+          </a>
+          <div class="card-body">
+            <h3 class="card-title"><a href="https://blog.naver.com/dotaeng/224198502778" target="_blank" rel="noopener">보홀 마사지 추천 고급 인테리어 신상 코리스파 솔직 후기</a></h3>
+            <p class="card-desc">보홀 팡라오 신상 코리스파 — 무료 픽드랍·한국어 카톡 예약·가격표(60분 35,000원/90분 45,000원/120분 55,000원)와 2인 관리실 오일 테라피 후기를 깔끔하게 정리했습니다.</p>
+            <span class="card-more">블로그에서 보기 <span class="arrow" aria-hidden="true">↗</span></span>
+          </div>
+        </article>
+
+        <!-- 여행 : 보홀 루나타이거 -->
+        <article class="card" data-category="travel">
+          <a class="card-media" href="https://blog.naver.com/dotaeng/224214978262" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <img src="./assets/bohol-lunatiger.jpg?v=2" alt="보홀 루나타이거 스파의 TIGER FOOT SPA MASSAGE 야간 간판" width="800" height="600" loading="lazy">
+            <span class="badge badge-travel">여행</span>
+          </a>
+          <div class="card-body">
+            <h3 class="card-title"><a href="https://blog.naver.com/dotaeng/224214978262" target="_blank" rel="noopener">보홀 여행 필수 코스 루나타이거 스파 마사지 찐후기</a></h3>
+            <p class="card-desc">보홀 한인업체 루나타이거 스파 — 카톡 예약·가격표(바디 60분 1,200페소~/풋 1,000페소~)·개별 새 타이거 오일 제공과 알로나점/보홀점 비교까지 꼼꼼히 정리했습니다.</p>
+            <span class="card-more">블로그에서 보기 <span class="arrow" aria-hidden="true">↗</span></span>
+          </div>
+        </article>
+
+      
       </div>
+    </div>
+  </section>
+
+  <!-- CLIPS -->
+  <section class="section clips" id="clips" aria-labelledby="clips-title">
+    <div class="wrap reveal">
+      <div class="work-head">
+        <div>
+          <p class="section-label">Naver Clip</p>
+          <h2 class="section-title" id="clips-title">블로그 + 네이버 클립<br>병행 제작</h2>
+        </div>
+        <p class="work-sub">블로그 포스팅과 함께 네이버 클립(숏폼)도 직접 촬영·편집·더빙합니다. 카드를 누르면 실제 클립으로 이동합니다.</p>
+      </div>
+
+      <div class="clip-grid">
+        <a class="clip-card" href="https://m.blog.naver.com/dotaeng/clip/17436533" target="_blank" rel="noopener">
+          <span class="clip-thumb">
+            <img src="./assets/clip-holiday7.jpg" alt="대전 은행동 홀리데이세븐펍 40cm 반반 피자 네이버 클립 썸네일" width="540" height="960" loading="lazy">
+            <span class="clip-play" aria-hidden="true"></span>
+          </span>
+          <span class="clip-body">
+            <span class="clip-tag">네이버 클립</span>
+            <strong class="clip-title">대전 은행동 홀리데이세븐펍</strong>
+            <span class="clip-desc">40cm 반반 피자 + 버팔로윙 + 코젤 50,000원</span>
+          </span>
+        </a>
+        <a class="clip-card" href="https://m.blog.naver.com/dotaeng/clip/17421889" target="_blank" rel="noopener">
+          <span class="clip-thumb">
+            <img src="./assets/clip-mrbossam.jpg" alt="대전 봉명동 미스터보쌈엔족발 보쌈·족발 세트 네이버 클립 썸네일" width="540" height="960" loading="lazy">
+            <span class="clip-play" aria-hidden="true"></span>
+          </span>
+          <span class="clip-body">
+            <span class="clip-tag">네이버 클립</span>
+            <strong class="clip-title">대전 봉명동 미스터보쌈엔족발</strong>
+            <span class="clip-desc">보쌈+족발+막국수 보족세트 43,000원</span>
+          </span>
+        </a>
+        <a class="clip-card" href="https://m.blog.naver.com/dotaeng/clip/17408248" target="_blank" rel="noopener">
+          <span class="clip-thumb">
+            <img src="./assets/clip-bukchon.jpg" alt="대전 탄방동 북촌라떼 브루잉 원데이클래스 네이버 클립 썸네일" width="540" height="960" loading="lazy">
+            <span class="clip-play" aria-hidden="true"></span>
+          </span>
+          <span class="clip-body">
+            <span class="clip-tag">네이버 클립</span>
+            <strong class="clip-title">대전 탄방동 북촌라떼</strong>
+            <span class="clip-desc">브루잉 원데이클래스 70~90분</span>
+          </span>
+        </a>
+        <a class="clip-card" href="https://m.blog.naver.com/dotaeng/clip/17407692" target="_blank" rel="noopener">
+          <span class="clip-thumb">
+            <img src="./assets/clip-hiyori.jpg" alt="대전 둔산동 이자카야 히요리 대방어회 네이버 클립 썸네일" width="540" height="960" loading="lazy">
+            <span class="clip-play" aria-hidden="true"></span>
+          </span>
+          <span class="clip-body">
+            <span class="clip-tag">네이버 클립</span>
+            <strong class="clip-title">대전 둔산동 이자카야 히요리</strong>
+            <span class="clip-desc">대방어회 ‘아무거나 주세요’ 6만원</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="clips-foot">
+        <a class="btn btn-ghost" href="https://m.blog.naver.com/ClipList.naver?blogId=dotaeng" target="_blank" rel="noopener">네이버 클립 전체 보기 <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="section process" id="process" aria-labelledby="process-title">
+    <div class="wrap reveal">
+      <div class="section-head">
+        <p class="section-label">How It Works</p>
+        <h2 class="section-title" id="process-title">협업 진행 3단계</h2>
+      </div>
+      <ol class="process-list">
+        <li class="process-step">
+          <span class="process-num">01</span>
+          <h3>일정 조율</h3>
+          <p>매장·브랜드에 맞는 방문 일정과 키워드, 가이드라인을 먼저 맞춥니다.</p>
+        </li>
+        <li class="process-step">
+          <span class="process-num">02</span>
+          <h3>직접 방문·촬영</h3>
+          <p>현장에서 직접 체험하고 사진 20~30장+와 클립 소스를 촬영합니다.</p>
+        </li>
+        <li class="process-step">
+          <span class="process-num">03</span>
+          <h3>기한 내 발행 (블로그·클립)</h3>
+          <p>가이드라인과 마감을 지켜 블로그·클립을 발행하고 링크를 공유드립니다.</p>
+        </li>
+      </ol>
     </div>
   </section>
 
@@ -750,6 +1130,22 @@ button{font-family:inherit;}
     </div>
   </section>
 </main>
+
+<!-- EXPOSURE PROOF LIGHTBOX -->
+<div class="lightbox" id="proofLightbox" role="dialog" aria-modal="true" aria-labelledby="proofLightboxKeyword" hidden>
+  <button type="button" class="lightbox-backdrop" data-close aria-label="닫기"></button>
+  <figure class="lightbox-panel">
+    <div class="lightbox-media">
+      <img id="proofLightboxImg" src="" alt="">
+    </div>
+    <figcaption class="lightbox-cap">
+      <span class="proof-rank proof-rank-block" id="proofLightboxRank">통합랭킹 1위</span>
+      <strong id="proofLightboxKeyword">제주 동쪽 숙소</strong>
+      <span class="lightbox-desc" id="proofLightboxCaption"></span>
+    </figcaption>
+  </figure>
+  <button type="button" class="lightbox-close" data-close aria-label="크게 보기 닫기">✕</button>
+</div>
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
@@ -888,6 +1284,55 @@ button{font-family:inherit;}
         });
       } else {
         showCopyResult(legacyCopy(email));
+      }
+    });
+  }
+
+  /* ---------- 상위노출 인증 스크린샷 라이트박스 ---------- */
+  var proofLightbox = document.getElementById('proofLightbox');
+  if (proofLightbox) {
+    var lbImg = document.getElementById('proofLightboxImg');
+    var lbRank = document.getElementById('proofLightboxRank');
+    var lbKeyword = document.getElementById('proofLightboxKeyword');
+    var lbCaption = document.getElementById('proofLightboxCaption');
+    var lbClose = proofLightbox.querySelector('.lightbox-close');
+    var lbLastFocus = null;
+    var proofShots = Array.prototype.slice.call(document.querySelectorAll('[data-proof="lightbox"]'));
+
+    var openProof = function(btn){
+      lbLastFocus = btn;
+      lbImg.src = btn.getAttribute('data-src');
+      lbImg.alt = btn.querySelector('img') ? btn.querySelector('img').alt : '';
+      lbRank.textContent = btn.getAttribute('data-rank') || '';
+      lbRank.className = 'proof-rank ' + (btn.getAttribute('data-rank-class') || 'proof-rank-block');
+      lbKeyword.textContent = btn.getAttribute('data-keyword') || '';
+      lbCaption.textContent = btn.getAttribute('data-caption') || '';
+      proofLightbox.hidden = false;
+      document.documentElement.style.overflow = 'hidden';
+      if (lbClose) lbClose.focus();
+    };
+
+    var closeProof = function(){
+      if (proofLightbox.hidden) return;
+      proofLightbox.hidden = true;
+      document.documentElement.style.overflow = '';
+      lbImg.src = '';
+      if (lbLastFocus) lbLastFocus.focus();
+      lbLastFocus = null;
+    };
+
+    proofShots.forEach(function(btn){
+      btn.addEventListener('click', function(){ openProof(btn); });
+    });
+    Array.prototype.slice.call(proofLightbox.querySelectorAll('[data-close]')).forEach(function(el){
+      el.addEventListener('click', closeProof);
+    });
+    document.addEventListener('keydown', function(e){
+      if (proofLightbox.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeProof(); }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        if (lbClose) lbClose.focus();
       }
     });
   }
