@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF8F3">
+<meta name="robots" content="noindex, nofollow">
+<title>강원도 체험단 지도 · 고성·속초·양양 (라미라미 + 필수 코스)</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --bg:#FAF8F3; --surface:#FFFFFF; --soft:#F4F0E7; --green:#275B43; --green-deep:#1E4632;
+  --green-soft:#EDF3EE; --sage:#D9E4DB; --sand:#EFE7D8; --ink:#1D2A23; --muted:#5F6D65;
+  --line:#E7E0D3; --line-strong:#D8D0C0; --urgent:#D9542B; --urgent-soft:#FBEAE2;
+  --gold:#C7942E; --gold-soft:#FBF1DC; --gold-ink:#6E4E0E;
+  --shadow-sm:0 1px 2px rgba(29,42,35,.04), 0 8px 24px -18px rgba(29,42,35,.2);
+  --shadow-lg:0 18px 50px -18px rgba(29,42,35,.45);
+  --topbar-h:62px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  letter-spacing:-.02em; -webkit-font-smoothing:antialiased;
+  font-size:14px; line-height:1.45;
+}
+button{font-family:inherit;letter-spacing:inherit;cursor:pointer;border:0;background:none;color:inherit;padding:0}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+ul,ol{margin:0;padding:0;list-style:none}
+h1,h2,p{margin:0}
+
+/* ── topbar ─────────────────────────────── */
+#topbar{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:9px 18px;background:rgba(250,248,243,.96);border-bottom:1px solid var(--line);
+  position:relative;z-index:50;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.14em;color:#fff;background:var(--green);padding:5px 8px;border-radius:9px}
+.brand-txt{min-width:0}
+.brand h1{font-size:16px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.brand h1 small{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:-.02em}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub b{color:var(--green-deep);font-weight:700}
+.notice{
+  flex:1 1 320px;min-width:0;font-size:11px;line-height:1.5;color:var(--muted);
+  background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:6px 10px;
+}
+.notice b{color:var(--ink);font-weight:700}
+
+/* ── layout ─────────────────────────────── */
+#content{display:block}
+#mapPane{position:sticky;top:0;height:46vh;min-height:290px;z-index:800;background:#E9E6DE;border-bottom:1px solid var(--line-strong)}
+#map{position:absolute;inset:0;z-index:1;background:#E9E6DE;font-family:inherit}
+#map .leaflet-tile{filter:saturate(.58) contrast(.93) brightness(1.05) sepia(.10)}
+#side{background:var(--bg);padding-bottom:46px}
+
+@media(min-width:900px){
+  html,body{height:100%}
+  body{overflow:hidden;display:flex;flex-direction:column}
+  #topbar{flex:0 0 auto}
+  #content{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minmax(390px,42fr)}
+  #mapPane{position:relative;top:auto;height:100%;min-height:0;border-bottom:0;border-right:1px solid var(--line-strong)}
+  #side{overflow-y:auto;min-height:0;padding-bottom:60px}
+}
+
+/* ── map overlays ───────────────────────── */
+.legend{
+  position:absolute;left:10px;bottom:10px;z-index:900;display:flex;flex-wrap:wrap;gap:4px 9px;align-items:center;
+  max-width:calc(100% - 150px);padding:5px 10px;border-radius:12px;
+  background:rgba(255,255,255,.93);border:1px solid var(--line);box-shadow:var(--shadow-sm);
+  font-size:10px;font-weight:600;color:var(--muted);line-height:1.2;backdrop-filter:blur(6px);
+}
+.legend span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.legend i{display:inline-flex;align-items:center;justify-content:center;width:9px;height:9px;border-radius:50%;font-style:normal}
+.legend .lg-star{width:13px;height:13px;background:var(--gold);color:#FFF8E6;font-size:8px;font-weight:800}
+.legend .lg-ring{width:12px;height:12px;background:var(--green);box-shadow:0 0 0 2px var(--urgent)}
+.legend .lg-p{width:13px;height:13px;background:#E7B54A;color:#3B2A05;font-size:8px;font-weight:900}
+
+/* ── leaflet overrides ──────────────────── */
+.leaflet-container{font-family:inherit;background:#E9E6DE}
+.leaflet-control-attribution{background:rgba(255,255,255,.8)!important;color:#6B756F!important;font-size:9px!important;border-radius:8px 0 0 0}
+.leaflet-control-attribution a{color:var(--green)!important}
+.leaflet-bar a{background:#fff!important;color:var(--ink)!important;border-color:var(--line)!important}
+.leaflet-bar{box-shadow:var(--shadow-sm)!important;border:0!important}
+.leaflet-tooltip.pin-tip{background:#1D2A23;border:0;color:#fff;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.22);letter-spacing:-.02em}
+.leaflet-tooltip.pin-tip:before{border-top-color:#1D2A23}
+
+/* pins */
+.pin-wrap{background:transparent!important;border:0!important}
+.pin{position:relative;width:44px;height:50px}
+.pin-body{
+  position:absolute;left:6px;top:6px;width:32px;height:32px;border-radius:50% 50% 50% 0;
+  transform:rotate(-45deg);background:var(--c,#275B43);border:2.5px solid #fff;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 9px rgba(29,42,35,.32);
+}
+.pin-ico{transform:rotate(45deg);font-size:15px;line-height:1;color:#fff;font-weight:800}
+.pin.must .pin-ico{font-size:17px;color:#FFF8E6;text-shadow:0 1px 1px rgba(90,60,0,.35)}
+.pin.must .pin-body{box-shadow:0 0 0 2px #fff,0 0 0 4.5px rgba(199,148,46,.62),0 4px 11px rgba(29,42,35,.3)}
+.pin.urgent .pin-body{animation:pinPulse 1.9s ease-out infinite}
+@keyframes pinPulse{
+  0%{box-shadow:0 0 0 2px rgba(217,84,43,.85),0 4px 11px rgba(29,42,35,.3)}
+  70%{box-shadow:0 0 0 11px rgba(217,84,43,0),0 4px 11px rgba(29,42,35,.3)}
+  100%{box-shadow:0 0 0 2px rgba(217,84,43,0),0 4px 11px rgba(29,42,35,.3)}
+}
+.pin.reel .pin-body{border-style:dashed}
+.pin.sel .pin-body{animation:none;box-shadow:0 0 0 3px #fff,0 0 0 6.5px rgba(39,91,67,.55),0 6px 16px rgba(29,42,35,.4)}
+.pin-p{
+  position:absolute;right:-2px;top:-2px;width:18px;height:18px;border-radius:50%;background:#E7B54A;color:#3B2A05;
+  font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;
+  border:1.5px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.22);box-sizing:border-box;
+}
+.pin-rno{
+  position:absolute;left:-4px;top:-4px;min-width:19px;height:19px;padding:0 4px;border-radius:999px;background:#1D2A23;color:#fff;
+  font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;
+  border:1.5px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.25);box-sizing:border-box;
+}
+.leg-wrap{overflow:visible}
+.leg-pill{
+  position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;
+  background:#fff;color:var(--green-deep);border:1px solid var(--sage);border-radius:999px;
+  padding:2px 7px;font-size:10px;font-weight:800;box-shadow:0 2px 6px rgba(29,42,35,.14);
+  letter-spacing:-.02em;pointer-events:none;
+}
+.leg-pill.my{color:var(--gold-ink);border-color:#EAD6A4;background:#FFFBF2}
+
+/* ── controls ───────────────────────────── */
+.controls{padding:10px 14px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+@media(min-width:900px){
+  .controls{position:sticky;top:0;z-index:40;background:rgba(250,248,243,.97);backdrop-filter:blur(8px)}
+}
+.must-strip{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.ms-label{font-size:10.5px;font-weight:800;color:var(--gold-ink);background:var(--gold-soft);border:1px solid #EAD6A4;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.must-strip button{font-size:11.5px;font-weight:700;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:999px;padding:4px 9px;white-space:nowrap}
+.must-strip button:hover{border-color:var(--gold);background:#FFFDF7}
+
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:999px;border:1px solid var(--line-strong);
+  background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:700;white-space:nowrap;transition:background .12s,border-color .12s,color .12s;
+}
+.chip .n{font-size:11px;font-weight:700;color:var(--muted)}
+.chip .dot{width:8px;height:8px;border-radius:50%;display:inline-block;font-style:normal}
+.chip .mustdot{background:var(--gold);color:#FFF8E6;font-size:7px;font-weight:900;width:12px;height:12px;display:inline-flex;align-items:center;justify-content:center}
+.chip .urgdot{background:var(--urgent)}
+.chip .ptsdot{background:#E7B54A;color:#3B2A05;font-size:7px;font-weight:900;width:12px;height:12px;display:inline-flex;align-items:center;justify-content:center}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.chip.on .n{color:rgba(255,255,255,.82)}
+.chip.on .dot{border:1px solid rgba(255,255,255,.75)}
+.chip:active{transform:scale(.97)}
+
+.toggle-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:1px 0 8px}
+.switch{
+  display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;padding:5px 11px 5px 6px;border-radius:999px;
+  border:1px dashed var(--line-strong);background:var(--surface);color:var(--muted);
+}
+.switch .track{width:28px;height:16px;border-radius:999px;background:#D8D0C0;position:relative;transition:background .15s;flex:0 0 auto}
+.switch .track::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch.on{border-style:solid;border-color:var(--line-strong);color:var(--ink);background:var(--soft)}
+.switch.on .track{background:#8C948F}
+.switch.on .track::after{transform:translateX(12px)}
+.toggle-note{font-size:11px;color:var(--muted)}
+
+.route-row{display:flex;gap:6px;margin-bottom:6px}
+.route-row:last-of-type{margin-bottom:0}
+.route-btn{
+  flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  padding:9px 6px;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface);
+  font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:background .12s,border-color .12s,color .12s;
+}
+.route-btn .cnt{display:inline-flex;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--sand);color:var(--green-deep);font-size:11px;font-weight:800;align-items:center;justify-content:center;flex:0 0 auto}
+.route-btn.must{border-color:#EAD6A4;background:var(--gold-soft);color:var(--gold-ink)}
+.route-btn.rec{border-color:var(--sage);background:var(--green-soft);color:var(--green-deep)}
+.route-btn.my.has .cnt{background:var(--green);color:#fff}
+.route-btn.on{background:var(--green)!important;border-color:var(--green)!important;color:#fff!important}
+.route-btn.on .cnt{background:rgba(255,255,255,.92)!important;color:var(--green)!important}
+.route-btn.addmust{border-style:dashed}
+.route-btn:active{transform:scale(.985)}
+
+/* ── route panel ────────────────────────── */
+#routePanel{margin:10px 14px 0;border:1px solid var(--sage);background:var(--surface);border-radius:16px;padding:12px 13px 11px;box-shadow:var(--shadow-sm)}
+#routePanel.mine{border-color:#EAD6A4}
+.rp-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.rp-badge{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--green);color:#fff;white-space:nowrap}
+.rp-badge.must{background:var(--gold)}
+.rp-badge.my{background:#9C6B30}
+.rp-title{font-size:13.5px;font-weight:800;letter-spacing:-.03em;line-height:1.35}
+.rp-sum{font-size:11.5px;color:var(--muted);margin:5px 0 7px;line-height:1.55}
+.rp-sum span{font-size:10.5px;color:#7A847D}
+.rp-day{font-size:11px;font-weight:800;color:var(--green-deep);background:var(--green-soft);border-radius:9px;padding:4px 9px;margin:9px 0 5px}
+.rp-day:first-of-type{margin-top:6px}
+.rp-stop{display:flex;gap:8px;align-items:flex-start;padding:6px 6px;border-radius:10px;cursor:pointer}
+.rp-stop:hover{background:var(--soft)}
+.rp-stop .no{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.rp-stop .no.my{background:#9C6B30}
+.rp-si{flex:1 1 auto;min-width:0}
+.rp-si .nm{font-size:13px;font-weight:800;line-height:1.3}
+.rp-si .slot{font-size:10.5px;font-weight:700;color:var(--green);margin-left:5px;white-space:nowrap}
+.rp-si .hint{display:block;font-size:11px;color:var(--muted);line-height:1.4}
+.rp-nlink{flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--green);text-decoration:underline;text-underline-offset:2px;white-space:nowrap;margin-top:2px}
+.rp-leg{padding:1px 0 1px 28px;font-size:11px;color:var(--muted);line-height:1.5}
+.rp-leg .arrow{color:var(--green);font-weight:800}
+.rp-leg .road{color:#8A948D;font-size:10.5px}
+.rp-leg a{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.rp-leg.big{padding:5px 8px;background:var(--soft);border-radius:10px;margin:4px 0}
+.rp-extra{border-top:1px dashed var(--line);margin-top:9px;padding-top:8px;font-size:11.5px}
+.rp-extra>b{font-size:11.5px;font-weight:800;color:var(--ink)}
+.rp-ex{margin-top:4px}
+.rp-ex li{display:flex;gap:6px;align-items:baseline;padding:2px 0;font-size:11px;color:var(--muted);line-height:1.45}
+.rp-ex button{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--green-deep);background:var(--green-soft);border:1px solid var(--sage);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.rp-notes{margin:8px 0 0;padding-left:15px;font-size:11px;color:var(--muted);line-height:1.55;list-style:disc}
+.rp-actions{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.rp-btn{flex:1 1 auto;padding:8px 10px;border-radius:11px;background:var(--green);color:#fff;font-size:12px;font-weight:800;text-align:center;white-space:nowrap}
+.rp-btn.ghost{background:var(--surface);color:var(--muted);border:1px solid var(--line-strong);flex:0 0 auto}
+
+/* ── list ───────────────────────────────── */
+.list-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:13px 16px 6px}
+.list-head .lt{font-size:12.5px;font-weight:800}
+.list-head .ls{font-size:11px;color:var(--muted)}
+#list{padding:0 10px}
+.li{
+  display:flex;gap:10px;align-items:flex-start;padding:10px;margin-bottom:7px;border-radius:14px;
+  background:var(--surface);border:1px solid var(--line);cursor:pointer;position:relative;
+  transition:border-color .12s,box-shadow .12s,background .12s;
+}
+.li:hover{border-color:var(--line-strong);box-shadow:var(--shadow-sm)}
+.li.sel{border-color:var(--green);background:#FCFDFA;box-shadow:0 0 0 2px rgba(39,91,67,.14)}
+.li .ico{
+  flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-size:16px;background:var(--cs,#E6EFE9);border:1px solid var(--line);color:var(--c,#275B43);font-weight:800;
+}
+.li .body{flex:1 1 auto;min-width:0}
+.li .nm{font-size:13.5px;font-weight:800;letter-spacing:-.025em;line-height:1.3}
+.li .meta{font-size:11px;color:var(--muted);margin-top:1px}
+.li .of{font-size:12px;color:var(--ink);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.badge{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:var(--soft);color:var(--muted);border:1px solid var(--line);white-space:nowrap;line-height:1.3}
+.badge.must{background:var(--gold-soft);color:var(--gold-ink);border-color:#EAD6A4}
+.badge.urgent{background:var(--urgent-soft);color:#B9431B;border-color:#F2C9B7}
+.badge.pts{background:#FBF1DC;color:#7A5A12;border-color:#EFD9A6}
+.badge.ch{background:var(--green-soft);color:var(--green-deep);border-color:var(--sage)}
+.badge.ch.clip{background:#EAF1FB;color:#2F5A95;border-color:#C9D9EF}
+.badge.reel{background:#ECEEEC;color:#5E6661;border-color:#D9DEDB}
+.badge.rec{background:#1D2A23;color:#fff;border-color:#1D2A23}
+.li .addbtn{
+  flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface);
+  font-size:15px;font-weight:800;color:var(--green);display:flex;align-items:center;justify-content:center;line-height:1;
+}
+.li .addbtn.on{background:var(--green);color:#fff;border-color:var(--green)}
+.li .addbtn:active{transform:scale(.94)}
+.empty{padding:26px 16px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.7;list-style:none}
+
+.foot{padding:8px 16px 0;font-size:10.5px;color:#8A948D;line-height:1.6}
+.foot b{color:var(--muted);font-weight:700}
+
+/* ── detail card ────────────────────────── */
+#detail{
+  position:fixed;z-index:2000;left:16px;bottom:16px;width:min(392px,calc(100vw - 32px));
+  max-height:min(76vh,660px);overflow-y:auto;background:var(--surface);
+  border:1px solid var(--line-strong);border-radius:20px;box-shadow:var(--shadow-lg);
+  padding:15px 16px 14px;animation:dcIn .2s ease-out;
+}
+@keyframes dcIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.dc-grip{display:none}
+.dc-close{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--muted);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.dc-close:hover{background:var(--sand);color:var(--ink)}
+.dc-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-right:34px}
+.dc-cat{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;color:var(--c,#275B43);background:var(--cs,#E6EFE9);border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+.dc-region{font-size:11px;font-weight:700;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+.dc-grp{font-size:10.5px;font-weight:700;color:#8A948D}
+.dc-name{font-size:19px;font-weight:800;letter-spacing:-.035em;line-height:1.3;margin-top:8px}
+.dc-kname{font-size:11px;color:var(--muted);margin-top:2px}
+.dc-flags{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+.dc-flags:empty{display:none}
+.dc-flag{font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:7px;border:1px solid transparent;white-space:nowrap}
+.dc-flag.must{background:var(--gold-soft);color:var(--gold-ink);border-color:#EAD6A4}
+.dc-flag.urgent{background:var(--urgent-soft);color:#B9431B;border-color:#F2C9B7}
+.dc-flag.pts{background:#FBF1DC;color:#7A5A12;border-color:#EFD9A6}
+.dc-flag.rec{background:#1D2A23;color:#fff}
+.dc-offer{margin-top:10px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.dc-offer span{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.dc-offer b{font-size:13.5px;font-weight:800;line-height:1.4;letter-spacing:-.02em}
+.dc-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.dc-grid div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 9px}
+.dc-grid span{display:block;font-size:10px;font-weight:700;color:var(--muted)}
+.dc-grid b{display:block;font-size:12px;font-weight:700;line-height:1.35;margin-top:1px}
+.dc-memo{margin-top:8px;font-size:12px;line-height:1.5;background:#FFFBF2;border:1px solid #EAD6A4;border-radius:10px;padding:7px 9px}
+.dc-memo span{display:block;font-size:10px;font-weight:800;color:var(--gold-ink);margin-bottom:1px}
+.dc-addr{margin-top:9px;font-size:12px;line-height:1.6}
+.dc-addr span{color:var(--muted)}
+.dc-addr a{color:var(--green-deep);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.dc-note{margin-top:6px;font-size:11px;line-height:1.55;color:var(--muted)}
+.dc-src{display:block;color:#8A948D;font-size:10.5px;margin-top:2px}
+.dc-links{display:flex;gap:6px;margin-top:11px;flex-wrap:wrap}
+.dc-link{
+  flex:1 1 auto;text-align:center;padding:9px 8px;border-radius:11px;border:1px solid var(--line-strong);
+  background:var(--surface);font-size:12px;font-weight:800;color:var(--green-deep);white-space:nowrap;
+}
+.dc-link.primary{background:var(--green-soft);border-color:var(--sage)}
+.dc-link:active{transform:scale(.98)}
+.dc-add{
+  width:100%;margin-top:8px;padding:11px;border-radius:12px;background:var(--green);color:#fff;
+  font-size:13px;font-weight:800;text-align:center;
+}
+.dc-add.on{background:var(--surface);color:var(--green-deep);border:1px solid var(--green)}
+
+@media(max-width:899px){
+  #topbar{padding:8px 12px;gap:6px}
+  .brand h1{font-size:14.5px}
+  .brand h1 small{display:none}
+  .brand-sub{font-size:10.5px}
+  .notice{flex-basis:100%;font-size:10.5px;padding:5px 8px;border-radius:9px}
+  .legend{max-width:calc(100% - 134px);bottom:6px;left:6px;font-size:9.5px;padding:4px 7px;gap:3px 6px}
+  #detail{left:0;right:0;bottom:0;width:auto;max-height:62vh;border-radius:20px 20px 0 0;border-left:0;border-right:0;border-bottom:0;padding:8px 16px calc(14px + env(safe-area-inset-bottom))}
+  .dc-grip{display:block;width:38px;height:4px;border-radius:99px;background:var(--line-strong);margin:0 auto 8px}
+  .dc-close{top:14px;right:12px}
+  .route-btn{font-size:12px}
+}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:3000;
+  background:#1D2A23;color:#fff;font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:999px;
+  box-shadow:0 10px 30px -8px rgba(0,0,0,.4);max-width:calc(100vw - 32px);text-align:center;
+}
+@media(max-width:899px){#toast{bottom:80px}}
+</style>
+</head>
+<body>
+
+<header id="topbar">
+  <div class="brand">
+    <span class="brand-mark">RAMIRAMI</span>
+    <div class="brand-txt">
+      <h1>강원도 체험단 지도 <small>고성 · 속초 · 양양</small></h1>
+      <div class="brand-sub">라미라미 모집중 <b>21곳</b> + 필수 방문 <b>2곳</b> · <b>2026.12.27 기준</b></div>
+    </div>
+  </div>
+  <div class="notice">
+    <b>좌표 확인:</b> 23곳 모두 확인(카카오맵 장소검색 21곳 + 도로명 주소 지오코딩 2곳: 속초바다횟집·속초 불낙집<span style="white-space:nowrap">)</span> — 미확인·추정 좌표 0곳. <b>★ 필수 4곳</b>은 필터와 무관하게 지도에 기본 표시, <b>릴스 숙소 4곳</b>은 토글 시에만 표시.
+  </div>
+</header>
+
+<div id="content">
+  <section id="mapPane" aria-label="지도">
+    <div id="map"></div>
+    <div class="legend" aria-label="범례">
+      <span><i style="background:#275B43"></i>맛집</span>
+      <span><i style="background:#9C6B30"></i>카페</span>
+      <span><i style="background:#4E7C85"></i>포장</span>
+      <span><i style="background:#3E6FB0"></i>놀거리</span>
+      <span><i style="background:#7E5AA6"></i>숙소</span>
+      <span><i class="lg-star">★</i>필수</span>
+      <span><i class="lg-ring"></i>마감임박</span>
+      <span><i class="lg-p">P</i>포인트</span>
+    </div>
+  </section>
+
+  <aside id="side">
+    <div class="controls">
+      <div class="must-strip">
+        <span class="ms-label">★ 필수 4곳</span>
+        <button data-stop="ambrosia">더 엠브로시아</button>
+        <button data-stop="songjiho">송지호 바다하늘길</button>
+        <button data-stop="osaek">오색연가</button>
+        <button data-stop="waterpia">설악워터피아</button>
+      </div>
+      <div class="chip-row" id="regionChips"></div>
+      <div class="chip-row" id="catChips"></div>
+      <div class="toggle-row">
+        <button class="switch" id="reelsToggle" aria-pressed="false" title="릴스 전용 숙소 4곳은 다예 님이 하지 않는 릴스 전용이라 기본으로 꺼 둡니다">
+          <span class="track"></span>릴스 숙소 참고 <span class="n">4</span>
+        </button>
+        <span class="toggle-note">릴스 미진행 → 기본 OFF</span>
+      </div>
+      <div class="route-row">
+        <button class="route-btn must" id="btnMust" title="필수 방문 4곳(더 엠브로시아·송지호 바다하늘길·오색연가·설악워터피아)만 보기">★ 필수 4곳만 보기</button>
+        <button class="route-btn rec" id="btnRec" title="추천 동선 보기 — 필수 4곳 + 길목 체험단 5곳 = 9곳 (대전 출발 1박 2일)">추천 1박 2일 동선 <span class="cnt">9</span></button>
+      </div>
+      <div class="route-row">
+        <button class="route-btn my" id="btnMy" title="내가 담은 곳만 북→남 자동 정렬로 보기">내 동선 보기 <span class="cnt" id="myCount">0</span></button>
+        <button class="route-btn addmust" id="btnAddMust" title="필수 4곳을 내 동선에 한 번에 담기">＋ 필수 4곳 불러오기</button>
+      </div>
+    </div>
+
+    <section id="routePanel" hidden aria-live="polite"></section>
+
+    <div class="list-head">
+      <span class="lt" id="listTitle">목록</span>
+      <span class="ls" id="listSub">북→남 순 · 핀을 누르면 상세 카드</span>
+    </div>
+    <ul id="list"></ul>
+    <p class="foot">
+      <b>출처</b> 좌표·주소: Kakao Map 장소 검색 / 카카오 도로명 주소 지오코딩(2곳) · 이동 시간: TMAP 자동차 경로(2026-12-27 조회, 예정 일정 출발 시각 기준 예측) · 공고 정보: 라미라미 · 다예 님 전달 목록. 마감일은 공고의 남은 일수를 2026.12.27 기준으로 옮긴 추정일(약 N/월/일)입니다.
+    </p>
+  </aside>
+</div>
+
+<div id="detail" hidden role="dialog" aria-label="장소 상세"></div>
+<div id="toast" hidden role="status"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script id="seedData" type="application/json">{"updatedAt":"2026-12-27","updatedLabel":"2026.12.27 기준","places":[{"id":"suakgan","order":1,"group":"campaign","must":false,"name":"수락간횟집","shortName":"수락간횟집","region":"고성","category":"맛집","offer":"모둠회 12만원 식사권","memo":"","channels":["블로그","클립"],"visit":"방문형","dday":35,"ddayLabel":"D-35","due":"1/31","urgent":false,"points":10000,"lat":38.266809,"lng":128.55704,"address":"강원특별자치도 고성군 토성면 청간정길 37","phone":"033-633-1804","kakaoId":"1402511529","kakaoName":"수락간횟집","coordNote":"","coordSource":"카카오맵 장소 검색"},{"id":"brothers","order":2,"group":"campaign","must":false,"name":"형제막국수","shortName":"형제막국수","region":"고성","category":"맛집","offer":"자유식사권(막국수)+보쌈","memo":"","channels":["블로그"],"visit":"방문형","dday":35,"ddayLabel":"D-35","due":"1/31","urgent":false,"points":0,"lat":38.245187,"lng":128.568493,"address":"강원특별자치도 고성군 토성면 동해대로 4847","phone":"033-631-5975","kakaoId":"1832272967","kakaoName":"형제막국수","coordNote":"","coordSource":"카카오맵 장소 검색"},{"id":"museumx","order":3,"group":"campaign","must":false,"name":"뮤지엄엑스","shortName":"뮤지엄엑스","region":"속초","category":"놀거리","offer":"AI 패키지 최대(2인제공)","memo":"","channels":["블로그"],"visit":"방문형","dday":63,"ddayLabel":"D-63","due":"2/28","urgent":false,"points":0,"lat":38.218853,"lng":128.592103,"address":"강원특별자치도 속초시 중앙로 338","phone":"033-635-0318","kakaoId":"1673503309","kakaoName":"뮤지엄엑스","coordNote":"","coordSource":"카카오맵 장소 검색"},{"id":"waterpia","order":4,"group":"campaign","must":true,"name":"한화리조트 설악워터피아","shortName":"설악워터피아","region":"속초","category":"놀거리","offer":"최대 5인 입장권(종일권 기준)+구명조끼, 편의시설","memo":"","channels":["블로그"],"visit":"방문형","dday":4,"ddayLabel":"D-4","due":"12/31","urgent":true,"points":0,"lat":38.208067,"lng":128.527533,"address":"강원특별자치도 속초시 미시령로2983번길 88","phone":"033-630-5800","kakaoId":"10482115","kakaoName":"설악워터피아","coordNote":"카카오맵 등록명 \"설악워터피아\" 주소 미시령로2983번길 88 · 구글 지도는 같은 시설 주소를 미시령로2983번길 111로 표기.","coordSource":"카카오맵 장소 검색"},{"id":"sinheung","order":5,"group":"campaign","must":false,"name":"신흥면옥","shortName":"신흥면옥","region":"속초","category":"맛집","offer":"인원수 냉면 + 돼지수육","memo":"","channels":["블로그"],"visit":"방문형","dday":35,"ddayLabel":"D-35","due":"1/31","urgent":false,"points":0,"lat":38.195757,"lng":128.576658,"address":"강원특별자치도 속초시 먹거리1길 35-7","phone":"033-637-0814","kakaoId":"1747678868","kakaoName":"신흥면옥","coordNote":"","coordSource":"카카오맵 장소 검색"},{"id":"sokcho-bada","order":6,"group":"campaign","must":false,"name":"속초바다횟집","shortName":"속초바다횟집","region":"속초","category":"맛집","offer":"모둠회 小 식사권 (방문형·포장형 각 1건 모집중)","memo":"","channels":["블로그"],"visit":"방문형·포장형","dday":35,"ddayLabel":"D-35","due":"1/31","urgent":false,"points":0,"lat":38.201836,"lng":128.588854,"address":"강원특별자치도 속초시 청초호반로 291 썬라이즈호텔 1층","phone":"0507-1316-3439","kakaoId":null,"kakaoName":null,"coordNote":"카카오·구글 장소 검색 미등록 — 도로명 주소(청초호반로 291) 카카오 지오코딩 좌표(썬라이즈호텔). 네이버지도 등록 좌표 38.20172, 128.58922와 같은 건물.","coordSource":"도로명 주소 지오코딩(카카오) + 웹·네이버지도 확인"},{"id":"gamja","order":7,"group":"campaign","must":false,"name":"감자옹시미","shortName":"감자옹시미","region":"속초","category":"맛집","offer":"크림옹심이+오징어회국수","memo":"","channels":["블로그"],"visit":"방문형","dday":35,"ddayLabel":"D-35","due":"1/31","urgent":false,"points":0,"lat":38.193947,"lng":128.596049,"address":"강원특별자치도 속초시 미리내1길 31-1","phone":null,"kakaoId":"2095678793","kakaoName":"속초감자옹시미","coordNote":"카카오맵 등록명 \"속초감자옹시미\" — 메뉴(크림감자옹심이·오징어회국수) 일치 확인.","coordSource":"카카오맵 장소 검색"},{"id":"leejeong","order":8,"group":"campaign","must":false,"name":"이정숙왕손만두찐빵","shortName":"이정숙왕손만두찐빵","region":"속초","category":"포장","offer":"자유이용권 3만원","memo":"","channels":["블로그"],"visit":"포장형","dday":35,"ddayLabel":"D-35","due":"1/31","urgent":false,"points":0,"lat":38.186515,"lng":128.602972,"address":"강원특별자치도 속초시 새마을길 28","phone":"0507-1369-8587","kakaoId":"22646193","kakaoName":"이정숙왕손만두찐빵","coordNote":"","coordSource":"카카오맵 장소 검색"},{"id":"yeontan","order":9,"group":"campaign","must":false,"name":"연탄돼지갈비 속초점","shortName":"연탄돼지갈비","region":"속초","category":"맛집","offer":"연탄돼지갈비 600g+계란찜+공기밥 2개","memo":"","channels":["블로그"],"visit":"방문형","dday":35,"ddayLabel":"D-35","due":"1/31","urgent":false,"points":0,"lat":38.187824,"lng":128.597038,"address":"강원특별자치도 속초시 조양로 40","phone":"033-947-2255","kakaoId":"131388775","kakaoName":"연탄돼지갈비","coordNote":"카카오맵 등록명 \"연탄돼지갈비\"(조양로 40) · 구글 지도 \"연탄돼지갈비 속초점\" 같은 주소·전화(033-947-2255).","coordSource":"카카오맵 장소 검색"},{"id":"bulnak","order":10,"group":"campaign","must":false,"name":"속초 불낙집","shortName":"불낙집","region":"속초","category":"맛집","offer":"불낙대패+사이드메뉴+쿨피스","memo":"","channels":["블로그"],"visit":"방문형","dday":35,"ddayLabel":"D-35","due":"1/31","urgent":false,"points":0,"lat":38.187693,"lng":128.59266,"address":"강원특별자치도 속초시 선사로 10 1층","phone":"0507-1373-9166","kakaoId":null,"kakaoName":null,"coordNote":"카카오·구글 장소 검색 미등록 — 도로명 주소(선사로 10) 카카오 지오코딩 좌표. 네이버지도 기준 \"속초시 선사로 10 1층\"(지번 조양동 1530-4).","coordSource":"도로명 주소 지오코딩(카카오) + 웹·네이버지도 확인"},{"id":"manseok","order":11,"group":"campaign","must":false,"name":"만석찜가 속초본점","shortName":"만석찜가","region":"속초","category":"맛집","offer":"가오리찜+공기밥 2인제공","memo":"","channels":["블로그"],"visit":"방문형","dday":35,"ddayLabel":"D-35","due":"1/31","urgent":false,"points":0,"lat":38.212226,"lng":128.598627,"address":"강원특별자치도 속초시 영금정로4길 9","phone":"0503-7150-1261","kakaoId":"1067703828","kakaoName":"만석찜가","coordNote":"","coordSource":"카카오맵 장소 검색"},{"id":"hans","order":12,"group":"campaign","must":false,"name":"한스키친 회포장 속초중앙시장본점","shortName":"한스키친 회포장","region":"속초","category":"포장","offer":"모둠회 小포장","memo":"","channels":["블로그"],"visit":"포장형","dday":35,"ddayLabel":"D-35","due":"1/31","urgent":false,"points":0,"lat":38.202133,"lng":128.591363,"address":"강원특별자치도 속초시 청초호반로 312-2","phone":"010-7636-2595","kakaoId":"967175889","kakaoName":"한스키친 회포장","coordNote":"카카오맵 등록명 \"한스키친 회포장\" — 속초중앙시장본점 주소 청초호반로 312-2(중앙동 482-289) 일치.","coordSource":"카카오맵 장소 검색"},{"id":"yangban","order":13,"group":"campaign","must":false,"name":"양반댁함흥냉면 속초본점","shortName":"양반댁함흥냉면","region":"속초","category":"맛집","offer":"3만원 식사권","memo":"","channels":["블로그"],"visit":"방문형","dday":35,"ddayLabel":"D-35","due":"1/31","urgent":false,"points":0,"lat":38.201781,"lng":128.590251,"address":"강원특별자치도 속초시 청초호반로 302","phone":"0507-1482-0761","kakaoId":"10063571","kakaoName":"양반댁함흥냉면","coordNote":"카카오맵 등록명 \"양반댁함흥냉면\" 주소 청초호반로 302 · 구글 지도(금호동 482-329) 같은 위치.","coordSource":"카카오맵 장소 검색"},{"id":"haean","order":14,"group":"campaign","must":false,"name":"속초해안가","shortName":"속초해안가","region":"속초","category":"맛집","offer":"오징어해장국+두부찌개","memo":"","channels":["블로그","클립"],"visit":"방문형","dday":35,"ddayLabel":"D-35","due":"1/31","urgent":false,"points":0,"lat":38.201841,"lng":128.590582,"address":"강원특별자치도 속초시 청초호반로 306","phone":"033-638-8801","kakaoId":"423332032","kakaoName":"해안가","coordNote":"카카오맵 등록명 \"해안가\"(청초호반로 306) · 구글 지도 \"속초해안가\" 같은 좌표.","coordSource":"카카오맵 장소 검색"},{"id":"byeoljubu","order":15,"group":"campaign","must":false,"name":"별주부네물곰탕","shortName":"별주부네물곰탕","region":"속초","category":"맛집","offer":"물곰탕or대구탕or생선조림+모둠생선구이","memo":"","channels":["블로그"],"visit":"방문형","dday":4,"ddayLabel":"D-4","due":"12/31","urgent":true,"points":0,"lat":38.208578,"lng":128.593181,"address":"강원특별자치도 속초시 중앙로 204","phone":"033-636-3291","kakaoId":"444692745","kakaoName":"별주부네물곰탕","coordNote":"카카오맵·식신·뽈레 모두 중앙로 204 1층 · 구글 지도 좌표(38.20478,128.59257)는 다른 지점이라 사용하지 않음. 매주 수요일 휴무(식신).","coordSource":"카카오맵 장소 검색"},{"id":"bongpo","order":16,"group":"campaign","must":false,"name":"봉포한일수산횟집","shortName":"봉포한일수산횟집","region":"속초","category":"맛집","offer":"12만원 식사권 모둠회 小+매운탕+공기밥2","memo":"","channels":["블로그","클립"],"visit":"방문형","dday":35,"ddayLabel":"D-35","due":"1/31","urgent":false,"points":5000,"lat":38.226857,"lng":128.587116,"address":"강원특별자치도 속초시 장사항해안길 64-1","phone":"033-633-8849","kakaoId":"15771719","kakaoName":"봉포한일수산횟집 속초점","coordNote":"카카오맵 등록명 \"봉포한일수산횟집 속초점\"(장사항해안길 64-1) · 구글 지도 같은 좌표.","coordSource":"카카오맵 장소 검색"},{"id":"youtu","order":17,"group":"campaign","must":false,"name":"유투베이커리","shortName":"유투베이커리","region":"속초","category":"카페","offer":"자유식사권+음료","memo":"","channels":["블로그"],"visit":"방문형","dday":63,"ddayLabel":"D-63","due":"2/28","urgent":false,"points":0,"lat":38.194225,"lng":128.599928,"address":"강원특별자치도 속초시 해오름로188번길 44","phone":"033-633-4848","kakaoId":"1319341879","kakaoName":"유투베이커리카페","coordNote":"카카오맵 등록명 \"유투베이커리카페\"(해오름로188번길 44) · 구글 지도 같은 좌표.","coordSource":"카카오맵 장소 검색"},{"id":"osaek","order":18,"group":"campaign","must":true,"name":"오색연가","shortName":"오색연가","region":"양양","category":"숙소","offer":"객실+바베큐 최대6인까지","memo":"","channels":["블로그"],"visit":"방문형","dday":"3~4","ddayLabel":"D-3~4","due":"12/30~31","urgent":true,"points":0,"lat":38.074388,"lng":128.500949,"address":"강원특별자치도 양양군 서면 관대문길 23-26","phone":"033-673-3337","kakaoId":"267796678","kakaoName":"오색연가펜션","coordNote":"카카오맵 등록명 \"오색연가펜션\"(양양 서면 관대문길 23-26) · 구글 지도 \"오색연가\" 같은 좌표.","coordSource":"카카오맵 장소 검색"},{"id":"hyeok","order":19,"group":"campaign","must":false,"name":"혁이네닭강정","shortName":"혁이네닭강정","region":"양양","category":"포장","offer":"닭강정 1~2인분+튀밥+음료수","memo":"","channels":["블로그"],"visit":"포장형","dday":4,"ddayLabel":"D-4","due":"12/31","urgent":true,"points":0,"lat":38.073599,"lng":128.618637,"address":"강원특별자치도 양양군 양양읍 양양로 99","phone":"033-671-3373","kakaoId":"1103956867","kakaoName":"혁이네닭강정","coordNote":"","coordSource":"카카오맵 장소 검색"},{"id":"hamgane","order":20,"group":"campaign","must":false,"name":"함가네 생선구이","shortName":"함가네 생선구이","region":"양양","category":"맛집","offer":"모둠생선구이 최대 4인제공","memo":"","channels":["블로그"],"visit":"방문형","dday":35,"ddayLabel":"D-35","due":"1/31","urgent":false,"points":0,"lat":38.15341,"lng":128.605806,"address":"강원특별자치도 양양군 강현면 물치천로 21","phone":null,"kakaoId":"1933540381","kakaoName":"함가네생선구이","coordNote":"카카오맵 등록명 \"함가네생선구이\"(양양 강현면 물치천로 21).","coordSource":"카카오맵 장소 검색"},{"id":"naksan","order":21,"group":"campaign","must":false,"name":"낙산한우","shortName":"낙산한우","region":"양양","category":"맛집","offer":"점심/저녁 메뉴 상이","memo":"","channels":["블로그"],"visit":"방문형","dday":35,"ddayLabel":"D-35","due":"1/31","urgent":false,"points":0,"lat":38.120296,"lng":128.611797,"address":"강원특별자치도 양양군 강현면 안골로 138-2","phone":"033-673-5461","kakaoId":"1261831243","kakaoName":"낙산한우","coordNote":"","coordSource":"카카오맵 장소 검색"},{"id":"ambrosia","order":22,"group":"must","must":true,"name":"더 엠브로시아","shortName":"더 엠브로시아","region":"고성","category":"카페","offer":"울산바위 통창뷰 카페 · 소노펠리체 델피노 EAST 10층","memo":"매일 08:00~20:00 · L.O 19:30 · EAST 지하주차장 무료 (다예 님 확인 정보)","channels":[],"visit":"필수 방문","dday":null,"ddayLabel":null,"due":null,"urgent":false,"points":0,"lat":38.209127,"lng":128.497086,"address":"강원특별자치도 고성군 토성면 미시령옛길 1153 소노펠리체 델피노 EAST 10층","phone":"033-639-8340","kakaoId":"2032527565","kakaoName":"소노펠리체 델피노 더엠브로시아","coordNote":"카카오맵 등록명 \"소노펠리체 델피노 더엠브로시아\" · 구글 지도 \"델피노 더엠브로시아\" 같은 좌표(미시령옛길 1153).","coordSource":"카카오맵 장소 검색"},{"id":"songjiho","order":23,"group":"must","must":true,"name":"송지호 바다하늘길","shortName":"송지호 바다하늘길","region":"고성","category":"놀거리","offer":"송지호해수욕장 ↔ 죽도 631m 해상 보행교 + 151m 스카이워크 (2026.9 개장)","memo":"동절기(11~3월) 09:00~17:00 · 입장 마감 16:00 · 매주 월요일 휴장 · 성인 5,000원 · 오호리해수욕장 무료 주차","channels":[],"visit":"필수 방문","dday":null,"ddayLabel":null,"due":null,"urgent":false,"points":0,"lat":38.332716,"lng":128.527072,"address":"강원특별자치도 고성군 죽왕면 오호리 243-12","phone":"033-680-3356","kakaoId":"1096225816","kakaoName":"송지호 바다하늘길","coordNote":"카카오맵 장소 검색 \"송지호 바다하늘길\"(고성군 죽왕면 오호리 243-12) · 구글 지도 좌표는 약 100m 차이(해수욕장 입구 쪽). 운영시간은 여행레저신문 2026-12-03 보도 기준 — 방문 전 확인 권장.","coordSource":"카카오맵 장소 검색"},{"id":"reel-kensington","order":100,"group":"reels","must":false,"name":"켄싱턴리조트 설악비치","shortName":"켄싱턴 설악비치","region":"고성","category":"숙소","offer":"릴스 전용 숙소 (다예 님은 릴스 미진행 — 참고용)","memo":"","channels":["릴스"],"visit":"—","dday":null,"ddayLabel":null,"due":null,"urgent":false,"points":0,"lat":38.242914,"lng":128.572514,"address":"강원특별자치도 고성군 토성면 동해대로 4800","phone":"033-631-7601","kakaoId":"8589514","kakaoName":"켄싱턴리조트 설악비치","coordNote":"릴스 전용 숙소 — 기본 화면에서 꺼져 있음(토글 시 표시).","coordSource":"카카오맵 장소 검색"},{"id":"reel-seacruise","order":101,"group":"reels","must":false,"name":"씨크루즈호텔 속초","shortName":"씨크루즈호텔","region":"속초","category":"숙소","offer":"릴스 전용 숙소 (다예 님은 릴스 미진행 — 참고용)","memo":"","channels":["릴스"],"visit":"—","dday":null,"ddayLabel":null,"due":null,"urgent":false,"points":0,"lat":38.201318,"lng":128.587074,"address":"강원특별자치도 속초시 청초호반로 273","phone":"1644-8810","kakaoId":"27402545","kakaoName":"씨크루즈호텔속초","coordNote":"릴스 전용 숙소 — 기본 화면에서 꺼져 있음(토글 시 표시).","coordSource":"카카오맵 장소 검색"},{"id":"reel-worldsky","order":102,"group":"reels","must":false,"name":"월드스카이호텔","shortName":"월드스카이호텔","region":"속초","category":"숙소","offer":"릴스 전용 숙소 (다예 님은 릴스 미진행 — 참고용)","memo":"","channels":["릴스"],"visit":"—","dday":null,"ddayLabel":null,"due":null,"urgent":false,"points":0,"lat":38.201128,"lng":128.58642,"address":"강원특별자치도 속초시 청초호반로 267","phone":"1670-0664","kakaoId":"1468843240","kakaoName":"월드스카이호텔","coordNote":"릴스 전용 숙소 — 기본 화면에서 꺼져 있음(토글 시 표시).","coordSource":"카카오맵 장소 검색"},{"id":"reel-sottasuite","order":103,"group":"reels","must":false,"name":"쏘타스위트 양양 그랑베이","shortName":"쏘타스위트 그랑베이","region":"양양","category":"숙소","offer":"릴스 전용 숙소 (다예 님은 릴스 미진행 — 참고용)","memo":"","channels":["릴스"],"visit":"—","dday":null,"ddayLabel":null,"due":null,"urgent":false,"points":0,"lat":38.117224,"lng":128.632056,"address":"강원특별자치도 양양군 강현면 일출로 31-10","phone":"1670-0665","kakaoId":"759977461","kakaoName":"쏘타스위트 양양그랑베이","coordNote":"릴스 전용 숙소 — 기본 화면에서 꺼져 있음(토글 시 표시).","coordSource":"카카오맵 장소 검색"}],"route":{"title":"추천 1박 2일 동선","subtitle":"대전 출발 → 송지호 → 속초 → 양양(오색 1박) → 속초·양양 → 대전","source":"TMAP 자동차 경로 예측 · 2026-12-29(화) 08:00 출발 ~ 12-30(수) 13:50 귀가 시각 기준 · 2026-12-27 조회","origin":{"name":"대전 노은동 해랑숲마을 5단지","address":"대전 유성구 지족로 240","lat":36.38526,"lng":127.30474},"stops":[{"id":"songjiho","day":1,"slot":"12:20 · 산책","hint":"필수 · 631m 해상 보행교+스카이워크 (월 휴장)"},{"id":"suakgan","day":1,"slot":"13:25 · 점심","hint":"모둠회 12만원 · 10,000P"},{"id":"ambrosia","day":1,"slot":"14:50 · 카페","hint":"필수 · 울산바위 통창뷰 (08:00~20:00)"},{"id":"waterpia","day":1,"slot":"16:00 · 물놀이","hint":"필수 · 5인 입장권 · D-4 마감임박"},{"id":"osaek","day":1,"slot":"18:45 · 1박","hint":"필수 · 객실+바베큐 · D-3~4 마감임박"},{"id":"byeoljubu","day":2,"slot":"09:45 · 아침","hint":"물곰탕/대구탕 · D-4 마감임박 (수요일 휴무)"},{"id":"bongpo","day":2,"slot":"10:45 · 점심","hint":"모둠회 12만원 · 5,000P"},{"id":"youtu","day":2,"slot":"12:15 · 카페","hint":"자유식사권+음료"},{"id":"hyeok","day":2,"slot":"13:35 · 포장","hint":"닭강정+튀밥 · D-4 마감임박"}],"legs":[{"type":"start","to":"songjiho","km":339.9,"min":260,"road":"중부·영동·중앙고속도로 → 서울양양고속도로 → 동해고속도로","note":"대전 노은동 출발 08:00 → 12:20 도착 예정"},{"from":"songjiho","to":"suakgan","km":8.7,"min":17,"road":"동해대로"},{"from":"suakgan","to":"ambrosia","km":11.0,"min":18,"road":"고성대로 → 미시령옛길"},{"from":"ambrosia","to":"waterpia","km":4.4,"min":9,"road":"미시령로"},{"from":"waterpia","to":"osaek","km":34.5,"min":30,"road":"동해고속도로 → 설악로"},{"from":"osaek","to":"byeoljubu","km":29.9,"min":43,"road":"설악로 → 동해대로"},{"from":"byeoljubu","to":"bongpo","km":2.5,"min":10,"road":"중앙로"},{"from":"bongpo","to":"youtu","km":4.6,"min":14,"road":"장안로 → 청호로"},{"from":"youtu","to":"hyeok","km":15.4,"min":29,"road":"청호로 → 설악로"},{"type":"end","from":"hyeok","km":302.3,"min":218,"road":"동해고속도로 → 서울양양고속도로 → 중앙·영동·중부고속도로","note":"양양읍 출발 13:50 → 17:28 대전 도착 예정"}],"extras":[{"id":"brothers","why":"고성 토성면 막국수+보쌈 — 수락간횟집에서 3.3km(7분)"},{"id":"hamgane","why":"양양 물치 모둠생선구이 4인 — 귀가길, 유투베이커리에서 5.0km(14분) → 대전 3시간 47분"},{"id":"naksan","why":"양양 낙산한우 — 낙산사 쪽, 물치에서 6.1km(11분)"},{"id":"museumx","why":"속초 뮤지엄엑스 AI 패키지 2인 — 63일 여유"}],"notes":["필수 4곳(더 엠브로시아·송지호 바다하늘길·오색연가·설악워터피아)과 D-4 마감임박 4곳(워터피아·별주부네물곰탕·오색연가·혁이네닭강정)이 모두 들어 있습니다.","대전 출발·귀가 포함 총 753.2km · 약 10시간 48분, 그중 강원 현지 이동은 95.6km · 약 2시간 50분입니다. (TMAP 예측이라 출발 시각·교통에 따라 달라질 수 있습니다.)","송지호 바다하늘길은 매주 월요일 휴장·동절기 16:00 입장 마감이라 화~수요일 일정을 기준 시각으로 계산했고, 별주부네물곰탕은 매주 수요일 휴무입니다. 화요일 출발을 권합니다."]}}</script>
+<script>
+(function(){
+'use strict';
+
+var DATA = JSON.parse(document.getElementById('seedData').textContent);
+var PLACES = DATA.places;
+var BY_ID = {};
+PLACES.forEach(function(p){ BY_ID[p.id] = p; });
+var REC = DATA.route;
+var ORIGIN = REC.origin;
+var LS_KEY = 'gangwonMap.myRoute.v2';
+
+var CAT = {
+  '맛집': {color:'#275B43', soft:'#E6EFE9', emoji:'🍴'},
+  '카페': {color:'#9C6B30', soft:'#F6EBDD', emoji:'☕'},
+  '포장': {color:'#4E7C85', soft:'#E5EEF0', emoji:'🥡'},
+  '놀거리': {color:'#3E6FB0', soft:'#E5EDF7', emoji:'🎟️'},
+  '숙소': {color:'#7E5AA6', soft:'#EFE8F6', emoji:'🛏️'}
+};
+var MUST_COLOR = '#C7942E', MUST_SOFT = '#FBF1DC';
+var REEL_COLOR = '#7E8580', REEL_SOFT = '#ECEEEC';
+var REGIONS = ['전체','고성','속초','양양'];
+var REGION_FULL = {'고성':'고성군','속초':'속초시','양양':'양양군'};
+var CATS = [
+  ['전체','전체'], ['필수','필수'], ['숙소','숙소'], ['놀거리','놀거리'], ['카페','카페'],
+  ['맛집','맛집'], ['포장','포장'], ['마감임박','마감임박'], ['포인트','포인트']
+];
+
+function loadMy(){
+  try{
+    var a = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+    if(!Array.isArray(a)) return [];
+    return a.filter(function(id){ return BY_ID[id] && BY_ID[id].group !== 'reels'; });
+  }catch(e){ return []; }
+}
+function saveMy(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S.myIds)); }catch(e){} }
+
+var S = { region:'전체', cat:'전체', reels:false, route:false, myRoute:false, sel:null, myIds:loadMy() };
+
+/* ── helpers ───────────────────────────── */
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+  });
+}
+function fmtMin(m){
+  var h = Math.floor(m / 60), r = m % 60;
+  return h > 0 ? (h + '시간 ' + (r ? r + '분' : '').trim()).trim() : (r + '분');
+}
+function distKm(a, b){
+  var R = 6371, toRad = function(d){ return d * Math.PI / 180; };
+  var dLat = toRad(b.lat - a.lat), dLng = toRad(b.lng - a.lng);
+  var s = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+function naverSearch(p){ return 'https://map.naver.com/p/search/' + encodeURIComponent((p.name + ' ' + p.address).replace(/\s+/g,' ').trim()); }
+function naverDir(p){ return 'https://map.naver.com/p/directions/-/' + p.lng + ',' + p.lat + ',' + encodeURIComponent(p.name) + '/-/car'; }
+function naverLeg(a, b){
+  return 'https://map.naver.com/p/directions/' + a.lng + ',' + a.lat + ',' + encodeURIComponent(a.name) + ',,' +
+         '/' + b.lng + ',' + b.lat + ',' + encodeURIComponent(b.name) + ',,' + '/-/car';
+}
+function kakaoUrl(p){ return p.kakaoId ? ('https://place.map.kakao.com/' + p.kakaoId) : null; }
+
+/* ── filters ───────────────────────────── */
+function inBase(p){
+  if(p.group === 'campaign' || p.group === 'must') return true;
+  return p.group === 'reels' && S.reels;
+}
+function passRegion(p, r){ return r === '전체' || p.region === r; }
+function passCat(p, c){
+  if(c === '전체') return true;
+  if(c === '필수') return !!p.must;
+  if(c === '마감임박') return p.group === 'campaign' && p.urgent;
+  if(c === '포인트') return p.points > 0;
+  if(p.group === 'reels') return c === '숙소';
+  return p.category === c;
+}
+function matchFilter(p){ return passRegion(p, S.region) && passCat(p, S.cat); }
+/* 지도에 보이는가 (일반 모드): 필수 핀은 필터와 무관하게 항상 표시 */
+function isVisibleNormal(p){
+  if(S.cat === '필수') return !!p.must && passRegion(p, S.region);
+  if(p.must) return true;
+  return inBase(p) && matchFilter(p);
+}
+function mySorted(){
+  return S.myIds.map(function(id){ return BY_ID[id]; })
+    .filter(Boolean)
+    .sort(function(a, b){ return (b.lat - a.lat) || (a.lng - b.lng); });
+}
+function computeList(){
+  if(S.myRoute) return mySorted();
+  return PLACES.filter(function(p){ return inBase(p) && matchFilter(p); })
+    .sort(function(a, b){ return (b.lat - a.lat) || (a.lng - b.lng); });
+}
+
+/* ── map & markers ─────────────────────── */
+var map = L.map('map', { zoomControl:true, attributionControl:true });
+map.attributionControl.setPrefix(false);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  subdomains:'abc', maxZoom:19, detectRetina:false,
+  attribution:'&copy; OpenStreetMap contributors'
+}).addTo(map);
+var routeLines = L.layerGroup().addTo(map);
+var markers = {};
+
+function pinIcon(p, opt){
+  opt = opt || {};
+  var isReel = p.group === 'reels';
+  var c = CAT[p.category] || CAT['숙소'];
+  var color = p.must ? MUST_COLOR : (isReel ? REEL_COLOR : c.color);
+  var soft = p.must ? MUST_SOFT : (isReel ? REEL_SOFT : c.soft);
+  var ico = p.must ? '★' : c.emoji;
+  var cls = ['pin'];
+  if(p.must) cls.push('must');
+  if(p.urgent) cls.push('urgent');
+  if(isReel) cls.push('reel');
+  if(opt.sel) cls.push('sel');
+  var extra = '';
+  if(p.points > 0) extra += '<span class="pin-p">P</span>';
+  var no = opt.rno || opt.myno;
+  if(no) extra += '<span class="pin-rno">' + no + '</span>';
+  var html = '<div class="' + cls.join(' ') + '" style="--c:' + color + ';--cs:' + soft + '">' +
+    '<div class="pin-body"><span class="pin-ico">' + ico + '</span></div>' + extra + '</div>';
+  return L.divIcon({className:'pin-wrap', html:html, iconSize:[44,50], iconAnchor:[22,45], tooltipAnchor:[0,-32]});
+}
+
+PLACES.forEach(function(p){
+  var m = L.marker([p.lat, p.lng], {icon: pinIcon(p, {}), riseOnHover:true});
+  m.on('click', function(){ selectPlace(p.id, 'map'); });
+  m.bindTooltip(p.shortName, {direction:'top', offset:[0,-34], className:'pin-tip', opacity:1});
+  markers[p.id] = m;
+});
+
+function drawLine(pts, o){
+  if(pts.length < 2) return;
+  var ll = pts.map(function(p){ return [p.lat, p.lng]; });
+  L.polyline(ll, {color:'#FFFFFF', weight:o.width + 4, opacity:0.95, lineCap:'round', lineJoin:'round'}).addTo(routeLines);
+  L.polyline(ll, {color:o.color, weight:o.width, opacity:0.95, dashArray:o.dashed ? '2 8' : null, lineCap:'round', lineJoin:'round'}).addTo(routeLines);
+}
+function addLegLabel(a, b, text, isMy){
+  /* 선의 중간점에서 진행 방향 오른쪽으로 약 1.3km 비껴 라벨을 놓는다 (이웃 구간 라벨과 겹침 방지) */
+  var lat = (a.lat + b.lat) / 2, lng = (a.lng + b.lng) / 2;
+  var kx = Math.cos(lat * Math.PI / 180);
+  var dx = (b.lng - a.lng) * kx, dy = (b.lat - a.lat);
+  var len = Math.sqrt(dx * dx + dy * dy) || 1;
+  var offM = 1300;
+  lat = lat + (-dx / len) * offM / 111320;
+  lng = lng + (dy / len) * offM / (111320 * kx);
+  var mid = [lat, lng];
+  L.marker(mid, {
+    icon: L.divIcon({className:'leg-wrap', html:'<span class="leg-pill' + (isMy ? ' my' : '') + '">' + esc(text) + '</span>', iconSize:[1,1], iconAnchor:[0,0]}),
+    interactive:false, keyboard:false
+  }).addTo(routeLines);
+}
+
+function renderMarkers(){
+  routeLines.clearLayers();
+  var recOrder = {};
+  REC.stops.forEach(function(s, i){ recOrder[s.id] = i + 1; });
+  var myList = mySorted(), myOrder = {};
+  myList.forEach(function(p, i){ myOrder[p.id] = i + 1; });
+
+  PLACES.forEach(function(p){
+    var m = markers[p.id];
+    var show = false, op = 1, rno = null, myno = null;
+    if(S.myRoute){
+      if(myOrder[p.id]){ show = true; myno = myOrder[p.id]; }
+    } else if(S.route){
+      if(recOrder[p.id]){ show = true; rno = recOrder[p.id]; }
+      else if(isVisibleNormal(p)){ show = true; op = 0.28; }
+    } else {
+      show = isVisibleNormal(p);
+    }
+    if(show){
+      if(!map.hasLayer(m)) m.addTo(map);
+      m.setOpacity(op);
+      m.setIcon(pinIcon(p, {rno:rno, myno:myno, sel: S.sel === p.id}));
+      m.setZIndexOffset(S.sel === p.id ? 2000 : (p.must ? 600 : (p.urgent ? 400 : 0)));
+    } else if(map.hasLayer(m)){
+      map.removeLayer(m);
+    }
+  });
+
+  if(S.route){
+    var pts = REC.stops.map(function(s){ return BY_ID[s.id]; });
+    drawLine(pts, {color:'#275B43', dashed:false, width:4.5});
+    for(var i = 1; i < REC.legs.length - 1; i++){
+      var leg = REC.legs[i];
+      if(leg.km < 5) continue;   /* 짧은 구간(5km 미만)은 핀에 가려 겹치므로 패널 목록에서만 표시 */
+      addLegLabel(BY_ID[leg.from], BY_ID[leg.to], leg.min + '분', false);
+    }
+  }
+  if(S.myRoute && myList.length > 1){
+    drawLine(myList, {color:'#9C6B30', dashed:true, width:3.5});
+    for(var j = 0; j < myList.length - 1; j++){
+      addLegLabel(myList[j], myList[j+1], '직선 ' + distKm(myList[j], myList[j+1]).toFixed(1) + 'km', true);
+    }
+  }
+}
+
+/* ── controls ──────────────────────────── */
+function updateControls(){
+  var rc = document.getElementById('regionChips');
+  rc.innerHTML = REGIONS.map(function(r){
+    var n = PLACES.filter(function(p){ return inBase(p) && passRegion(p, r) && passCat(p, S.cat); }).length;
+    return '<button class="chip' + (S.region === r ? ' on' : '') + '" data-region="' + r + '">' + r + ' <span class="n">' + n + '</span></button>';
+  }).join('');
+
+  var cc = document.getElementById('catChips');
+  cc.innerHTML = CATS.map(function(it){
+    var c = it[0], label = it[1];
+    var n = PLACES.filter(function(p){ return inBase(p) && passRegion(p, S.region) && passCat(p, c); }).length;
+    var dot = '';
+    if(CAT[c]) dot = '<i class="dot" style="background:' + CAT[c].color + '"></i>';
+    else if(c === '필수') dot = '<i class="dot mustdot">★</i>';
+    else if(c === '마감임박') dot = '<i class="dot urgdot"></i>';
+    else if(c === '포인트') dot = '<i class="dot ptsdot">P</i>';
+    return '<button class="chip' + (S.cat === c ? ' on' : '') + '" data-cat="' + c + '">' + dot + (c === '필수' ? '필수' : label) + ' <span class="n">' + n + '</span></button>';
+  }).join('');
+
+  var rt = document.getElementById('reelsToggle');
+  rt.classList.toggle('on', S.reels);
+  rt.setAttribute('aria-pressed', S.reels ? 'true' : 'false');
+
+  document.getElementById('btnMust').classList.toggle('on', S.cat === '필수' && !S.route && !S.myRoute);
+  document.getElementById('btnRec').classList.toggle('on', S.route);
+  document.getElementById('btnMy').classList.toggle('on', S.myRoute);
+  document.getElementById('btnMy').classList.toggle('has', S.myIds.length > 0);
+  document.getElementById('myCount').textContent = S.myIds.length;
+}
+
+/* ── list ──────────────────────────────── */
+function rowHtml(p){
+  var c = CAT[p.category] || CAT['숙소'];
+  var color = p.must ? MUST_COLOR : (p.group === 'reels' ? REEL_COLOR : c.color);
+  var soft = p.must ? MUST_SOFT : (p.group === 'reels' ? REEL_SOFT : c.soft);
+  var ico = p.must ? '★' : c.emoji;
+  var inMy = S.myIds.indexOf(p.id) >= 0;
+  var recIdx = -1;
+  REC.stops.forEach(function(s, i){ if(s.id === p.id) recIdx = i; });
+  var badges = [];
+  if(p.must) badges.push('<span class="badge must">★ 필수' + (p.group === 'must' ? ' 방문' : '') + '</span>');
+  if(p.urgent) badges.push('<span class="badge urgent">' + p.ddayLabel + ' 마감임박</span>');
+  if(p.points) badges.push('<span class="badge pts">P ' + p.points.toLocaleString() + '</span>');
+  (p.channels || []).forEach(function(ch){
+    if(ch === '블로그') badges.push('<span class="badge ch">블로그</span>');
+    else if(ch === '클립') badges.push('<span class="badge ch clip">클립</span>');
+  });
+  if(p.group === 'reels') badges.push('<span class="badge reel">릴스 전용</span>');
+  if(recIdx >= 0) badges.push('<span class="badge rec">추천 ' + (recIdx + 1) + '</span>');
+  var meta = [p.region, p.category, p.visit].filter(Boolean).join(' · ');
+  var addBtn = p.group === 'reels' ? '' :
+    '<button class="addbtn' + (inMy ? ' on' : '') + '" data-act="toggleMy" data-id="' + p.id + '" aria-label="' + (inMy ? '내 동선에서 빼기' : '내 동선에 담기') + '" title="' + (inMy ? '내 동선에서 빼기' : '내 동선에 담기') + '">' + (inMy ? '✓' : '＋') + '</button>';
+  return '<li class="li' + (S.sel === p.id ? ' sel' : '') + '" data-id="' + p.id + '">' +
+    '<div class="ico" style="--c:' + color + ';--cs:' + soft + '">' + ico + '</div>' +
+    '<div class="body">' +
+      '<div class="nm">' + esc(p.name) + '</div>' +
+      '<div class="meta">' + esc(meta) + '</div>' +
+      '<div class="of">' + esc(p.offer) + '</div>' +
+      '<div class="badges">' + badges.join('') + '</div>' +
+    '</div>' + addBtn + '</li>';
+}
+function renderList(items){
+  var ul = document.getElementById('list');
+  var lt = document.getElementById('listTitle');
+  var ls = document.getElementById('listSub');
+  if(S.myRoute){
+    lt.textContent = '내 동선 ' + items.length + '곳';
+    ls.textContent = '북→남 자동 정렬 · 순서대로 선 연결';
+  } else {
+    lt.textContent = '목록 ' + items.length + '곳';
+    ls.textContent = '북→남 순 · 핀을 누르면 상세 카드';
+  }
+  if(!items.length){
+    ul.innerHTML = '<li class="empty">조건에 맞는 곳이 없어요.<br>필터를 전체로 바꿔 보세요.</li>';
+    return;
+  }
+  ul.innerHTML = items.map(rowHtml).join('');
+}
+
+/* ── route panels ──────────────────────── */
+function legHtml(leg, toPlace){
+  var a = leg.from ? BY_ID[leg.from] : null;
+  var b = leg.to ? BY_ID[leg.to] : toPlace;
+  var link = '';
+  if(leg.type === 'start'){
+    link = ' <a href="' + naverLeg(ORIGIN, BY_ID[leg.to]) + '" target="_blank" rel="noopener">길찾기 ↗</a>';
+  } else if(leg.type === 'end'){
+    link = ' <a href="' + naverLeg(BY_ID[leg.from], ORIGIN) + '" target="_blank" rel="noopener">길찾기 ↗</a>';
+  } else if(a && b){
+    link = ' <a href="' + naverLeg(a, b) + '" target="_blank" rel="noopener">길찾기 ↗</a>';
+  }
+  var lead;
+  if(leg.type === 'start') lead = '<span class="arrow">🚗</span> <b>대전 출발</b> · ';
+  else if(leg.type === 'end') lead = '<span class="arrow">🚗</span> <b>대전 귀가</b> · ';
+  else lead = '<span class="arrow">↓</span> ';
+  return '<div class="rp-leg' + (leg.type ? ' big' : '') + '">' + lead + leg.min + '분 · ' + leg.km + 'km' +
+    ' <span class="road">' + esc(leg.road) + '</span>' +
+    (leg.note ? ' <span class="road">· ' + esc(leg.note) + '</span>' : '') + link + '</div>';
+}
+
+function recPanelHtml(){
+  var stops = REC.stops.map(function(s, i){ return {s:s, p:BY_ID[s.id], no:i + 1}; });
+  var totalKm = REC.legs.reduce(function(a, l){ return a + l.km; }, 0);
+  var totalMin = REC.legs.reduce(function(a, l){ return a + l.min; }, 0);
+  var h = '<div class="rp-head"><span class="rp-badge must">★ 추천 1박 2일</span><span class="rp-title">' + esc(REC.subtitle) + '</span></div>';
+  h += '<p class="rp-sum">필수 4곳 + 길목 체험단 5곳 = 9곳 · 대전 출발·귀가 포함 ' + totalKm.toFixed(1) + 'km · 약 ' + fmtMin(totalMin) + '<br><span>' + esc(REC.source) + '</span></p>';
+  var curDay = 0;
+  stops.forEach(function(it, i){
+    var leg = REC.legs[i];
+    if(it.s.day !== curDay){
+      curDay = it.s.day;
+      h += '<div class="rp-day">' + (curDay === 1 ? '1일차 · 대전 → 송지호 → 고성 → 속초 → 양양 오색(1박)' : '2일차 · 오색 → 속초 → 양양 → 대전') + '</div>';
+    }
+    if(leg) h += legHtml(leg, it.p);
+    h += '<div class="rp-stop" data-stop="' + it.p.id + '"><span class="no">' + it.no + '</span><div class="rp-si">' +
+      '<span class="nm">' + esc(it.p.shortName) + '</span><span class="slot">' + esc(it.s.slot) + '</span>' +
+      '<span class="hint">' + esc(it.s.hint) + '</span></div></div>';
+  });
+  var endLeg = REC.legs[REC.legs.length - 1];
+  if(endLeg && endLeg.type === 'end') h += legHtml(endLeg, null);
+
+  h += '<div class="rp-extra"><b>여유 있으면 같은 길목에</b><ul class="rp-ex">' +
+    REC.extras.map(function(e){
+      return '<li><button data-stop="' + e.id + '">＋ ' + esc(BY_ID[e.id].shortName) + '</button><span>' + esc(e.why) + '</span></li>';
+    }).join('') + '</ul></div>';
+  h += '<ul class="rp-notes">' + REC.notes.map(function(n){ return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>';
+  h += '<div class="rp-actions"><button class="rp-btn" data-act="addrec">＋ 추천 9곳 내 동선에 담기</button>' +
+       '<button class="rp-btn ghost" data-act="closeroute">동선 닫기</button></div>';
+  return h;
+}
+
+function myPanelHtml(){
+  var ms = mySorted();
+  var h = '<div class="rp-head"><span class="rp-badge my">내 동선</span><span class="rp-title">' + ms.length + '곳 · 북→남 자동 정렬</span></div>';
+  var total = 0;
+  ms.forEach(function(p, i){
+    h += '<div class="rp-stop" data-stop="' + p.id + '"><span class="no my">' + (i + 1) + '</span><div class="rp-si">' +
+      '<span class="nm">' + esc(p.shortName) + '</span><span class="slot">' + esc(p.region) + ' · ' + esc(p.category) + '</span>' +
+      '<span class="hint">' + esc(p.offer) + '</span></div>' +
+      '<a class="rp-nlink" href="' + naverSearch(p) + '" target="_blank" rel="noopener">네이버지도 ↗</a></div>';
+    if(i < ms.length - 1){
+      var q = ms[i + 1], d = distKm(p, q);
+      total += d;
+      h += '<div class="rp-leg"><span class="arrow">↓</span> 직선 ' + d.toFixed(1) + 'km <span class="road">(도로 거리 아님)</span>' +
+        ' <a href="' + naverLeg(p, q) + '" target="_blank" rel="noopener">네이버 길찾기 ↗</a></div>';
+    }
+  });
+  if(ms.length > 1) h += '<p class="rp-sum">구간 직선거리 합계 ' + total.toFixed(1) + 'km · 실제 차량 거리·시간은 각 구간 네이버 길찾기에서 확인하세요. (동선 순서는 위도 기준 북→남 자동 정렬)</p>';
+  else h += '<p class="rp-sum">한 곳만 담겨 있어요. 더 담으면 북→남 순서로 선이 연결됩니다.</p>';
+  h += '<div class="rp-actions"><button class="rp-btn ghost" data-act="clearmy">내 동선 비우기</button>' +
+       '<button class="rp-btn ghost" data-act="closemy">동선 닫기</button></div>';
+  return h;
+}
+
+function renderRoutePanel(){
+  var el = document.getElementById('routePanel');
+  if(S.route){
+    el.hidden = false; el.classList.remove('mine'); el.innerHTML = recPanelHtml();
+  } else if(S.myRoute){
+    el.hidden = false; el.classList.add('mine'); el.innerHTML = myPanelHtml();
+  } else {
+    el.hidden = true; el.innerHTML = '';
+  }
+}
+
+/* ── detail card ───────────────────────── */
+function renderDetail(){
+  var el = document.getElementById('detail');
+  if(!S.sel){ el.hidden = true; el.innerHTML = ''; return; }
+  var p = BY_ID[S.sel];
+  if(!p){ el.hidden = true; el.innerHTML = ''; return; }
+  var c = CAT[p.category] || CAT['숙소'];
+  var color = p.must ? MUST_COLOR : (p.group === 'reels' ? REEL_COLOR : c.color);
+  var soft = p.must ? MUST_SOFT : (p.group === 'reels' ? REEL_SOFT : c.soft);
+  var ico = p.must ? '★' : c.emoji;
+  var inMy = S.myIds.indexOf(p.id) >= 0;
+  var recIdx = -1;
+  REC.stops.forEach(function(s, i){ if(s.id === p.id) recIdx = i; });
+  var kak = kakaoUrl(p);
+  var grpLabel = p.group === 'campaign' ? '라미라미 체험단' : (p.group === 'must' ? '필수 방문 · 체험단 아님' : '릴스 전용 숙소');
+  var offerLabel = p.group === 'campaign' ? '제공내역' : (p.group === 'must' ? '한 줄 소개' : '안내');
+  var flags = '';
+  if(p.must) flags += '<span class="dc-flag must">★ 필수</span>';
+  if(p.urgent) flags += '<span class="dc-flag urgent">' + p.ddayLabel + ' 마감임박</span>';
+  if(p.points) flags += '<span class="dc-flag pts">' + p.points.toLocaleString() + 'P</span>';
+  if(recIdx >= 0) flags += '<span class="dc-flag rec">추천 동선 ' + (recIdx + 1) + '번째</span>';
+
+  var h = '';
+  h += '<div class="dc-grip"></div>';
+  h += '<button class="dc-close" data-act="close" aria-label="닫기">✕</button>';
+  h += '<div class="dc-top"><span class="dc-cat" style="--c:' + color + ';--cs:' + soft + '">' + ico + ' ' + esc(p.category) + '</span>' +
+       '<span class="dc-region">' + esc(REGION_FULL[p.region] || p.region) + '</span><span class="dc-grp">' + grpLabel + '</span></div>';
+  h += '<h2 class="dc-name">' + esc(p.name) + '</h2>';
+  if(p.kakaoName && p.kakaoName !== p.name) h += '<div class="dc-kname">카카오맵 등록명 ' + esc(p.kakaoName) + '</div>';
+  h += '<div class="dc-flags">' + flags + '</div>';
+  h += '<div class="dc-offer"><span>' + offerLabel + '</span><b>' + esc(p.offer) + '</b></div>';
+  h += '<div class="dc-grid">' +
+    '<div><span>마감</span><b>' + (p.dday != null ? (p.ddayLabel + ' · 12/27 기준 약 ' + p.due + ' 마감') : '—') + '</b></div>' +
+    '<div><span>채널</span><b>' + (p.channels && p.channels.length ? p.channels.join(' · ') : '—') + '</b></div>' +
+    '<div><span>방문</span><b>' + esc(p.visit) + '</b></div>' +
+    '<div><span>포인트</span><b>' + (p.points ? (p.points.toLocaleString() + 'P') : '—') + '</b></div>' +
+    '</div>';
+  if(p.memo) h += '<div class="dc-memo"><span>메모</span>' + esc(p.memo) + '</div>';
+  h += '<div class="dc-addr"><span>📍</span> ' + esc(p.address) +
+       (p.phone ? '<br><span>☎</span> <a href="tel:' + String(p.phone).replace(/[^0-9+]/g, '') + '">' + esc(p.phone) + '</a>' : '') + '</div>';
+  h += '<div class="dc-note">' + (p.coordNote ? esc(p.coordNote) + '<br>' : '') +
+       '<span class="dc-src">좌표 ' + p.lat.toFixed(5) + ', ' + p.lng.toFixed(5) + ' · ' + esc(p.coordSource) + '</span></div>';
+  h += '<div class="dc-links">' +
+    '<a class="dc-link primary" target="_blank" rel="noopener" href="' + naverSearch(p) + '">네이버지도 검색 ↗</a>' +
+    '<a class="dc-link" target="_blank" rel="noopener" href="' + naverDir(p) + '">네이버 길찾기 ↗</a>' +
+    (kak ? '<a class="dc-link" target="_blank" rel="noopener" href="' + kak + '">카카오맵 ↗</a>' : '') +
+    '</div>';
+  if(p.group !== 'reels'){
+    h += '<button class="dc-add' + (inMy ? ' on' : '') + '" data-act="toggleMy" data-id="' + p.id + '">' +
+      (inMy ? '✓ 내 동선에서 빼기' : '＋ 내 동선에 담기') + '</button>';
+  }
+  el.hidden = false;
+  el.innerHTML = h;
+  el.scrollTop = 0;
+}
+
+/* ── main render ───────────────────────── */
+function render(){
+  updateControls();
+  renderList(computeList());
+  renderRoutePanel();
+  renderMarkers();
+  renderDetail();
+}
+
+/* ── actions ───────────────────────────── */
+var toastTimer = null;
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.hidden = true; }, 2400);
+}
+
+function fitTo(list, animate){
+  if(!list.length) return;
+  if(list.length === 1){
+    map.flyTo([list[0].lat, list[0].lng], 14, {duration:0.5});
+    return;
+  }
+  var b = L.latLngBounds(list.map(function(p){ return [p.lat, p.lng]; }));
+  if(animate === false){
+    map.fitBounds(b, {paddingTopLeft:[34, 34], paddingBottomRight:[34, 34], maxZoom:12});
+  } else {
+    map.flyToBounds(b, {paddingTopLeft:[34, 34], paddingBottomRight:[34, 34], maxZoom:13, duration:0.55});
+  }
+}
+function fitFiltered(){ fitTo(computeList()); }
+
+function setRegion(r){
+  S.region = r; S.route = false; S.myRoute = false;
+  render(); fitFiltered();
+}
+function setCat(c){
+  S.cat = c; S.route = false; S.myRoute = false;
+  render(); fitFiltered();
+}
+function toggleReels(){ S.reels = !S.reels; render(); }
+function toggleMustOnly(){
+  if(S.cat === '필수' && !S.route && !S.myRoute){ S.cat = '전체'; S.region = '전체'; }
+  else { S.cat = '필수'; S.region = '전체'; S.route = false; S.myRoute = false; }
+  render(); fitFiltered();
+}
+function toggleRec(){
+  if(S.route){ S.route = false; render(); return; }
+  S.route = true; S.myRoute = false; S.cat = '전체'; S.region = '전체';
+  render();
+  fitTo(REC.stops.map(function(s){ return BY_ID[s.id]; }));
+}
+function toggleMyRoute(){
+  if(!S.myIds.length){ toast('먼저 목록의 ＋ 버튼이나 "필수 4곳 불러오기"로 동선에 담아 주세요'); return; }
+  if(S.myRoute){ S.myRoute = false; render(); return; }
+  S.myRoute = true; S.route = false; S.cat = '전체'; S.region = '전체';
+  render(); fitTo(mySorted());
+}
+function toggleMy(id){
+  var p = BY_ID[id]; if(!p || p.group === 'reels') return;
+  var i = S.myIds.indexOf(id);
+  if(i >= 0){
+    S.myIds.splice(i, 1);
+    toast('내 동선에서 뺐어요 (' + S.myIds.length + '곳)');
+    if(!S.myIds.length && S.myRoute) S.myRoute = false;
+  } else {
+    S.myIds.push(id);
+    toast('내 동선에 담았어요 (' + S.myIds.length + '곳)');
+  }
+  saveMy(); render();
+}
+function addMust(){
+  var ids = PLACES.filter(function(p){ return p.must; }).map(function(p){ return p.id; });
+  var added = 0;
+  ids.forEach(function(id){ if(S.myIds.indexOf(id) < 0){ S.myIds.push(id); added++; } });
+  saveMy(); render();
+  toast(added ? ('필수 4곳을 내 동선에 담았어요 (총 ' + S.myIds.length + '곳)') : '필수 4곳이 이미 내 동선에 들어 있어요');
+}
+function addRecAll(){
+  var added = 0;
+  REC.stops.forEach(function(s){ if(S.myIds.indexOf(s.id) < 0){ S.myIds.push(s.id); added++; } });
+  saveMy(); render();
+  toast(added ? ('추천 9곳을 내 동선에 담았어요 (총 ' + S.myIds.length + '곳)') : '추천 9곳이 이미 내 동선에 들어 있어요');
+}
+
+function selectPlace(id, origin){
+  var p = BY_ID[id]; if(!p) return;
+  S.sel = id;
+  render();
+  var z = origin === 'map' ? Math.max(map.getZoom(), 13) : 14;
+  map.flyTo([p.lat, p.lng], Math.min(z, 16), {duration:0.55});
+  if(window.innerWidth < 900){
+    setTimeout(function(){ map.panBy([0, -40], {animate:true}); }, 620);
+  }
+  if(origin === 'map' || origin === 'route'){
+    var row = document.querySelector('.li[data-id="' + id + '"]');
+    if(row && row.scrollIntoView) row.scrollIntoView({block:'nearest', behavior:'smooth'});
+  }
+}
+
+/* ── events ────────────────────────────── */
+document.addEventListener('click', function(e){
+  if(e.target.closest('a')) return;
+  var el;
+  if((el = e.target.closest('#reelsToggle'))){ toggleReels(); return; }
+  if((el = e.target.closest('#btnMust'))){ toggleMustOnly(); return; }
+  if((el = e.target.closest('#btnRec'))){ toggleRec(); return; }
+  if((el = e.target.closest('#btnMy'))){ toggleMyRoute(); return; }
+  if((el = e.target.closest('#btnAddMust'))){ addMust(); return; }
+  if((el = e.target.closest('[data-region]'))){ setRegion(el.dataset.region); return; }
+  if((el = e.target.closest('[data-cat]'))){ setCat(el.dataset.cat); return; }
+
+  var act = e.target.closest('[data-act]');
+  if(act){
+    var a = act.dataset.act;
+    if(a === 'toggleMy'){ toggleMy(act.dataset.id); return; }
+    if(a === 'close'){ S.sel = null; render(); return; }
+    if(a === 'addrec'){ addRecAll(); return; }
+    if(a === 'clearmy'){ S.myIds = []; saveMy(); S.myRoute = false; render(); return; }
+    if(a === 'closeroute'){ S.route = false; render(); return; }
+    if(a === 'closemy'){ S.myRoute = false; render(); return; }
+  }
+  if((el = e.target.closest('[data-stop]'))){ selectPlace(el.dataset.stop, 'route'); return; }
+  if((el = e.target.closest('.li'))){ selectPlace(el.dataset.id, 'list'); return; }
+});
+
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && S.sel){ S.sel = null; render(); }
+});
+
+window.addEventListener('resize', function(){ map.invalidateSize(); });
+
+/* ── init ──────────────────────────────── */
+fitTo(PLACES.filter(function(p){ return p.group !== 'reels'; }), false);
+render();
+})();
+</script>
+</body>
+</html>
